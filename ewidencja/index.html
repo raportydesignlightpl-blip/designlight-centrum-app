@@ -226,7 +226,7 @@ td.n,th.n{text-align:right}
 <div class="msg">Braki trafiają na listę braków. Pozycja znika ze stanu po zejściu do zera.</div>
 </div>
 <div class="karta" id="wynSec" hidden>
-<h2>Wynik</h2>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">Wynik</h2><button class="btn btn-j btn-maly" id="wydNowe" type="button">Wyczyść i zacznij od nowa</button></div>
 <div class="wyn">
 <div class="box ok"><h3>Na stanie: <span id="okCnt"></span></h3><div class="tw" style="max-height:300px"><table><thead><tr><th>Indeks</th><th class="n">Ilość</th><th>Uwagi</th></tr></thead><tbody id="okBody"></tbody></table></div></div>
 <div class="box no"><h3>Brak na stanie: <span id="noCnt"></span></h3><textarea id="noTxt" readonly></textarea>
@@ -552,6 +552,7 @@ async function sprawdz(zdejmij){
   msg('kopiujMsg',zdejmij?'Zdjęto ze stanu.':'Tylko sprawdzenie: stan bez zmian.',zdejmij?'ok':'');
 }
 $('sprBtn').onclick=()=>sprawdz(false);
+$('wydNowe').onclick=()=>{wydG.wyczysc();$('wynSec').hidden=true;$('okBody').innerHTML='';$('noTxt').value='';msg('kopiujMsg','');scrollTo(0,0);const f=document.querySelector('#wydGrid input');if(f)f.focus()};
 $('wydBtn').onclick=()=>sprawdz(true);
 $('kopiujBtn').onclick=()=>{
   const t=$('noTxt');t.select();
