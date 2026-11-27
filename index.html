@@ -177,6 +177,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 .wybor button.on[class*=ik-]{outline:3px solid var(--grafit);outline-offset:2px}
 .okno code{background:#F3F3F0;border-radius:6px;padding:1px 6px;font-size:13.5px}
 .z-link{background:#E8EEF7;color:#2F5D8C}
+.znaczniki{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .z-link svg{width:13px;height:13px}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
 </style>
@@ -481,7 +482,7 @@ function rysuj(){
  const lista = lista0.filter(n => (kat === 'Wszystkie' || n.kategoria === kat) && (!q || (n.nazwa + ' ' + (n.opis || '') + ' ' + (n.kategoria || '')).toLowerCase().includes(q)));
  let h = lista.map(n => {
   const otw = n.chronione && ODBL[n.id] && ODBL[n.id].skrot === n.skrot, pob = n.rodzaj === 'pobierz', lnk = n.rodzaj === 'link';
-  let zn = n.chronione ? (otw ? '<span class="znacznik z-otwarte">' + OTWARTA + 'odblokowane</span>' : '<span class="znacznik z-haslo">' + KLODKA + 'hasło</span>') : pob ? '<span class="znacznik z-pobierz">' + POBIERZ_IK + 'do pobrania</span>' : lnk ? '<span class="znacznik z-link">' + LINK_IK + 'w przeglądarce</span>' : '<span class="znacznik z-wolny">dla wszystkich</span>';
+  let zn = n.chronione ? (otw ? '<span class="znacznik z-otwarte">' + OTWARTA + 'odblokowane</span>' : '<span class="znacznik z-haslo">' + KLODKA + 'hasło</span>') : pob ? '<span class="znaczniki"><span class="znacznik z-wolny">dla wszystkich</span><span class="znacznik z-pobierz">' + POBIERZ_IK + 'do pobrania</span></span>' : lnk ? '<span class="znacznik z-link">' + LINK_IK + 'w przeglądarce</span>' : '<span class="znacznik z-wolny">dla wszystkich</span>';
   if (ADM && n.ukryte) zn = '<span class="znacznik z-ukryte">ukryte</span>';
   const akcja = ADM ? 'Edytuj' + STRZALKA : (n.chronione && !otw ? 'Odblokuj' + STRZALKA : pob ? 'Pobierz' + POBIERZ_IK : 'Otwórz' + STRZALKA);
   return '<div class="kafel' + (n.ukryte ? ' ukryty' : '') + '" role="button" tabindex="0" data-narz="' + esc(n.id) + '"><div class="kafel-gora"><span class="ikona ik-' + esc(n.kolor || 'z') + '">' + SVG(n.ikona) + '</span>' + zn + '</div><div><h3>' + esc(n.nazwa) + '</h3></div><p>' + esc(n.opis || '') + '</p><div class="kafel-dol"><span class="kat">' + esc(n.kategoria || '') + (ADM ? (lnk ? ' · link' : ' · ' + mb(n.rozmiar || 0)) : '') + '</span><span class="wejdz">' + akcja + '</span></div></div>';
