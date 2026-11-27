@@ -276,7 +276,7 @@ td.n,th.n{text-align:right}
 <!-- SKANER -->
 <div class="skaner" id="skaner" hidden>
 <div class="sk-gora"><b id="sk-tytul">Skanowanie</b><button class="btn btn-z btn-maly" id="sk-koniec">Gotowe</button></div>
-<div style="position:relative;flex:1;min-height:0;display:flex"><div id="sk-obraz" style="flex:1"><div class="sk-brak" id="sk-brak" hidden></div></div><div class="sk-opcje" id="sk-opcje" hidden></div></div>
+<div style="position:relative;flex:1;min-height:0;display:flex"><div id="sk-obraz" style="flex:1"></div><div class="sk-brak" id="sk-brak" hidden></div><div class="sk-opcje" id="sk-opcje" hidden></div></div>
 <div class="sk-dol">
 <button type="button" class="sk-spust" id="sk-spust"><svg><use href="#i-kod"/></svg>Przytrzymaj, aby zeskanować</button>
 <div class="sk-info" id="sk-info">Skieruj aparat na kod i przytrzymaj żółty przycisk.</div>
@@ -897,7 +897,7 @@ async function zamknijSkaner(){
   skOczek=null;
   if(skaner){try{await skaner.stop()}catch(e){}try{skaner.clear()}catch(e){}skaner=null}
   pusc();$('skaner').hidden=true;$('sk-opcje').hidden=true;
-  const sb=$('sk-obraz');[...sb.children].forEach(c=>{if(c.id!=='sk-brak')c.remove()});
+  $('sk-obraz').innerHTML='';$('sk-brak').hidden=true;
   skCel=null;
 }
 document.querySelectorAll('[data-skan]').forEach(b=>b.onclick=()=>otworzSkaner(b.dataset.skan));
