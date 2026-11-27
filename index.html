@@ -154,6 +154,9 @@ h2{font-size:22px;margin:0;font-weight:600}
 .narzedzie-pasek a.btn{text-decoration:none}
 .narzedzie-okno{position:fixed}
 .laduje{position:absolute;inset:64px 0 0;display:grid;place-items:center;background:var(--tlo);color:var(--cichy);font-weight:600;text-align:center;padding:20px}
+.komunikat{background:#FFFFFF;border-color:var(--grafit);border-left:6px solid var(--zolty)}
+.komunikat .kom-tresc{white-space:pre-line}
+.komunikat small{display:block;color:var(--cichy);font-size:12.5px;margin-top:4px}
 .nowosci{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--zolty-tlo);font-size:15px;margin:0 0 22px;border:1.5px solid #F2E58A}
 .nowosci svg{width:22px;height:22px;flex:none;margin-top:1px}
 .nowosci b{font-weight:700}
@@ -191,6 +194,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 <div class="adm-pasek" id="adm-pasek" hidden><div class="adm-pasek-in">
  <span><b>Tryb administratora</b> · zmiany pracownicy zobaczą po ponownym uruchomieniu albo w ciągu 30 min</span>
  <button class="btn btn-g" id="adm-dodaj">+ Dodaj narzędzie</button>
+ <button class="btn btn-j" id="adm-pow">Powiadomienie</button>
  <button class="btn btn-j" id="adm-wyjdz">Wyjdź</button>
  <button class="btn btn-j" id="adm-zapomnij">Zapomnij klucz</button>
 </div></div>
@@ -206,6 +210,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 </div></section>
 
 <main>
+ <div class="nowosci komunikat" id="komunikat" role="status" hidden></div>
  <div class="nowosci" id="nowosci" role="status" hidden></div>
  <div id="ostatnie-blok" hidden><h2 style="font-size:16px;color:var(--cichy);margin-bottom:10px">Ostatnio otwierane</h2><div class="ostatnie" id="ostatnie"></div></div>
  <div class="rzad"><h2 id="tytul-siatki">Narzędzia</h2><div class="filtry" id="filtry"></div></div>
@@ -249,6 +254,18 @@ h2{font-size:22px;margin:0;font-weight:600}
   <label class="przelacznik"><input type="checkbox" id="a-pamietaj" checked><span><b>Zapamiętaj na tym komputerze</b><br><span style="color:var(--cichy);font-size:13px">Zaznacz tylko na swoim komputerze.</span></span></label>
   <div class="komunikat" id="a-kom" role="status"></div>
   <div class="akcje"><button type="button" class="btn btn-j lewo" id="a-tryb">Mam klucz GitHub</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="a-ok">Wejdź</button></div>
+ </form>
+</div></div>
+
+<!-- powiadomienie dla wszystkich (administrator) -->
+<div class="tlo-okna" id="okno-pow" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="p-tytul">
+ <h3 id="p-tytul">Powiadomienie dla wszystkich</h3>
+ <p class="pod">Pojawi się na górze Centrum u wszystkich osób (komputer i telefon) przy najbliższym sprawdzeniu aktualizacji i samo zniknie po ustawionym czasie.</p>
+ <form id="p-form">
+  <div class="pole"><label for="p-tresc">Treść</label><textarea id="p-tresc" maxlength="400" placeholder="np. Zainstalujcie nową wersję Centrum z paczki na dysku firmowym."></textarea></div>
+  <div class="pole"><label for="p-dni">Widoczne przez (dni)</label><input id="p-dni" type="number" min="1" max="60" step="1" value="2"><span class="uw" id="p-obecne"></span></div>
+  <div class="komunikat" id="p-kom" role="status"></div>
+  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="p-usun" hidden>Usuń powiadomienie</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="p-ok">Opublikuj</button></div>
  </form>
 </div></div>
 
@@ -472,6 +489,7 @@ function pokazNowosci(nowe, zm){
 
 /* ---------- rysowanie ---------- */
 function rysuj(){
+ pokazKomunikat();
  const lista0 = NARZ();
  const g = new Date().getHours();
  $('#witaj').textContent = (g < 12 ? 'Dzień dobry' : g < 18 ? 'Miłej pracy' : 'Dobry wieczór') + ' w Centrum narzędzi DesignLight';
@@ -545,7 +563,7 @@ function okno(n, tryb){
  $('#h-kom').textContent = ''; $('#h-kom').className = 'komunikat'; $('#h-haslo').value = '';
  $('#okno-haslo').hidden = false; if (tryb === 'haslo') setTimeout(() => $('#h-haslo').focus(), 30);
 }
-function zamknijOkna(){ $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; biezace = null; }
+function zamknijOkna(){ $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; $('#okno-pow').hidden = true; biezace = null; }
 let proby = 0, blokadaDo = 0;
 $('#h-form').addEventListener('submit', async e => {
  e.preventDefault(); const n = biezace; if (!n) return; const kom = $('#h-kom');
@@ -641,6 +659,43 @@ $('#adm-wyjdz').addEventListener('click', () => { ADM = false; KLUCZ_ADM = null;
 $('#adm-zapomnij').addEventListener('click', () => { pam.usun('dl_centrum_adm'); ADM = false; KLUCZ_ADM = null; rysuj(); stan('Klucz administratora usunięty z tego komputera', 'ok'); });
 $('#adm-dodaj').addEventListener('click', () => oknoEdycji(null));
 
+/* ---------- powiadomienie dla wszystkich: jedzie w narzedzia.json, znika samo po dacie ---------- */
+const kiedy = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('pl-PL', {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit'}); };
+function aktywnyKomunikat(){ const k = MAN.komunikat, t = Date.now(); return k && k.tresc && Date.parse(k.do) > t && (!k.od || Date.parse(k.od) <= t) ? k : null; }
+function pokazKomunikat(){
+ const k = aktywnyKomunikat(), el = $('#komunikat');
+ if (!k || (!ADM && pam.czytaj('dl_centrum_kom_zamkniete') === k.id)) { el.hidden = true; return; }
+ el.innerHTML = GWIAZDA + '<span><span class="kom-tresc"></span><small></small></span><button aria-label="Zamknij" id="kom-zamknij">×</button>';
+ el.querySelector('.kom-tresc').textContent = k.tresc;
+ el.querySelector('small').textContent = 'Od administratora' + (ADM ? ' · widoczne do ' + kiedy(k.do) : '');
+ el.hidden = false;
+}
+document.addEventListener('click', e => { if (e.target.closest('#kom-zamknij')) { const k = aktywnyKomunikat(); if (k) pam.zapisz('dl_centrum_kom_zamkniete', k.id); $('#komunikat').hidden = true; } });
+$('#adm-pow').addEventListener('click', () => {
+ const k = aktywnyKomunikat();
+ $('#p-tresc').value = k ? k.tresc : ''; $('#p-dni').value = 2; $('#p-usun').hidden = !k;
+ $('#p-obecne').textContent = k ? 'Obecne powiadomienie jest widoczne do ' + kiedy(k.do) + '. Opublikowanie zastąpi je nowym.' : '';
+ $('#p-kom').textContent = ''; $('#p-kom').className = 'komunikat'; $('#okno-pow').hidden = false; setTimeout(() => $('#p-tresc').focus(), 30);
+});
+async function publikujKomunikat(k){
+ const kom = $('#p-kom');
+ $('#p-ok').disabled = true; $('#p-usun').disabled = true;
+ try {
+  const nowa = await publikuj(k ? 'Centrum: powiadomienie dla wszystkich' : 'Centrum: usunięto powiadomienie', {}, lista => Object.assign({}, lista, {komunikat: k}), t => { kom.className = 'komunikat'; kom.textContent = t; });
+  MAN = nowa; await IDB.set('manifest', nowa); rysuj(); zamknijOkna();
+  stan(k ? 'Powiadomienie opublikowane – widoczne do ' + kiedy(k.do) : 'Powiadomienie usunięte', 'ok');
+ } catch(err) { kom.className = 'komunikat zle'; kom.textContent = 'Nie udało się opublikować' + (err.info ? ': ' + err.info : '') + '. Sprawdź internet.'; }
+ finally { $('#p-ok').disabled = false; $('#p-usun').disabled = false; }
+}
+$('#p-form').addEventListener('submit', e => {
+ e.preventDefault(); const tresc = $('#p-tresc').value.trim(), dni = parseInt($('#p-dni').value, 10);
+ if (!tresc) { $('#p-kom').className = 'komunikat zle'; $('#p-kom').textContent = 'Wpisz treść powiadomienia.'; return; }
+ if (!(dni >= 1 && dni <= 60)) { $('#p-kom').className = 'komunikat zle'; $('#p-kom').textContent = 'Podaj liczbę dni od 1 do 60.'; return; }
+ const od = new Date();
+ publikujKomunikat({id: Math.random().toString(36).slice(2, 10), tresc, od: od.toISOString(), do: new Date(od.getTime() + dni * 864e5).toISOString()});
+});
+$('#p-usun').addEventListener('click', () => publikujKomunikat(null));
+
 /* publikacja: jeden commit z plikiem narzędzia i nową listą */
 async function publikuj(opis, pliki, zmienListe, etap){
  const tok = {token: KLUCZ_ADM};
@@ -657,6 +712,7 @@ async function publikuj(opis, pliki, zmienListe, etap){
   const kom = await gh('/git/commits/' + glowa, tok);
   const lista = JSON.parse(await pobierzTekst('narzedzia.json', glowa, KLUCZ_ADM));
   const nowa = zmienListe(lista);
+  if (!('komunikat' in nowa) && lista.komunikat) nowa.komunikat = lista.komunikat;   /* zmiany narzędzi nie kasują powiadomienia */
   let w = new Date().toISOString().replace(/\.\d+Z$/, 'Z'); if (lista.wersja && w <= lista.wersja) w = new Date(Date.parse(lista.wersja) + 1000).toISOString().replace(/\.\d+Z$/, 'Z');
   nowa.wersja = w;
   const drzewo = await gh('/git/trees', Object.assign({metoda: 'POST', cialo: {base_tree: kom.tree.sha, tree: wpisy.concat([{path: 'narzedzia.json', mode: '100644', type: 'blob', content: JSON.stringify(nowa, null, 1) + '\n'}])}}, tok));
@@ -812,7 +868,7 @@ document.addEventListener('click', e => {
  if (e.target.classList.contains('tlo-okna')) zamknijOkna();
 });
 document.addEventListener('keydown', e => {
- if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); }
+ if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); }
  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.kafel[data-narz]')) { e.preventDefault(); e.target.click(); }
 });
 $('#szukaj').addEventListener('input', rysuj);
