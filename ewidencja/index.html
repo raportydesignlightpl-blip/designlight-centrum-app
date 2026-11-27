@@ -827,13 +827,17 @@ function przetworzKod(tekst){
     $('sk-dodaj').disabled=false;$('sk-anuluj').hidden=false;return;
   }
   const il=skCel.g.dodaj(k,1);
-  pik(true);
-  skInfo('<b>'+esc(k)+'</b>'+(k!==norm(surowy)?' <small style="opacity:.75">('+esc(surowy)+')</small>':'')+'<br>Na liście: '+il+' szt. · pozycji: '+skCel.g.ile(),'ok');
+  /* od razu: czy jest na stanie i ile (stan odświeża się na żywo) */
+  const naStanie=stan[k]||0,u=uwagi[k];
+  pik(naStanie>=il);
+  skInfo('<b>'+esc(k)+'</b>'+(k!==norm(surowy)?' <small style="opacity:.75">('+esc(surowy)+')</small>':'')+
+    (naStanie>0?'<br>Na stanie: <b>'+naStanie+' szt.</b>'+(u?' · '+esc(u):''):'<br><b>Brak na stanie</b>')+
+    '<br>Na liście do wydania: '+il+' szt.'+(naStanie>0&&il>naStanie?' – więcej niż na stanie!':''),naStanie>=il?'ok':'bl');
 }
 async function otworzSkaner(cel){
   skCel=cel==='przyj'?{tryb:'przyj',g:przyjG,t:'Przyjęcie na stan'}:{tryb:'wyd',g:wydG,t:'Skanowanie – wydanie'};
   skOczek=null;skDodano=0;$('sk-uwagi').value='';$('sk-dodaj').disabled=true;$('sk-anuluj').hidden=true;
-  $('sk-przyj').hidden=cel!=='przyj';$('sk-recznie').hidden=cel!=='przyj';$('sk-reczny').hidden=cel==='przyj';
+  $('sk-przyj').hidden=cel!=='przyj';$('sk-recznie').hidden=false;$('sk-reczny').hidden=true;
   $('sk-tytul').textContent=skCel.t;$('skaner').hidden=false;$('sk-brak').hidden=true;
   skInfo('Skieruj aparat na kod i przytrzymaj żółty przycisk.');pusc();
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
@@ -902,7 +906,7 @@ async function zamknijSkaner(){
 }
 document.querySelectorAll('[data-skan]').forEach(b=>b.onclick=()=>otworzSkaner(b.dataset.skan));
 $('sk-koniec').onclick=zamknijSkaner;
-$('sk-reczny').onsubmit=e=>{e.preventDefault();const v=$('sk-kod').value;$('sk-kod').value='';podpUkryj();przetworzKod(v);if(skCel&&skCel.tryb==='przyj'){$('sk-reczny').hidden=true}else $('sk-kod').focus()};
+$('sk-reczny').onsubmit=e=>{e.preventDefault();const v=$('sk-kod').value;$('sk-kod').value='';podpUkryj();przetworzKod(v);$('sk-reczny').hidden=true};
 async function dodajOczek(){
   if(!skOczek)return;
   const k=skOczek.k,u=$('sk-uwagi').value.trim(),b=$('sk-dodaj');b.disabled=true;skInfo('Zapisywanie…');
