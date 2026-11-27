@@ -126,6 +126,12 @@ td.n,th.n{text-align:right}
 .sk-reczny{display:flex;gap:8px;margin-top:10px}
 .sk-reczny input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
 .sk-reczny input::placeholder{color:rgba(255,255,255,.55)}
+.sk-spust{width:100%;min-height:84px;border-radius:22px;border:0;margin-bottom:10px;background:var(--zolty);color:var(--noc);font-size:18px;font-weight:700;box-shadow:0 4px 0 var(--zolty-cien);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.sk-spust svg{width:28px;height:28px}
+.sk-spust.wcisniety{background:#fff;box-shadow:0 1px 0 var(--zolty-cien);transform:translateY(3px)}
+#sk-obraz::after{content:'Przytrzymaj żółty przycisk';position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:rgba(255,255,255,.85);font-weight:600;font-size:16px;pointer-events:none;transition:opacity .15s}
+#sk-obraz.aktywny::after{opacity:0}
+#sk-obraz.aktywny{box-shadow:inset 0 0 0 4px var(--zolty)}
 .sk-brak{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:rgba(255,255,255,.8);font-size:15px}
 </style></head><body>
 
@@ -250,7 +256,8 @@ td.n,th.n{text-align:right}
 <div class="sk-gora"><b id="sk-tytul">Skanowanie</b><button class="btn btn-z btn-maly" id="sk-koniec">Gotowe</button></div>
 <div id="sk-obraz"><div class="sk-brak" id="sk-brak" hidden></div></div>
 <div class="sk-dol">
-<div class="sk-info" id="sk-info">Skieruj aparat na kod kreskowy.</div>
+<button type="button" class="sk-spust" id="sk-spust"><svg><use href="#i-kod"/></svg>Przytrzymaj, aby zeskanować</button>
+<div class="sk-info" id="sk-info">Skieruj aparat na kod i przytrzymaj żółty przycisk.</div>
 <form class="sk-reczny" id="sk-reczny"><input id="sk-kod" placeholder="Albo wpisz kod / indeks" autocomplete="off" inputmode="text"><button class="btn btn-z" type="submit">Dodaj</button></form>
 </div>
 </div>
@@ -296,7 +303,7 @@ async function postJSON(url,body){
 }
 async function zaloguj(email,haslo,pamietaj){
   const d=await postJSON(AUTH+'signInWithPassword?key='+CFG.apiKey,{email,password:haslo,returnSecureToken:true});
-  sesja={email:d.email,idToken:d.idToken,refresh:d.refreshToken,wygasa:Date.now()+(+d.expiresIn||3600)*1000,pamietaj};
+  sesja={email:String(d.email||email).toLowerCase(),idToken:d.idToken,refresh:d.refreshToken,wygasa:Date.now()+(+d.expiresIn||3600)*1000,pamietaj};
   zapiszSesje();
 }
 function zapiszSesje(){if(sesja&&sesja.pamietaj)pam.set(KLUCZ_SESJI,JSON.stringify({email:sesja.email,refresh:sesja.refresh}));}
@@ -318,7 +325,7 @@ async function api(met,sciezka,body,ponow){
   const d=await r.json().catch(()=>({}));
   if(!r.ok){
     const s=d.error&&d.error.status||'';
-    const e=new Error(r.status===403?'Brak uprawnień do tej operacji.':r.status===404?'Nie znaleziono.':(d.error&&d.error.message)||('Błąd bazy '+r.status));
+    const e=new Error(r.status===403?'Brak uprawnień do tej operacji ('+((d.error&&d.error.message)||'403')+').':r.status===404?'Nie znaleziono.':(d.error&&d.error.message)||('Błąd bazy '+r.status));
     e.status=r.status;e.kod=s;throw e;
   }
   return d;
@@ -330,7 +337,7 @@ const doPol=o=>{const f={};for(const k in o)f[k]=zw(o[k]);return f};
 const nazwa=k=>DOC+'/stan/'+enc(k);
 const idDok=n=>n.split('/').pop();
 function noweId(){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(20);crypto.getRandomValues(b);return Array.from(b,x=>a[x%62]).join('')}
-function zapisRuchu(r){return{update:{name:DOC+'/ruchy/'+noweId(),fields:doPol(Object.assign({kto:sesja.email,uwagi:''},r))},currentDocument:{exists:false},updateTransforms:[{fieldPath:'czas',setToServerValue:'REQUEST_TIME'}]}}
+function zapisRuchu(r){return{update:{name:DOC+'/ruchy/'+noweId(),fields:doPol(Object.assign({kto:String(sesja.email||'').toLowerCase(),uwagi:''},r))},currentDocument:{exists:false},updateTransforms:[{fieldPath:'czas',setToServerValue:'REQUEST_TIME'}]}}
 
 /* Transakcja: odczyt pozycji, obliczenie, zapis stanu + historii jednym ruchem.
    Gdy ktoś w tym czasie zmienił te same pozycje, baza odrzuca zapis i liczymy jeszcze raz. */
@@ -734,16 +741,19 @@ $('l-reset').onclick=async()=>{
 };
 
 /* ===== skaner aparatem ===== */
-let skaner=null,skCel=null,skOstatni={k:'',t:0},audio=null;
+let skaner=null,skCel=null,audio=null,spust=false,wNacisku=false;
 function pik(ok){
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=ok?1760:220;o.type=ok?'sine':'square';g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(ok?.09:.25))}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?60:[80,60,80])}catch(e){}
 }
 function skInfo(html,kl){const el=$('sk-info');el.className='sk-info'+(kl?' '+kl:'');el.innerHTML=html}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* jak skaner sklepowy: czyta tylko przy wciśniętym przycisku, jeden kod na jedno naciśnięcie */
+function zDekodera(t){if(!spust||wNacisku)return;wNacisku=true;przetworzKod(t)}
+function wcisnij(){if(spust)return;spust=true;wNacisku=false;$('sk-spust').classList.add('wcisniety');$('sk-obraz').classList.add('aktywny')}
+function pusc(){spust=false;$('sk-spust').classList.remove('wcisniety');$('sk-obraz').classList.remove('aktywny')}
 function przetworzKod(tekst){
   const surowy=String(tekst||'').trim();if(!surowy||!skCel)return;
-  const t=Date.now();if(surowy===skOstatni.k&&t-skOstatni.t<1800)return;skOstatni={k:surowy,t};
   const k=rozwiaz(surowy);
   if(zly(k)){pik(false);const p=podpowiedz(k);skInfo('Nieznany kod: <b>'+esc(surowy)+'</b>'+(p.length?'<br>Może: '+esc(p.join(', ')):'<br>Brak w katalogu – nie dodano.'),'bl');return}
   const il=skCel.g.dodaj(k,1);
@@ -753,25 +763,33 @@ function przetworzKod(tekst){
 async function otworzSkaner(cel){
   skCel=cel==='przyj'?{g:przyjG,t:'Skanowanie – przyjęcie'}:{g:wydG,t:'Skanowanie – wydanie'};
   $('sk-tytul').textContent=skCel.t;$('skaner').hidden=false;$('sk-brak').hidden=true;
-  skInfo('Skieruj aparat na kod kreskowy.');skOstatni={k:'',t:0};
+  skInfo('Skieruj aparat na kod i przytrzymaj żółty przycisk.');pusc();
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
   if(typeof Html5Qrcode!=='function'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){brakAparatu('Aparat nie jest dostępny w tym miejscu. Wpisz kod poniżej albo użyj skanera ręcznego.');return}
   try{
     const F=Html5QrcodeSupportedFormats;
     skaner=new Html5Qrcode('sk-obraz',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.QR_CODE,F.DATA_MATRIX],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-    await skaner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(200,Math.floor(w*.86)),height:Math.max(120,Math.floor(Math.min(h*.42,w*.5)))}),aspectRatio:undefined},przetworzKod,()=>{});
+    await skaner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(200,Math.floor(w*.86)),height:Math.max(120,Math.floor(Math.min(h*.42,w*.5)))}),aspectRatio:undefined},zDekodera,()=>{});
   }catch(e){skaner=null;brakAparatu('Nie udało się włączyć aparatu'+(/Permission|NotAllowed/i.test(e&&(e.name||e.message||e))?' – brak zgody na aparat. Zezwól w ustawieniach przeglądarki.':'.')+' Możesz wpisać kod poniżej.')}
 }
 function brakAparatu(t){const b=$('sk-brak');b.textContent=t;b.hidden=false}
 async function zamknijSkaner(){
   if(skaner){try{await skaner.stop()}catch(e){}try{skaner.clear()}catch(e){}skaner=null}
-  $('skaner').hidden=true;
+  pusc();$('skaner').hidden=true;
   const sb=$('sk-obraz');[...sb.children].forEach(c=>{if(c.id!=='sk-brak')c.remove()});
   skCel=null;
 }
 document.querySelectorAll('[data-skan]').forEach(b=>b.onclick=()=>otworzSkaner(b.dataset.skan));
 $('sk-koniec').onclick=zamknijSkaner;
-$('sk-reczny').onsubmit=e=>{e.preventDefault();const v=$('sk-kod').value;$('sk-kod').value='';skOstatni={k:'',t:0};przetworzKod(v);$('sk-kod').focus()};
+$('sk-reczny').onsubmit=e=>{e.preventDefault();const v=$('sk-kod').value;$('sk-kod').value='';przetworzKod(v);$('sk-kod').focus()};
+{const b=$('sk-spust');
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}wcisnij()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,pusc));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ /* na komputerze: spacja działa jak przycisk */
+ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('skaner').hidden&&document.activeElement!==$('sk-kod')){e.preventDefault();if(!e.repeat)wcisnij()}});
+ document.addEventListener('keyup',e=>{if(e.code==='Space'&&!$('skaner').hidden)pusc()});
+ addEventListener('blur',pusc);document.addEventListener('visibilitychange',()=>{if(document.hidden)pusc()});}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('skaner').hidden)zamknijSkaner()});
 
 /* ===== start: zapamiętana sesja ===== */
