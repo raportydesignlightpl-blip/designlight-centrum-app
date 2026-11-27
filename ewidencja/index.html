@@ -360,31 +360,31 @@ const idDok=n=>n.split('/').pop();
 function noweId(){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(20);crypto.getRandomValues(b);return Array.from(b,x=>a[x%62]).join('')}
 function zapisRuchu(r){return{update:{name:DOC+'/ruchy/'+noweId(),fields:doPol(Object.assign({kto:String(sesja.email||'').toLowerCase(),uwagi:''},r))},currentDocument:{exists:false},updateTransforms:[{fieldPath:'czas',setToServerValue:'REQUEST_TIME'}]}}
 
-/* Transakcja: odczyt pozycji, obliczenie, zapis stanu + historii jednym ruchem.
-   Gdy ktoś w tym czasie zmienił te same pozycje, baza odrzuca zapis i liczymy jeszcze raz. */
+/* Zapis „odczytaj i zapisz”: czytamy pozycje, liczymy, zapisujemy z warunkiem, że od odczytu nikt ich nie zmienił
+   (tak robią oficjalne aplikacje Firebase – zwykły użytkownik nie może otwierać transakcji serwerowych).
+   Gdy ktoś zdążył zmienić te same pozycje, baza odrzuca zapis i liczymy jeszcze raz. */
 async function transakcja(indeksy,oblicz){
-  for(let p=0;p<6;p++){
-    const {transaction}=await api('POST',':beginTransaction',{options:{readWrite:{}}});
+  for(let p=0;p<8;p++){
+    const obecne={},czasy={};
+    if(indeksy.length){
+      const odp=await api('POST',':batchGet',{documents:indeksy.map(nazwa)});
+      odp.forEach(x=>{if(x.found){czasy[x.found.name]=x.found.updateTime;const d=pola(x.found.fields);if(d.idx)obecne[d.idx]={szt:sztukiZ(d)}}});
+    }
+    const w=oblicz(obecne);
+    const warunek=n=>czasy[n]?{updateTime:czasy[n]}:{exists:false};
+    const writes=[];
+    w.zapisy.forEach(z=>{const n=nazwa(z.idx);writes.push(z.szt.length>0?{update:{name:n,fields:doPol({idx:z.idx,qty:z.szt.length,note:podsum(z.szt),szt:z.szt})},currentDocument:warunek(n)}:(czasy[n]?{delete:n,currentDocument:warunek(n)}:null))});
+    w.ruchy.forEach(r=>writes.push(zapisRuchu(r)));
+    const wz=writes.filter(Boolean);
     try{
-      const obecne={};
-      if(indeksy.length){
-        const odp=await api('POST',':batchGet',{documents:indeksy.map(nazwa),transaction});
-        odp.forEach(x=>{if(x.found){const d=pola(x.found.fields);if(d.idx)obecne[d.idx]={szt:sztukiZ(d)}}});
-      }
-      const w=oblicz(obecne);
-      const writes=[];
-      w.zapisy.forEach(z=>writes.push(z.szt.length>0?{update:{name:nazwa(z.idx),fields:doPol({idx:z.idx,qty:z.szt.length,note:podsum(z.szt),szt:z.szt})}}:{delete:nazwa(z.idx)}));
-      w.ruchy.forEach(r=>writes.push(zapisRuchu(r)));
-      if(writes.length)await api('POST',':commit',{writes,transaction});
-      else await api('POST',':rollback',{transaction}).catch(()=>{});
-      w.zapisy.forEach(z=>ustawLokalnie(z.idx,z.szt));
-      renderStan();
-      return w.wynik;
+      if(wz.length)await api('POST',':commit',{writes:wz});
     }catch(e){
-      api('POST',':rollback',{transaction}).catch(()=>{});
-      if(e.status===409||e.kod==='ABORTED'||e.kod==='FAILED_PRECONDITION'&&/transaction/i.test(e.message)){await sleep(150*(p+1)+Math.random()*200);continue}
+      if(e.status===409||e.status===400&&/FAILED_PRECONDITION|ALREADY_EXISTS/.test(e.kod)||e.kod==='ABORTED'||e.kod==='NOT_FOUND'){await sleep(120*(p+1)+Math.random()*250);continue}
       throw e;
     }
+    w.zapisy.forEach(z=>ustawLokalnie(z.idx,z.szt));
+    renderStan();
+    return w.wynik;
   }
   throw new Error('Baza jest teraz zajęta przez innych użytkowników. Spróbuj ponownie.');
 }
