@@ -149,6 +149,9 @@ td.n,th.n{text-align:right}
 #sk-obraz::after{content:'Przytrzymaj żółty przycisk';position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:rgba(255,255,255,.85);font-weight:600;font-size:16px;pointer-events:none;transition:opacity .15s}
 #sk-obraz.aktywny::after{opacity:0}
 #sk-obraz.aktywny{box-shadow:inset 0 0 0 4px var(--zolty)}
+.sk-opcje{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;z-index:3;flex-wrap:wrap;padding:0 10px}
+.sk-opcje button{min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.sk-opcje button.on{background:var(--zolty);color:var(--noc);border-color:var(--zolty)}
 .sk-brak{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:rgba(255,255,255,.8);font-size:15px}
 </style></head><body>
 
@@ -272,7 +275,7 @@ td.n,th.n{text-align:right}
 <!-- SKANER -->
 <div class="skaner" id="skaner" hidden>
 <div class="sk-gora"><b id="sk-tytul">Skanowanie</b><button class="btn btn-z btn-maly" id="sk-koniec">Gotowe</button></div>
-<div id="sk-obraz"><div class="sk-brak" id="sk-brak" hidden></div></div>
+<div style="position:relative;flex:1;min-height:0;display:flex"><div id="sk-obraz" style="flex:1"><div class="sk-brak" id="sk-brak" hidden></div></div><div class="sk-opcje" id="sk-opcje" hidden></div></div>
 <div class="sk-dol">
 <button type="button" class="sk-spust" id="sk-spust"><svg><use href="#i-kod"/></svg>Przytrzymaj, aby zeskanować</button>
 <div class="sk-info" id="sk-info">Skieruj aparat na kod i przytrzymaj żółty przycisk.</div>
@@ -833,18 +836,65 @@ async function otworzSkaner(cel){
   skInfo('Skieruj aparat na kod i przytrzymaj żółty przycisk.');pusc();
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
   if(typeof Html5Qrcode!=='function'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){brakAparatu('Aparat nie jest dostępny w tym miejscu. Wpisz kod poniżej albo użyj skanera ręcznego.');return}
+  await wlaczAparat(null);
+}
+/* wybór aparatu: na iPhone'ach z kilkoma obiektywami aparat „potrójny / podwójny szerokokątny” sam przełącza się na makro z bliska */
+const KLUCZ_APARATU='dl_ewidencja_aparat';
+let aparaty=[],aparatId=null;
+const tylny=l=>!/front|przedni|user|facetime/i.test(l||'');
+function najlepszyAparat(lista){
+  const zapis=pam.get(KLUCZ_APARATU);if(zapis&&lista.some(c=>c.id===zapis))return zapis;
+  const t=lista.filter(c=>tylny(c.label));
+  const pref=t.find(c=>/triple|potr[oó]jn|trzy|trzem|dual wide|podw[oó]jn.*szerok/i.test(c.label))||t.find(c=>/dual|podw[oó]jn/i.test(c.label))||t.find(c=>/back|tyln|rear|environment/i.test(c.label)&&!/ultra|tele/i.test(c.label))||t[0]||lista[0];
+  return pref?pref.id:null;
+}
+async function wlaczAparat(id,bezWyboru){
+  const F=Html5QrcodeSupportedFormats;
   try{
-    const F=Html5QrcodeSupportedFormats;
+    if(skaner){try{await skaner.stop()}catch(e){}try{skaner.clear()}catch(e){}skaner=null}
     skaner=new Html5Qrcode('sk-obraz',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.QR_CODE,F.DATA_MATRIX],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-    await skaner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(200,Math.floor(w*.86)),height:Math.max(120,Math.floor(Math.min(h*.42,w*.5)))}),aspectRatio:undefined},zDekodera,()=>{});
-  }catch(e){skaner=null;brakAparatu('Nie udało się włączyć aparatu'+(/Permission|NotAllowed/i.test(e&&(e.name||e.message||e))?' – brak zgody na aparat. Zezwól w ustawieniach przeglądarki.':'.')+' Możesz wpisać kod poniżej.')}
+    const vc={width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:'continuous'}]};
+    if(id)vc.deviceId={exact:id};else vc.facingMode={ideal:'environment'};
+    await skaner.start(id?{deviceId:{exact:id}}:{facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(200,Math.floor(w*.86)),height:Math.max(120,Math.floor(Math.min(h*.42,w*.5)))}),videoConstraints:vc},zDekodera,()=>{});
+    aparatId=id;
+    if(!id&&!bezWyboru){
+      try{aparaty=(await Html5Qrcode.getCameras()).filter(c=>tylny(c.label))}catch(e){aparaty=[]}
+      const lep=najlepszyAparat(aparaty);
+      if(lep&&aparaty.length>1){let tr=null;try{tr=skaner.getRunningTrackSettings()}catch(e){}if(!tr||tr.deviceId!==lep)return wlaczAparat(lep)}
+      if(lep)aparatId=lep;
+    }
+    opcjeAparatu();
+  }catch(e){
+    if(id){pam.del(KLUCZ_APARATU);return wlaczAparat(null,true)}
+    skaner=null;brakAparatu('Nie udało się włączyć aparatu'+(/Permission|NotAllowed/i.test(e&&(e.name||e.message||e))?' – brak zgody na aparat. Zezwól w ustawieniach przeglądarki.':'.')+' Możesz wpisać kod ręcznie.');
+  }
+}
+/* przyciski pod obrazem: zmiana obiektywu i przybliżenie (jeśli telefon pozwala) */
+function opcjeAparatu(){
+  const o=$('sk-opcje');o.innerHTML='';
+  if(aparaty.length>1){
+    const b=document.createElement('button');b.type='button';b.id='sk-aparat';const n=Math.max(0,aparaty.findIndex(c=>c.id===aparatId));
+    b.textContent='Aparat '+(n+1)+'/'+aparaty.length;b.title=(aparaty[n]||{}).label||'';
+    b.onclick=async()=>{const nx=aparaty[(n+1)%aparaty.length];pam.set(KLUCZ_APARATU,nx.id);skInfo('Przełączam aparat…');await wlaczAparat(nx.id);skInfo('Aparat: '+esc(nx.label||'')+'<br>Jeśli kod jest nieostry, odsuń telefon i użyj przybliżenia.')};
+    o.appendChild(b);
+  }
+  let cap=null;try{cap=skaner.getRunningTrackCapabilities()}catch(e){}
+  if(cap&&cap.zoom&&cap.zoom.max>1){
+    let akt=1;try{akt=(skaner.getRunningTrackSettings()||{}).zoom||1}catch(e){}
+    [1,2,3].filter(z=>z<=cap.zoom.max+.01&&z>=(cap.zoom.min||1)-.01).forEach(z=>{
+      const b=document.createElement('button');b.type='button';b.textContent=z+'×';if(Math.abs(akt-z)<.2)b.classList.add('on');
+      b.onclick=async()=>{try{await skaner.applyVideoConstraints({advanced:[{zoom:z}]});[...o.querySelectorAll('button')].forEach(x=>{if(/×$/.test(x.textContent))x.classList.toggle('on',x===b)})}catch(e){}};
+      o.appendChild(b);
+    });
+  }
+  o.hidden=!o.children.length;
 }
 function brakAparatu(t){const b=$('sk-brak');b.textContent=t;b.hidden=false}
 async function zamknijSkaner(){
   if(skOczek&&!confirm('Odczyt '+skOczek.k+' nie został dodany na stan. Zamknąć bez dodawania?'))return;
   skOczek=null;
   if(skaner){try{await skaner.stop()}catch(e){}try{skaner.clear()}catch(e){}skaner=null}
-  pusc();$('skaner').hidden=true;
+  pusc();$('skaner').hidden=true;$('sk-opcje').hidden=true;
   const sb=$('sk-obraz');[...sb.children].forEach(c=>{if(c.id!=='sk-brak')c.remove()});
   skCel=null;
 }
