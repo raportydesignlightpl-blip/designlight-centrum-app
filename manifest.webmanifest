@@ -1,0 +1,30 @@
+{
+ "name": "DesignLight – Centrum narzędzi",
+ "short_name": "Centrum DL",
+ "description": "Firmowe narzędzia DesignLight",
+ "lang": "pl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#58585A",
+ "theme_color": "#58585A",
+ "icons": [
+  {
+   "src": "ikona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "ikona-512-maska.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
