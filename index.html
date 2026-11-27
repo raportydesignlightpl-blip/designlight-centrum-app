@@ -149,6 +149,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 .stopka .stan.ok i{background:var(--ok)}.stopka .stan.uwaga i{background:var(--uwaga)}.stopka .stan.praca i{background:var(--zolty-cien);animation:pulsuj 1s ease-in-out infinite alternate}
 @keyframes pulsuj{to{opacity:.3}}
 .link-adm{background:none;border:0;padding:6px 0;color:var(--cichy);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-adm.cichy{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;opacity:.55}.link-adm.cichy:hover{opacity:1}.link-adm.cichy svg{width:13px;height:13px}
 .link-adm:hover{color:var(--tekst)}
 .narzedzie-pasek a.btn{text-decoration:none}
 .narzedzie-okno{position:fixed}
@@ -210,7 +211,7 @@ h2{font-size:22px;margin:0;font-weight:600}
  <div class="rzad"><h2 id="tytul-siatki">Narzędzia</h2><div class="filtry" id="filtry"></div></div>
  <div class="siatka" id="siatka"></div>
 </main>
-<footer class="stopka"><span class="stan" id="stan" role="status"><i></i><span id="stan-tekst">Wczytuję…</span></span><span id="wersja"></span><button class="link-adm" id="klucz-zmien" hidden>Klucz dostępu</button><button class="link-adm" id="adm-wejdz">Panel administratora</button></footer>
+<footer class="stopka"><span class="stan" id="stan" role="status"><i></i><span id="stan-tekst">Wczytuję…</span></span><span id="wersja"></span><button class="link-adm" id="klucz-zmien" hidden>Klucz dostępu</button><button class="link-adm cichy" id="adm-wejdz" title="Panel administratora" aria-label="Panel administratora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Administrator</button></footer>
 
 <!-- hasło / pobieranie -->
 <div class="tlo-okna" id="okno-haslo" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="h-tytul">
@@ -240,12 +241,14 @@ h2{font-size:22px;margin:0;font-weight:600}
 <div class="tlo-okna" id="okno-adm" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="a-tytul">
  <div class="klodka" id="a-ikona"></div>
  <h3 id="a-tytul">Panel administratora</h3>
- <p class="pod">Wklej swój klucz administratora z GitHuba (<code>Centrum admin</code>, prawo zapisu do <code>designlight-centrum</code>). Pracownicy go nie mają, więc nie mogą niczego zmienić.</p>
+ <p class="pod" id="a-pod">Zaloguj się kontem administratora – tym samym e-mailem i hasłem co w Ewidencji.</p>
  <form id="a-form">
-  <div class="pole"><label for="a-klucz">Klucz administratora</label><input id="a-klucz" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+  <div id="a-fb"><div class="pole"><label for="a-email">E-mail</label><input id="a-email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off"></div>
+  <div class="pole"><label for="a-haslo">Hasło</label><input id="a-haslo" type="password" autocomplete="current-password"></div></div>
+  <div class="pole" id="a-klucz-pole" hidden><label for="a-klucz">Klucz administratora GitHub („Centrum admin”)</label><input id="a-klucz" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><span class="uw" id="a-klucz-uw"></span></div>
   <label class="przelacznik"><input type="checkbox" id="a-pamietaj" checked><span><b>Zapamiętaj na tym komputerze</b><br><span style="color:var(--cichy);font-size:13px">Zaznacz tylko na swoim komputerze.</span></span></label>
   <div class="komunikat" id="a-kom" role="status"></div>
-  <div class="akcje"><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="a-ok">Wejdź</button></div>
+  <div class="akcje"><button type="button" class="btn btn-j lewo" id="a-tryb">Mam klucz GitHub</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="a-ok">Wejdź</button></div>
  </form>
 </div></div>
 
@@ -569,23 +572,70 @@ $('#h-pobierz').addEventListener('click', async () => {
 /* ---------- administrator ---------- */
 $('#a-ikona').innerHTML = KLODKA;
 function wejdzAdm(klucz){ ADM = true; KLUCZ_ADM = klucz; zamknijOkna(); zamknijNarzedzie(); kat = 'Wszystkie'; rysuj(); aktualizuj(); }
+/* logowanie administratora: konto Firebase (to samo co w Ewidencji); klucz GitHub do zapisu archiwum
+   leży w bazie w dokumencie admin/github, który według reguł może czytać i zmieniać tylko administrator */
+const FB = {klucz: 'AIzaSyDs6VO4KIzk_gyss5SAARPblTPzqUz-MiA', projekt: 'ewidencja-kj'};
+const FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents/admin/github';
+let admTryb = 'fb', admToken = null;
+async function fbJson(url, opcje){ let r; try { r = await fetch(url, opcje); } catch(e) { const x = new Error('siec'); x.siec = true; throw x; } const d = await r.json().catch(() => ({})); if (!r.ok) { const x = new Error((d.error && d.error.message) || ('HTTP ' + r.status)); x.status = r.status; throw x; } return d; }
+function admWidok(tryb, uwaga){
+ admTryb = tryb;
+ $('#a-fb').hidden = tryb !== 'fb';
+ $('#a-klucz-pole').hidden = tryb === 'fb';
+ $('#a-tryb').hidden = tryb !== 'fb';
+ $('#a-pod').textContent = tryb === 'fb' ? 'Zaloguj się kontem administratora – tym samym e-mailem i hasłem co w Ewidencji.' : tryb === 'zapisz' ? 'Zalogowano. Pierwszy raz: wklej klucz „Centrum admin” z GitHuba – zapiszę go w bazie i następnym razem wystarczy e-mail i hasło.' : 'Wklej klucz administratora z GitHuba („Centrum admin”, prawo zapisu do designlight-centrum).';
+ $('#a-klucz-uw').textContent = uwaga || '';
+ setTimeout(() => (tryb === 'fb' ? ($('#a-email').value ? $('#a-haslo') : $('#a-email')) : $('#a-klucz')).focus(), 30);
+}
 $('#adm-wejdz').addEventListener('click', () => {
  const k = pam.czytaj('dl_centrum_adm'); if (k) { wejdzAdm(k); return; }
- $('#a-klucz').value = ''; $('#a-kom').textContent = ''; $('#a-kom').className = 'komunikat'; $('#okno-adm').hidden = false; setTimeout(() => $('#a-klucz').focus(), 30);
+ admToken = null; $('#a-klucz').value = ''; $('#a-haslo').value = ''; $('#a-email').value = pam.czytaj('dl_centrum_adm_email') || '';
+ $('#a-kom').textContent = ''; $('#a-kom').className = 'komunikat'; $('#okno-adm').hidden = false; admWidok('fb');
 });
+$('#a-tryb').addEventListener('click', () => { $('#a-kom').textContent = ''; admWidok('klucz'); });
+async function sprawdzKluczAdm(k){ await gh('/git/blobs', {token: k, metoda: 'POST', cialo: {content: 'test zapisu', encoding: 'utf-8'}}); }   /* test prawa zapisu – nie zmienia repozytorium */
+function wejdzZKluczem(k){ if ($('#a-pamietaj').checked) pam.zapisz('dl_centrum_adm', k); wejdzAdm(k); }
 $('#a-form').addEventListener('submit', async e => {
- e.preventDefault(); const kom = $('#a-kom'), k = $('#a-klucz').value.trim(); kom.className = 'komunikat zle';
- if (!/^[A-Za-z0-9_]{20,255}$/.test(k)) { kom.textContent = 'To nie wygląda na klucz GitHuba (zaczyna się od github_pat_).'; return; }
- if (k === KLUCZ_ODCZYT) { kom.textContent = 'To klucz do odczytu, wbudowany w aplikację. Wklej klucz „Centrum admin”.'; return; }
- $('#a-ok').disabled = true; kom.className = 'komunikat'; kom.textContent = 'Sprawdzam klucz…';
+ e.preventDefault(); const kom = $('#a-kom'), btn = $('#a-ok'); kom.className = 'komunikat zle';
+ const blad = t => { kom.className = 'komunikat zle'; kom.textContent = t; };
+ btn.disabled = true;
  try {
-  await gh('/git/blobs', {token: k, metoda: 'POST', cialo: {content: 'test zapisu', encoding: 'utf-8'}});   /* test prawa zapisu – nie tworzy żadnej zmiany w repozytorium */
-  if ($('#a-pamietaj').checked) pam.zapisz('dl_centrum_adm', k);
-  wejdzAdm(k);
- } catch(err) {
-  kom.className = 'komunikat zle';
-  kom.textContent = err.status === 401 ? 'Klucz jest nieprawidłowy albo wygasł.' : (err.status === 403 || err.status === 404) ? 'Ten klucz nie ma prawa zapisu do designlight-centrum (Contents: Read and write).' : 'Nie udało się połączyć z GitHubem. Sprawdź internet.';
- } finally { $('#a-ok').disabled = false; }
+  if (admTryb === 'fb') {
+   const em = $('#a-email').value.trim(), ha = $('#a-haslo').value;
+   if (!em || !ha) return blad('Podaj e-mail i hasło.');
+   kom.className = 'komunikat'; kom.textContent = 'Logowanie…';
+   let d;
+   try { d = await fbJson('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FB.klucz, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: em, password: ha, returnSecureToken: true})}); }
+   catch(err) { return blad(err.siec ? 'Brak połączenia z internetem.' : /TOO_MANY/.test(err.message) ? 'Zbyt wiele prób. Spróbuj za kilka minut.' : /USER_DISABLED/.test(err.message) ? 'To konto jest wyłączone.' : 'Zły e-mail albo hasło.'); }
+   admToken = d.idToken; pam.zapisz('dl_centrum_adm_email', em); $('#a-haslo').value = '';
+   kom.textContent = 'Sprawdzam uprawnienia…';
+   let doc = null;
+   try { doc = await fbJson(FB_DOC, {headers: {Authorization: 'Bearer ' + admToken}}); }
+   catch(err) {
+    if (err.status === 404) { kom.textContent = ''; admWidok('zapisz'); return; }
+    if (err.status === 403) { admToken = null; return blad('To konto nie jest administratorem Centrum.'); }
+    return blad(err.siec ? 'Brak połączenia z internetem.' : 'Nie udało się sprawdzić uprawnień: ' + err.message);
+   }
+   const k = doc.fields && doc.fields.klucz && doc.fields.klucz.stringValue;
+   if (!k) { kom.textContent = ''; admWidok('zapisz'); return; }
+   kom.textContent = 'Sprawdzam klucz GitHub…';
+   try { await sprawdzKluczAdm(k); }
+   catch(err) { if (err.status === 401 || err.status === 403 || err.status === 404) { kom.textContent = ''; admWidok('zapisz', 'Zapisany klucz wygasł albo został cofnięty – wklej nowy.'); return; } return blad('Nie udało się połączyć z GitHubem. Sprawdź internet.'); }
+   wejdzZKluczem(k); return;
+  }
+  const k = $('#a-klucz').value.trim();
+  if (!/^[A-Za-z0-9_]{20,255}$/.test(k)) return blad('To nie wygląda na klucz GitHuba (zaczyna się od github_pat_).');
+  if (k === KLUCZ_ODCZYT) return blad('To klucz do odczytu, wbudowany w aplikację. Wklej klucz „Centrum admin”.');
+  kom.className = 'komunikat'; kom.textContent = 'Sprawdzam klucz…';
+  try { await sprawdzKluczAdm(k); }
+  catch(err) { return blad(err.status === 401 ? 'Klucz jest nieprawidłowy albo wygasł.' : (err.status === 403 || err.status === 404) ? 'Ten klucz nie ma prawa zapisu do designlight-centrum (Contents: Read and write).' : 'Nie udało się połączyć z GitHubem. Sprawdź internet.'); }
+  if (admTryb === 'zapisz' && admToken) {
+   kom.textContent = 'Zapisuję klucz w bazie…';
+   try { await fbJson(FB_DOC, {method: 'PATCH', headers: {Authorization: 'Bearer ' + admToken, 'Content-Type': 'application/json'}, body: JSON.stringify({fields: {klucz: {stringValue: k}, zapisano: {stringValue: new Date().toISOString()}}})}); }
+   catch(err) { kom.className = 'komunikat zle'; kom.textContent = 'Klucz działa, ale nie zapisał się w bazie (' + (err.status === 403 ? 'reguły nie pozwalają – sprawdź regułę dla admin' : err.message) + '). Wchodzę jednorazowo.'; await new Promise(r => setTimeout(r, 1800)); }
+  }
+  wejdzZKluczem(k);
+ } finally { btn.disabled = false; }
 });
 $('#adm-wyjdz').addEventListener('click', () => { ADM = false; KLUCZ_ADM = null; rysuj(); });
 $('#adm-zapomnij').addEventListener('click', () => { pam.usun('dl_centrum_adm'); ADM = false; KLUCZ_ADM = null; rysuj(); stan('Klucz administratora usunięty z tego komputera', 'ok'); });
