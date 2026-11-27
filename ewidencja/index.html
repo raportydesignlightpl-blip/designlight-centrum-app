@@ -114,6 +114,9 @@ td.n,th.n{text-align:right}
 .sk-przyj input::placeholder{color:rgba(255,255,255,.55)}
 .sk-linki{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
 .sk-linki .link{color:rgba(255,255,255,.75)}
+.wklej{margin-top:16px;padding-top:14px;border-top:1px solid var(--linia)}
+.wklej textarea{min-height:110px}
+@media(max-width:820px){.tylko-pc{display:none!important}}
 .pusto{padding:18px 4px;color:var(--cichy);text-align:center}
 .zmiana{animation:blysk 1.6s}
 @keyframes blysk{0%{background:var(--zolty-tlo)}100%{background:transparent}}
@@ -225,6 +228,12 @@ td.n,th.n{text-align:right}
 <div class="gbox" id="wydGrid"></div>
 <div class="przyciski"><button class="btn btn-j" id="sprBtn">Tylko sprawdź</button><button class="btn btn-z" id="wydBtn">Sprawdź i zdejmij ze stanu</button></div>
 <div class="msg">Braki trafiają na listę braków. Pozycja znika ze stanu po zejściu do zera.</div>
+<div class="wklej tylko-pc">
+<label for="wydWklej">Albo wklej całą listę z Excela – indeksy (albo kody) w pierwszej kolumnie, ilość w drugiej (nieobowiązkowo)</label>
+<textarea id="wydWklej" placeholder="ABC-123&#9;2&#10;DEF-456&#10;5901234123457"></textarea>
+<div class="przyciski"><button class="btn btn-g" id="wydWklejBtn" type="button">Sprawdź wklejoną listę</button></div>
+<div class="msg" id="wydWklejMsg"></div>
+</div>
 </div>
 <div class="karta" id="wynSec" hidden>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">Wynik</h2><button class="btn btn-j btn-maly" id="wydNowe" type="button">Wyczyść i zacznij od nowa</button></div>
@@ -242,6 +251,12 @@ td.n,th.n{text-align:right}
 <div class="karta">
 <h2>Stan ewidencji <span class="suma">(wspólny, odświeża się sam)</span></h2>
 <div class="szukaj"><input id="q" placeholder="Szukaj indeksu, kodu albo uwag…" autocomplete="off" inputmode="search"><span class="suma" id="tot"></span></div>
+<div class="wklej tylko-pc" style="margin-top:12px">
+<label for="stanWklej">Sprawdź wiele indeksów naraz – wklej listę z Excela (jeden indeks albo kod w wierszu)</label>
+<textarea id="stanWklej" placeholder="ABC-123&#10;DEF-456"></textarea>
+<div class="przyciski"><button class="btn btn-g" id="stanWklejBtn" type="button">Pokaż tylko te indeksy</button><button class="btn btn-j" id="stanWklejCzysc" type="button" hidden>Pokaż cały stan</button><button class="btn btn-j" id="stanBrakiKopiuj" type="button" hidden>Kopiuj braki do Excela</button></div>
+<div class="msg" id="stanWklejMsg"></div>
+</div>
 <div class="lista" id="lista"></div>
 <div class="przyciski"><button class="btn btn-j" id="eksStan">Pobierz stan do Excela</button><button class="btn btn-cz" id="czyscBtn" hidden>Wyczyść cały stan</button></div>
 <div class="msg" id="stanMsg"></div>
@@ -494,7 +509,7 @@ function siatka(el,zUwagami){
   function odswiezZnaczniki(){rows.forEach(sprawdz)}
   function ile(){return rows.filter(r=>r.i.value.trim()).length}
   addRow();
-  return{pozycje,wyczysc,zostaw,dodaj,odswiezZnaczniki,ile};
+  return{pozycje,wyczysc,zostaw,dodaj,odswiezZnaczniki,ile,wklejTekst:t=>{wyczysc();wklej(t,0)}};
 }
 function flash(el){el.classList.remove('zmiana');void el.offsetWidth;el.classList.add('zmiana')}
 const przyjG=siatka($('przyjGrid'),true),wydG=siatka($('wydGrid'),false);
@@ -553,6 +568,13 @@ async function sprawdz(zdejmij){
   msg('kopiujMsg',zdejmij?'Zdjęto ze stanu.':'Tylko sprawdzenie: stan bez zmian.',zdejmij?'ok':'');
 }
 $('sprBtn').onclick=()=>sprawdz(false);
+/* wklejona lista z Excela -> do listy wydania i od razu sprawdzenie (stan bez zmian) */
+$('wydWklejBtn').onclick=()=>{
+  const t=$('wydWklej').value;if(!t.trim()){msg('wydWklejMsg','Wklej najpierw listę.','bl');return}
+  wydG.wklejTekst(t);const n=wydG.ile();$('wydWklej').value='';
+  msg('wydWklejMsg','Wczytano pozycji: '+n+'. Wynik obok – stan bez zmian. Żeby zdjąć ze stanu, kliknij „Sprawdź i zdejmij ze stanu”.','ok');
+  sprawdz(false);
+};
 $('wydNowe').onclick=()=>{wydG.wyczysc();$('wynSec').hidden=true;$('okBody').innerHTML='';$('noTxt').value='';msg('kopiujMsg','');scrollTo(0,0);const f=document.querySelector('#wydGrid input');if(f)f.focus()};
 $('wydBtn').onclick=()=>sprawdz(true);
 $('kopiujBtn').onclick=()=>{
@@ -563,11 +585,12 @@ $('kopiujBtn').onclick=()=>{
 };
 
 /* ===== stan ===== */
-let edytuje=false,czekaRender=false;const rozw=new Set();
+let edytuje=false,czekaRender=false;const rozw=new Set();let filtrLista=null,brakiLista=[];
 function renderStan(){
   if(edytuje){czekaRender=true;return}
   const f=norm($('q').value),fk=rozwiaz($('q').value);
-  const ks=Object.keys(stan).filter(k=>!f||k.includes(f)||k===fk||norm(uwagi[k]).includes(f)).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
+  const ks=Object.keys(stan).filter(k=>(!filtrLista||filtrLista.has(k))&&(!f||k.includes(f)||k===fk||norm(uwagi[k]).includes(f))).sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));
+  if(filtrLista)stanWklejOpis();
   const L=$('lista');L.innerHTML='';
   if(!ks.length){const d=document.createElement('div');d.className='pusto';d.textContent=Object.keys(stan).length?'Nic nie pasuje do wyszukiwania.':'Stan jest pusty.';L.appendChild(d)}
   ks.slice(0,1500).forEach(k=>{
@@ -602,6 +625,20 @@ function renderStan(){
   $('tot').textContent=Object.keys(stan).length+' indeksów · razem '+suma+' szt.';
 }
 $('q').oninput=renderStan;
+/* wiele indeksów naraz w zakładce Stan */
+function stanWklejOpis(){
+  const jest=[...filtrLista].filter(k=>stan[k]>0);brakiLista=[...filtrLista].filter(k=>!(stan[k]>0));
+  msg('stanWklejMsg','Na stanie: '+jest.length+' z '+filtrLista.size+' indeksów ('+jest.reduce((s,k)=>s+stan[k],0)+' szt.).'+(brakiLista.length?' Brak na stanie ('+brakiLista.length+'): '+brakiLista.slice(0,40).join(', ')+(brakiLista.length>40?' …':''):' Wszystkie są na stanie.'),brakiLista.length?'bl':'ok');
+  $('stanBrakiKopiuj').hidden=!brakiLista.length;
+}
+$('stanWklejBtn').onclick=()=>{
+  const l=$('stanWklej').value.split(/\r?\n/).map(w=>rozwiaz(w.split('\t')[0])).filter(Boolean);
+  if(!l.length){msg('stanWklejMsg','Wklej najpierw listę indeksów.','bl');return}
+  filtrLista=new Set(l);$('stanWklejCzysc').hidden=false;$('q').value='';renderStan();
+};
+$('stanWklejCzysc').onclick=()=>{filtrLista=null;brakiLista=[];$('stanWklejCzysc').hidden=true;$('stanBrakiKopiuj').hidden=true;$('stanWklej').value='';msg('stanWklejMsg','');renderStan()};
+$('stanBrakiKopiuj').onclick=()=>{const t=brakiLista.join('\n'),ok=()=>msg('stanWklejMsg','Skopiowano braki ('+brakiLista.length+') – wklej do Excela.','ok');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>alert(t));else alert(t)};
 $('lista').addEventListener('focusin',()=>{edytuje=true});
 $('lista').addEventListener('focusout',()=>{edytuje=false;if(czekaRender){czekaRender=false;setTimeout(renderStan,0)}});
 /* zmiana ilości całego indeksu */
