@@ -183,6 +183,13 @@ h2{font-size:22px;margin:0;font-weight:600}
 .z-link{background:#E8EEF7;color:#2F5D8C}
 .znaczniki{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .z-link svg{width:13px;height:13px}
+.kafel.wylaczony{cursor:not-allowed;opacity:.5;filter:grayscale(1)}
+.kafel.wylaczony:hover{transform:none;border-color:transparent;box-shadow:var(--cien)}
+.ostatnie button.wylaczony{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+.z-siec{background:#ECECE8;color:var(--grafit)}
+.kat .off{color:var(--ok);font-weight:600}
+.offline-pas{background:#FFFFFF;border-color:var(--grafit);border-left:6px solid var(--grafit)}
+.dymek{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--grafit-noc);color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:90;width:max-content;max-width:min(92vw,460px);box-shadow:0 10px 28px rgba(0,0,0,.25);text-align:center}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
 </style>
 <script src="narzedzia.js"></script>
@@ -210,6 +217,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 </div></section>
 
 <main>
+ <div class="nowosci offline-pas" id="offline-pas" role="status" hidden></div>
  <div class="nowosci komunikat" id="komunikat" role="status" hidden></div>
  <div class="nowosci" id="nowosci" role="status" hidden></div>
  <div id="ostatnie-blok" hidden><h2 style="font-size:16px;color:var(--cichy);margin-bottom:10px">Ostatnio otwierane</h2><div class="ostatnie" id="ostatnie"></div></div>
@@ -291,6 +299,7 @@ h2{font-size:22px;margin:0;font-weight:600}
    <div class="pole"><label for="e-kolej">Pozycja na liście</label><input id="e-kolej" type="number" min="1" max="999" step="1"><span class="uw">1 = pierwszy kafelek</span></div>
   </div>
   <label class="przelacznik"><input type="checkbox" id="e-ukryj"><span><b>Ukryj przed pracownikami</b><br><span style="color:var(--cichy);font-size:13px">Narzędzie zostaje w archiwum, ale pracownicy go nie widzą (np. wersja robocza).</span></span></label>
+  <label class="przelacznik" id="e-off-pole"><input type="checkbox" id="e-off" checked><span><b>Działa bez internetu</b><br><span style="color:var(--cichy);font-size:13px">Zaznacz, jeśli narzędzie nie potrzebuje internetu. Bez internetu Centrum zostawia aktywne tylko takie narzędzia.</span></span></label>
   <div class="sekcja" id="e-dostep-et">Dostęp</div>
   <label class="przelacznik" id="e-chron-pole"><input type="checkbox" id="e-chron"><span><b>Chroń hasłem</b><br><span style="color:var(--cichy);font-size:13px">Plik zostanie zaszyfrowany tym hasłem jeszcze na tym komputerze – bez hasła nie da się go otworzyć.</span></span></label>
   <div class="dwa" id="e-hasla" hidden>
@@ -302,6 +311,8 @@ h2{font-size:22px;margin:0;font-weight:600}
   <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="e-usun" hidden>Usuń narzędzie</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="e-zapisz">Opublikuj</button></div>
  </form>
 </div></div>
+
+<div class="dymek" id="dymek" role="status" hidden></div>
 
 <div class="narzedzie-okno" id="okno-narzedzie" hidden>
  <div class="narzedzie-pasek"><b id="n-tytul"></b><a class="btn btn-ciemny" id="n-osobne" target="_blank" rel="noopener" hidden>Otwórz w osobnym oknie</a><button class="btn btn-z" data-zamknij-narz>Wróć do Centrum</button></div>
@@ -351,6 +362,7 @@ const IKONY = {
 const KOLORY = {z:'Żółty', g:'Grafitowy', j:'Jasny'};
 const SVG = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IKONY[k] || IKONY.narzedzia) + '</svg>';
 const KLODKA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const BEZ_SIECI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.4M19 12.9a10 10 0 0 0-2.6-1.9M2 9.3A15 15 0 0 1 6.3 6.6M22 9.3A15 15 0 0 0 11 5.1"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>';
 const OTWARTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>';
 const STRZALKA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const POBIERZ_IK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
@@ -364,6 +376,15 @@ let MAN = BAZA;
 let ADM = false, KLUCZ_ADM = null;
 let kat = 'Wszystkie', biezace = null, BLOBURL = null, edytowane = null;
 const ODBL = {};                 /* odblokowane narzędzia: id -> {skrot, bajty} – tylko w pamięci */
+
+/* ---------- tryb offline ---------- */
+let ONLINE = navigator.onLine !== false;
+const LOKALNE = new Set();       /* narzędzia, których plik jest na tym urządzeniu */
+const dzialaOffline = n => n.rodzaj !== 'link' && n.offline !== false;
+const dostepnosc = n => (ONLINE || ADM) ? '' : !dzialaOffline(n) ? 'siec' : !LOKALNE.has(n.id) ? 'brak' : '';
+function ustawSiec(v){ if (ONLINE !== v) { ONLINE = v; rysuj(); } }
+let dymekT = 0;
+function dymek(t){ const d = $('#dymek'); d.textContent = t; d.hidden = false; clearTimeout(dymekT); dymekT = setTimeout(() => { d.hidden = true; }, 4000); }
 
 const NARZ = () => (MAN.narzedzia || []).filter(n => ADM || !n.ukryte).slice().sort((a, b) => (a.kolejnosc || 999) - (b.kolejnosc || 999) || String(a.nazwa).localeCompare(String(b.nazwa), 'pl'));
 const znajdz = id => (MAN.narzedzia || []).find(n => n.id === id);
@@ -382,13 +403,16 @@ const IDB = (() => {
 })();
 
 /* ---------- GitHub ---------- */
-async function gh(sciezka, {token = KLUCZ_ODCZYT, metoda = 'GET', cialo, raw = false} = {}){
- const r = await fetch(API + sciezka, {method: metoda, cache: 'no-store', headers: Object.assign({'Authorization': 'Bearer ' + token, 'Accept': raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'}, cialo ? {'Content-Type': 'application/json'} : {}), body: cialo ? JSON.stringify(cialo) : undefined});
+async function gh(sciezka, {token = KLUCZ_ODCZYT, metoda = 'GET', cialo, raw = false, limit = 0} = {}){
+ const ac = limit && window.AbortController ? new AbortController() : null, st = ac && setTimeout(() => ac.abort(), limit);
+ try {
+ const r = await fetch(API + sciezka, {signal: ac ? ac.signal : undefined, method: metoda, cache: 'no-store', headers: Object.assign({'Authorization': 'Bearer ' + token, 'Accept': raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'}, cialo ? {'Content-Type': 'application/json'} : {}), body: cialo ? JSON.stringify(cialo) : undefined});
  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; try { e.info = (await r.json()).message; } catch(_) {} throw e; }
- return raw ? r.text() : r.json();
+ return await (raw ? r.text() : r.json());
+ } finally { if (st) clearTimeout(st); }
 }
 const sciezkaApi = s => s.split('/').map(encodeURIComponent).join('/');
-const pobierzTekst = (sciezka, ref = GALAZ, token = KLUCZ_ODCZYT) => gh('/contents/' + sciezkaApi(sciezka) + '?ref=' + encodeURIComponent(ref), {raw: true, token});
+const pobierzTekst = (sciezka, ref = GALAZ, token = KLUCZ_ODCZYT, limit = 0) => gh('/contents/' + sciezkaApi(sciezka) + '?ref=' + encodeURIComponent(ref), {raw: true, token, limit});
 
 /* ---------- kodowanie i szyfrowanie ---------- */
 const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -425,7 +449,7 @@ async function zInstalacji(n, wymagajSkrotu){
  if (!b || (wymagajSkrotu && b.skrot !== n.skrot)) return null;
  try { if (!(window.DL_PLIKI && DL_PLIKI[n.id])) await ladujSkrypt('narzedzia/' + n.id + '.js'); return (window.DL_PLIKI && DL_PLIKI[n.id]) || null; } catch(e) { return null; }
 }
-async function zapiszLokalnie(id, sk, tekst){ if (await IDB.set('plik:' + id, tekst)) await IDB.set('skrot:' + id, sk); }
+async function zapiszLokalnie(id, sk, tekst){ if (await IDB.set('plik:' + id, tekst)) { await IDB.set('skrot:' + id, sk); LOKALNE.add(id); } }
 async function tekstNarzedzia(n){
  if (await IDB.get('skrot:' + n.id) === n.skrot) { const t = await IDB.get('plik:' + n.id); if (t) return t; }
  const zi = await zInstalacji(n, true); if (zi) return zi;
@@ -444,7 +468,8 @@ async function aktualizuj(){
  trwa = true;
  stan('Sprawdzam aktualizacje…', 'praca');
  try {
-  const m = JSON.parse(await pobierzTekst('narzedzia.json'));
+  const m = JSON.parse(await pobierzTekst('narzedzia.json', GALAZ, KLUCZ_ODCZYT, 12000));
+  ustawSiec(true);
   if (!m || !Array.isArray(m.narzedzia)) throw new Error('zły format listy narzędzi');
   if (!MAN.wersja || m.wersja >= MAN.wersja) {
    if (m.wersja !== MAN.wersja) {
@@ -464,19 +489,22 @@ async function aktualizuj(){
    const b = (BAZA.narzedzia || []).find(x => x.id === n.id); if (b && b.skrot === n.skrot) continue;
    doPobrania.push(n);
   }
-  let i = 0;
+  let i = 0, nowePliki = 0;
   for (const n of doPobrania) {
    stan('Pobieram aktualizacje: ' + n.nazwa + ' (' + (++i) + '/' + doPobrania.length + ')…', 'praca');
-   try { const t = await pobierzTekst(n.plik); if (await skrot(t) === n.skrot) await zapiszLokalnie(n.id, n.skrot, t); } catch(e) {}
+   try { const t = await pobierzTekst(n.plik); if (await skrot(t) === n.skrot) { await zapiszLokalnie(n.id, n.skrot, t); nowePliki++; } } catch(e) {}
   }
+  if (nowePliki) rysuj();
   const ids = new Set(MAN.narzedzia.map(n => n.id));
-  for (const k of await IDB.klucze()) { const m2 = /^(plik|skrot):(.+)$/.exec(k); if (m2 && !ids.has(m2[2])) await IDB.del(k); }
+  for (const k of await IDB.klucze()) { const m2 = /^(plik|skrot):(.+)$/.exec(k); if (m2 && !ids.has(m2[2])) { await IDB.del(k); LOKALNE.delete(m2[2]); } }
   sprawdzono = Date.now();
   stan('Aktualne · sprawdzono o ' + godz(new Date()), 'ok');
  } catch(e) {
   sprawdzono = Date.now();
+  const bezSieci = !navigator.onLine || e instanceof TypeError || e.name === 'AbortError';
+  if (e.status) ustawSiec(true); else if (bezSieci) ustawSiec(false);
   if (e.status === 401 || e.status === 403 || e.status === 404) stan(WWW ? 'Klucz dostępu jest nieprawidłowy albo wygasł – kliknij „Klucz dostępu” na dole i wklej nowy.' : 'Nie można sprawdzić aktualizacji – klucz dostępu wygasł albo został cofnięty. Daj znać administratorowi.', 'uwaga');
-  else if (!navigator.onLine || e instanceof TypeError) stan('Bez internetu – działają narzędzia z ostatniej aktualizacji', 'uwaga');
+  else if (bezSieci) stan('Bez internetu – działają narzędzia oznaczone „działa offline”', 'uwaga');
   else stan('Nie udało się sprawdzić aktualizacji – spróbuję później', 'uwaga');
  } finally { trwa = false; }
 }
@@ -491,6 +519,12 @@ function pokazNowosci(nowe, zm){
 function rysuj(){
  pokazKomunikat();
  const lista0 = NARZ();
+ const pas = $('#offline-pas');
+ if (!ONLINE && !ADM) {
+  const wsz = lista0.filter(n => !n.ukryte), ok = wsz.filter(n => !dostepnosc(n)).length;
+  pas.innerHTML = BEZ_SIECI + '<span><b>Tryb offline</b> – brak internetu. Aktywne są narzędzia, które działają bez sieci: <b>' + ok + ' z ' + wsz.length + '</b>. Pozostałe włączą się same, gdy wróci połączenie.</span>';
+  pas.hidden = false;
+ } else pas.hidden = true;
  const g = new Date().getHours();
  $('#witaj').textContent = (g < 12 ? 'Dzień dobry' : g < 18 ? 'Miłej pracy' : 'Dobry wieczór') + ' w Centrum narzędzi DesignLight';
  $('#wersja').textContent = MAN.wersja ? 'Lista narzędzi z ' + data(MAN.wersja) : '';
@@ -498,22 +532,26 @@ function rysuj(){
  if (!kategorie.includes(kat)) kat = 'Wszystkie';
  $('#filtry').innerHTML = kategorie.length > 2 ? kategorie.map(k => '<button class="filtr' + (k === kat ? ' on' : '') + '" data-kat="' + esc(k) + '">' + esc(k) + '<span class="lc">' + (k === 'Wszystkie' ? lista0.length : lista0.filter(n => n.kategoria === k).length) + '</span></button>').join('') : '';
  const widoczne = lista0.filter(n => !n.ukryte);
- $('#licznik').innerHTML = '<div><b>' + widoczne.length + '</b><span>narzędzia</span></div><div><b>' + widoczne.filter(n => n.chronione).length + '</b><span>z dostępem na hasło</span></div><div><b>' + widoczne.filter(n => n.rodzaj === 'pobierz').length + '</b><span>do pobrania</span></div>';
+ $('#licznik').innerHTML = '<div><b>' + widoczne.length + '</b><span>narzędzia</span></div><div><b>' + widoczne.filter(n => n.chronione).length + '</b><span>z dostępem na hasło</span></div><div><b>' + widoczne.filter(n => n.rodzaj === 'pobierz').length + '</b><span>do pobrania</span></div><div><b>' + widoczne.filter(dzialaOffline).length + '</b><span>działa offline</span></div>';
  const q = $('#szukaj').value.trim().toLowerCase();
  const lista = lista0.filter(n => (kat === 'Wszystkie' || n.kategoria === kat) && (!q || (n.nazwa + ' ' + (n.opis || '') + ' ' + (n.kategoria || '')).toLowerCase().includes(q)));
+ if (!ONLINE) lista.sort((a, b) => !!dostepnosc(a) - !!dostepnosc(b));   /* bez internetu: aktywne narzędzia na początku */
  let h = lista.map(n => {
   const otw = n.chronione && ODBL[n.id] && ODBL[n.id].skrot === n.skrot, pob = n.rodzaj === 'pobierz', lnk = n.rodzaj === 'link';
   let zn = n.chronione ? (otw ? '<span class="znacznik z-otwarte">' + OTWARTA + 'odblokowane</span>' : '<span class="znacznik z-haslo">' + KLODKA + 'hasło</span>') : pob ? '<span class="znaczniki"><span class="znacznik z-wolny">dla wszystkich</span><span class="znacznik z-pobierz">' + POBIERZ_IK + 'do pobrania</span></span>' : lnk ? '<span class="znacznik z-link">' + LINK_IK + 'w przeglądarce</span>' : '<span class="znacznik z-wolny">dla wszystkich</span>';
+  const d = dostepnosc(n);
+  if (d) zn = '<span class="znacznik z-siec">' + BEZ_SIECI + (d === 'siec' ? 'wymaga internetu' : 'niepobrane') + '</span>';
   if (ADM && n.ukryte) zn = '<span class="znacznik z-ukryte">ukryte</span>';
-  const akcja = ADM ? 'Edytuj' + STRZALKA : (n.chronione && !otw ? 'Odblokuj' + STRZALKA : pob ? 'Pobierz' + POBIERZ_IK : 'Otwórz' + STRZALKA);
-  return '<div class="kafel' + (n.ukryte ? ' ukryty' : '') + '" role="button" tabindex="0" data-narz="' + esc(n.id) + '"><div class="kafel-gora"><span class="ikona ik-' + esc(n.kolor || 'z') + '">' + SVG(n.ikona) + '</span>' + zn + '</div><div><h3>' + esc(n.nazwa) + '</h3></div><p>' + esc(n.opis || '') + '</p><div class="kafel-dol"><span class="kat">' + esc(n.kategoria || '') + (ADM ? (lnk ? ' · link' : ' · ' + mb(n.rozmiar || 0)) : '') + '</span><span class="wejdz">' + akcja + '</span></div></div>';
+  const akcja = d ? 'Niedostępne' : ADM ? 'Edytuj' + STRZALKA : (n.chronione && !otw ? 'Odblokuj' + STRZALKA : pob ? 'Pobierz' + POBIERZ_IK : 'Otwórz' + STRZALKA);
+  const meta = esc(n.kategoria || '') + (ADM ? (lnk ? ' · link' : ' · ' + mb(n.rozmiar || 0)) + (dzialaOffline(n) ? ' · offline' : ' · wymaga internetu') : (dzialaOffline(n) && !d ? ' · <span class="off">działa offline</span>' : ''));
+  return '<div class="kafel' + (n.ukryte ? ' ukryty' : '') + (d ? ' wylaczony' : '') + '" role="button" tabindex="0"' + (d ? ' aria-disabled="true"' : '') + ' data-narz="' + esc(n.id) + '"><div class="kafel-gora"><span class="ikona ik-' + esc(n.kolor || 'z') + '">' + SVG(n.ikona) + '</span>' + zn + '</div><div><h3>' + esc(n.nazwa) + '</h3></div><p>' + esc(n.opis || '') + '</p><div class="kafel-dol"><span class="kat">' + meta + '</span><span class="wejdz">' + akcja + '</span></div></div>';
  }).join('');
  if (ADM) h += '<button class="kafel dodaj" id="dodaj"><span class="ikona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Dodaj narzędzie</button>';
  $('#siatka').innerHTML = h || '<div class="pusto">Brak narzędzi pasujących do wyszukiwania.</div>';
  let o = []; try { o = JSON.parse(pam.czytaj('dl_centrum_ostatnie') || '[]'); } catch(e) {}
  const l = ADM ? [] : o.map(id => lista0.find(n => n.id === id)).filter(Boolean).slice(0, 4);
  $('#ostatnie-blok').hidden = !l.length;
- $('#ostatnie').innerHTML = l.map(n => '<button data-narz="' + esc(n.id) + '"><span class="mini ik-' + esc(n.kolor || 'z') + '">' + SVG(n.ikona) + '</span>' + esc(n.nazwa) + '</button>').join('');
+ $('#ostatnie').innerHTML = l.map(n => '<button' + (dostepnosc(n) ? ' class="wylaczony" aria-disabled="true"' : '') + ' data-narz="' + esc(n.id) + '"><span class="mini ik-' + esc(n.kolor || 'z') + '">' + SVG(n.ikona) + '</span>' + esc(n.nazwa) + '</button>').join('');
  $('#adm-pasek').hidden = !ADM;
  $('#adm-wejdz').hidden = ADM;
  $('#klucz-zmien').hidden = !WWW || ADM;
@@ -524,6 +562,8 @@ function zapamietaj(id){ let o = []; try { o = JSON.parse(pam.czytaj('dl_centrum
 function otworz(n){
  if (!n) return;
  if (ADM) { oknoEdycji(n); return; }
+ const d = dostepnosc(n);
+ if (d) { dymek(d === 'siec' ? '„' + n.nazwa + '” potrzebuje internetu – włączy się samo, gdy wróci połączenie.' : '„' + n.nazwa + '” nie zostało jeszcze pobrane na to urządzenie. Otwórz Centrum raz z internetem.'); return; }
  if (n.rodzaj === 'link') { zapamietaj(n.id); rysuj(); const w = window.open(n.adres, '_blank'); if (w) { try { w.opener = null; } catch(e) {} } else location.href = n.adres; return; }
  if (n.chronione && !(ODBL[n.id] && ODBL[n.id].skrot === n.skrot)) { okno(n, 'haslo'); return; }
  if (n.rodzaj === 'pobierz') { okno(n, 'pobierz'); return; }
@@ -744,7 +784,7 @@ function pokazHasla(){
  $('#e-hstare-pole').hidden = !stare;
  $('#e-hstare-uw').textContent = !ch ? 'Potrzebne, żeby zdjąć ochronę hasłem.' : f ? 'Nowy plik zostanie zaszyfrowany obecnym hasłem – podaj je (albo ustaw nowe hasło powyżej).' : 'Potrzebne do zmiany hasła.';
 }
-function pokazRodzaj(){ const r = $('#e-rodzaj').value, l = r === 'link'; $('#e-pobnazwa-pole').hidden = r !== 'pobierz'; $('#e-adres-pole').hidden = !l; $('#e-plik-pole').hidden = l; $('#e-dostep-et').hidden = l; $('#e-chron-pole').hidden = l; if (l) { $('#e-chron').checked = false; } pokazHasla(); }
+function pokazRodzaj(){ const r = $('#e-rodzaj').value, l = r === 'link'; $('#e-off-pole').hidden = l; $('#e-pobnazwa-pole').hidden = r !== 'pobierz'; $('#e-adres-pole').hidden = !l; $('#e-plik-pole').hidden = l; $('#e-dostep-et').hidden = l; $('#e-chron-pole').hidden = l; if (l) { $('#e-chron').checked = false; } pokazHasla(); }
 function oknoEdycji(n){
  edytowane = n || null; plikWybrany = null; $('#e-plik').value = '';
  $('#e-tytul').textContent = n ? 'Edytuj: ' + n.nazwa : 'Nowe narzędzie';
@@ -752,6 +792,7 @@ function oknoEdycji(n){
  $('#e-rodzaj').value = n ? (n.rodzaj || 'wbudowane') : 'wbudowane'; $('#e-pobnazwa').value = n ? (n.nazwa_pliku || '') : ''; $('#e-adres').value = n ? (n.adres || '') : '';
  $('#e-kolej').value = n ? (n.kolejnosc || '') : (Math.max(0, ...(MAN.narzedzia || []).map(x => x.kolejnosc || 0)) + 1);
  $('#e-ukryj').checked = !!(n && n.ukryte);
+ $('#e-off').checked = n ? n.offline !== false : true;
  $('#e-chron').checked = !!(n && n.chronione); $('#e-h1').value = ''; $('#e-h2').value = ''; $('#e-hstare').value = '';
  pokazRodzaj();
  wybierz('e-ikony', n ? (n.ikona || 'narzedzia') : 'narzedzia'); wybierz('e-kolory', n ? (n.kolor || 'z') : 'z');
@@ -808,7 +849,7 @@ $('#e-form').addEventListener('submit', async e => {
   const teraz = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   const wpis = {id, nazwa, opis: $('#e-opis').value.trim(), kategoria: $('#e-kat').value.trim() || 'Inne', ikona: wybrane('e-ikony') || 'narzedzia', kolor: wybrane('e-kolory') || 'z',
    rodzaj, nazwa_pliku: rodzaj === 'pobierz' ? ($('#e-pobnazwa').value.trim() || (f ? f.name : (n && n.nazwa_pliku)) || id + '.html') : '',
-   chronione: chron, ukryte: $('#e-ukryj').checked, kolejnosc: Math.max(1, parseInt($('#e-kolej').value, 10) || 999),
+   offline: $('#e-off').checked, chronione: chron, ukryte: $('#e-ukryj').checked, kolejnosc: Math.max(1, parseInt($('#e-kolej').value, 10) || 999),
    plik: sciezka, skrot: sk, rozmiar, zmieniono: tekst ? teraz : ((n && n.zmieniono) || teraz)};
   const nowa = await publikuj((n ? 'Centrum: zmiana narzędzia „' : 'Centrum: nowe narzędzie „') + nazwa + '”', tekst ? {[sciezka]: tekst} : {},
    lista => { const l = (lista.narzedzia || []).filter(x => x.id !== id); l.push(wpis); return {format: 1, wersja: lista.wersja, narzedzia: l}; }, etap);
@@ -832,12 +873,12 @@ async function zapiszLink(n, nazwa, blad, etap, btn){
   const id = n ? n.id : slug(nazwa) + '-' + Math.random().toString(36).slice(2, 6);
   const teraz = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   const wpis = {id, nazwa, opis: $('#e-opis').value.trim(), kategoria: $('#e-kat').value.trim() || 'Inne', ikona: wybrane('e-ikony') || 'narzedzia', kolor: wybrane('e-kolory') || 'z',
-   rodzaj: 'link', adres: u.href, nazwa_pliku: '', chronione: false, ukryte: $('#e-ukryj').checked, kolejnosc: Math.max(1, parseInt($('#e-kolej').value, 10) || 999),
+   rodzaj: 'link', adres: u.href, nazwa_pliku: '', offline: false, chronione: false, ukryte: $('#e-ukryj').checked, kolejnosc: Math.max(1, parseInt($('#e-kolej').value, 10) || 999),
    plik: '', skrot: '', rozmiar: 0, zmieniono: teraz};
   const usun = (n && n.plik) ? {[n.plik]: null} : {};
   const nowa = await publikuj((n ? 'Centrum: zmiana narzędzia „' : 'Centrum: nowe narzędzie „') + nazwa + '”', usun,
    lista => { const l = (lista.narzedzia || []).filter(x => x.id !== id); l.push(wpis); return {format: 1, wersja: lista.wersja, narzedzia: l}; }, etap);
-  MAN = nowa; await IDB.set('manifest', nowa); await IDB.del('plik:' + id); await IDB.del('skrot:' + id); delete ODBL[id];
+  MAN = nowa; await IDB.set('manifest', nowa); await IDB.del('plik:' + id); await IDB.del('skrot:' + id); LOKALNE.delete(id); delete ODBL[id];
   rysuj(); zamknijOkna();
   stan('Opublikowano „' + nazwa + '” o ' + godz(new Date()), 'ok');
  } catch(err) {
@@ -850,7 +891,7 @@ $('#e-usun').addEventListener('click', async () => {
  u.disabled = true;
  try {
   const nowa = await publikuj('Centrum: usunięto narzędzie „' + n.nazwa + '”', n.plik ? {[n.plik]: null} : {}, lista => ({format: 1, wersja: lista.wersja, narzedzia: (lista.narzedzia || []).filter(x => x.id !== n.id)}), t => { kom.className = 'komunikat'; kom.textContent = t; });
-  MAN = nowa; await IDB.set('manifest', nowa); await IDB.del('plik:' + n.id); await IDB.del('skrot:' + n.id); delete ODBL[n.id];
+  MAN = nowa; await IDB.set('manifest', nowa); await IDB.del('plik:' + n.id); await IDB.del('skrot:' + n.id); LOKALNE.delete(n.id); delete ODBL[n.id];
   rysuj(); zamknijOkna(); stan('Usunięto „' + n.nazwa + '”', 'ok');
  } catch(err) { kom.className = 'komunikat zle'; kom.textContent = 'Nie udało się usunąć' + (err.info ? ': ' + err.info : '') + '.'; }
  finally { u.disabled = false; }
@@ -872,7 +913,8 @@ document.addEventListener('keydown', e => {
  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.kafel[data-narz]')) { e.preventDefault(); e.target.click(); }
 });
 $('#szukaj').addEventListener('input', rysuj);
-window.addEventListener('online', () => aktualizuj());
+window.addEventListener('online', () => { ustawSiec(true); aktualizuj(); });
+window.addEventListener('offline', () => ustawSiec(false));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - sprawdzono > 10 * 60 * 1000) aktualizuj(); });
 setInterval(() => aktualizuj(), CO_ILE);
 
@@ -897,10 +939,13 @@ $('#k-form').addEventListener('submit', async e => {
  } finally { $('#k-ok').disabled = false; }
 });
 if (WWW && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {}   /* pobrane narzędzia nie znikają z pamięci telefonu */
 
 (async () => {
  const m = await IDB.get('manifest');
  if (m && Array.isArray(m.narzedzia) && (!BAZA.wersja || m.wersja >= BAZA.wersja)) MAN = m;
+ for (const b of BAZA.narzedzia || []) if (b.rodzaj !== 'link') LOKALNE.add(b.id);   /* wersja z instalacji (komputer) */
+ for (const k of await IDB.klucze()) { const x = /^plik:(.+)$/.exec(k); if (x) LOKALNE.add(x[1]); }
  rysuj();
  if (!KLUCZ_ODCZYT) { stan('Podaj klucz dostępu, żeby wczytać narzędzia', 'uwaga'); oknoKlucza(); } else aktualizuj();
 })();
