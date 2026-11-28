@@ -137,7 +137,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 
 .narzedzie-okno{position:fixed;inset:0;z-index:40;background:var(--tlo);display:flex;flex-direction:column}
 .narzedzie-pasek{background:var(--grafit-ciemny);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
-.narzedzie-pasek b{margin-right:auto;font-weight:600}
+.narzedzie-pasek b{margin-right:auto;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.narzedzie-pasek .btn{flex:none}.narzedzie-pasek .t-kr{display:none}.narzedzie-pasek .ik{font-size:1.1em;line-height:1}@media(max-width:640px){.narzedzie-pasek{gap:8px;padding:8px 10px}.narzedzie-pasek b{font-size:15px}.narzedzie-pasek .btn{min-height:36px;padding:6px 12px;font-size:13.5px;gap:5px}.narzedzie-pasek .t-dl{display:none}.narzedzie-pasek .t-kr{display:inline}#n-osobne{width:36px;padding:0}}
 .narzedzie-okno iframe{flex:1;border:0;width:100%;background:#fff}
 
 @media (max-width:860px){.powitanie-in{grid-template-columns:minmax(0,1fr)}.matryca{display:none}}
@@ -315,7 +315,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 <div class="dymek" id="dymek" role="status" hidden></div>
 
 <div class="narzedzie-okno" id="okno-narzedzie" hidden>
- <div class="narzedzie-pasek"><b id="n-tytul"></b><a class="btn btn-ciemny" id="n-osobne" target="_blank" rel="noopener" hidden>Otwórz w osobnym oknie</a><button class="btn btn-z" data-zamknij-narz>Wróć do Centrum</button></div>
+ <div class="narzedzie-pasek"><b id="n-tytul"></b><a class="btn btn-ciemny" id="n-osobne" target="_blank" rel="noopener" hidden title="Otwórz w osobnym oknie"><span class="ik" aria-hidden="true">↗</span><span class="t-dl">Otwórz w osobnym oknie</span></a><button class="btn btn-z" data-zamknij-narz title="Wróć do Centrum"><span class="ik" aria-hidden="true">←</span><span class="t-dl">Wróć do Centrum</span><span class="t-kr">Centrum</span></button></div>
  <iframe id="n-ramka" title="Narzędzie" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
  <div class="laduje" id="n-laduje" hidden>Wczytuję narzędzie…</div>
 </div>
