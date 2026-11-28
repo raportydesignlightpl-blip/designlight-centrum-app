@@ -482,9 +482,9 @@ async function aktualizuj(){
 }
 function pokazNowosci(nowe, zm){
  const cz = [];
- if (nowe.length) cz.push((nowe.length === 1 ? 'nowe narzędzie: ' : 'nowe narzędzia: ') + nowe.map(n => '<b>' + esc(n.nazwa) + '</b>').join(', '));
- if (zm.length) cz.push('zaktualizowano: ' + zm.map(n => '<b>' + esc(n.nazwa) + '</b>').join(', '));
- const el = $('#nowosci'); el.innerHTML = GWIAZDA + '<span>Centrum zaktualizowało się samo – ' + cz.join('; ') + '.</span><button aria-label="Zamknij" data-zamknij-nowosci>×</button>'; el.hidden = false;
+ if (nowe.length) cz.push((nowe.length === 1 ? 'Dodano nowe narzędzie: ' : 'Dodano nowe narzędzia: ') + nowe.map(n => '<b>' + esc(n.nazwa) + '</b>').join(', '));
+ if (zm.length) cz.push((cz.length ? 'zaktualizowano: ' : 'Zaktualizowano narzędzie: ') + zm.map(n => '<b>' + esc(n.nazwa) + '</b>').join(', '));
+ const el = $('#nowosci'); el.innerHTML = GWIAZDA + '<span>' + cz.join('; ') + '.</span><button aria-label="Zamknij" data-zamknij-nowosci>×</button>'; el.hidden = false;
 }
 
 /* ---------- rysowanie ---------- */
