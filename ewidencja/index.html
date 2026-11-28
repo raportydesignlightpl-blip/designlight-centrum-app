@@ -92,11 +92,11 @@ td.n,th.n{text-align:right}
 .suma{font-size:13px;color:var(--cichy)}
 .lista{margin-top:10px}
 .poz{display:grid;grid-template-columns:minmax(110px,1fr) 90px minmax(120px,1.4fr) 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linia)}
-.poz .ix{font-weight:600;word-break:break-all}
+.poz .ix{font-weight:600;word-break:normal;overflow-wrap:anywhere}
 .poz input{min-height:40px;padding:7px 10px}
 .poz input.il{text-align:right}
 @media(max-width:560px){.poz{grid-template-columns:1fr 90px 40px}.poz .uw{grid-column:1/3;order:4}}
-.poz .ix{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;word-break:break-all;cursor:pointer;display:flex;gap:6px;align-items:flex-start;font-size:15px}
+.poz .ix{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;word-break:normal;overflow-wrap:anywhere;cursor:pointer;display:flex;gap:6px;align-items:flex-start;font-size:15px}
 .poz .strz{display:inline-block;width:14px;color:var(--cichy);transition:transform .15s;flex:none}
 .poz.otw .strz{transform:rotate(90deg)}
 .poz .sum{font-size:13px;color:var(--tekst);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
@@ -157,10 +157,58 @@ td.n,th.n{text-align:right}
 .sk-opcje button{min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .sk-opcje button.on{background:var(--zolty);color:var(--noc);border-color:var(--zolty)}
 .sk-brak{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:rgba(255,255,255,.8);font-size:15px}
+/* ===== telefon ===== */
+.kr,.zakladki .zi{display:none}
+main>section,.dwie>*,.wyn>*{min-width:0}
+@media(max-width:640px){
+ .dl{display:none!important}.kr{display:inline!important}
+ .pasek{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+ .pasek h1{font-size:16px}
+ .pasek .sygnet{width:26px;height:26px}
+ #wyloguj{min-height:34px;padding:5px 12px;font-size:13px}
+ .zakladki{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;max-width:none;gap:2px;overflow:visible;background:var(--grafit);padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -8px 24px rgba(46,46,48,.18)}
+ .zakladki button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;font-size:11.5px;font-weight:600;border:0;border-radius:14px;color:rgba(255,255,255,.72);white-space:nowrap}
+ .zakladki button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .zakladki button.on{background:var(--zolty);color:var(--noc);border:0}
+ .zakladki .zi{display:block;width:22px;height:22px}
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ main{padding:12px;gap:12px}
+ .karta{padding:14px;border-radius:16px}
+ .karta h2{font-size:15.5px}
+ .skanuj{min-height:58px}
+ /* wiersze listy: indeks na całą szerokość, pod nim ilość i uwagi */
+ .gr.n3{grid-template-columns:1fr 72px 36px;grid-template-areas:"i i x" "u q x";padding:10px 0;border-bottom:1px solid var(--linia)}
+ .gr.n3>input:first-child{grid-area:i}.gr.n3 .il{grid-area:q}.gr.n3 .uw{grid-area:u}.gr.n3 .x{grid-area:x;align-self:start}
+ .gr:not(.n3){grid-template-columns:1fr 64px 36px}
+ /* stan: indeks w pierwszym wierszu, pod nim uwagi i ilość */
+ .poz{grid-template-columns:1fr 78px 40px;grid-template-areas:"ix ix x" "sum il x";row-gap:2px;padding:10px 0}
+ .poz .ix{grid-area:ix}.poz .il{grid-area:il}.poz .sum{grid-area:sum;align-self:center;white-space:normal}.poz .x{grid-area:x;align-self:start}
+ .szt{padding-left:8px}.sz{grid-template-columns:28px 1fr 40px}
+ .szukaj input{flex:1 1 100%}
+ /* historia jako karty */
+ #hTab thead{display:none}
+ #hTab,#hBody{display:block}
+ #hBody tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"czas kto ruch" "idx idx il" "uw uw uw";gap:3px 10px;padding:11px 2px;border-bottom:1px solid var(--linia)}
+ #hBody td{border:0;padding:0}
+ #hBody td:nth-child(1){grid-area:czas;color:var(--cichy);font-size:12.5px}
+ #hBody td:nth-child(2){grid-area:kto;color:var(--cichy);font-size:12.5px}
+ #hBody td:nth-child(3){grid-area:ruch;justify-self:end}
+ #hBody td:nth-child(4){grid-area:idx;font-weight:600;overflow-wrap:anywhere}
+ #hBody td:nth-child(5){grid-area:il;font-weight:600}
+ #hBody td:nth-child(6){grid-area:uw;color:var(--cichy);font-size:13px}
+ #hBody td:nth-child(6):empty{display:none}
+ #hBody td.pusto{grid-column:1/-1}
+ .tw{max-height:none}
+ .box table td,.box table th{padding:6px 4px}
+}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-sygnet" viewBox="0 0 100 100"><circle cx="41.6" cy="8" r="6.6" fill="#FFFFFF"/><circle cx="58.4" cy="8" r="6.6" fill="#FCEA0D"/><circle cx="24.8" cy="24.8" r="6.6" fill="#FFFFFF"/><circle cx="41.6" cy="24.8" r="6.6" fill="#FFFFFF"/><circle cx="58.4" cy="24.8" r="6.6" fill="#FCEA0D"/><circle cx="75.2" cy="24.8" r="6.6" fill="#FCEA0D"/><circle cx="8" cy="41.6" r="6.6" fill="#FFFFFF"/><circle cx="24.8" cy="41.6" r="6.6" fill="#FFFFFF"/><circle cx="41.6" cy="41.6" r="6.6" fill="#FFFFFF"/><circle cx="58.4" cy="41.6" r="6.6" fill="#FCEA0D"/><circle cx="75.2" cy="41.6" r="6.6" fill="#FCEA0D"/><circle cx="92" cy="41.6" r="6.6" fill="#FCEA0D"/><circle cx="8" cy="58.4" r="6.6" fill="#FCEA0D"/><circle cx="24.8" cy="58.4" r="6.6" fill="#FCEA0D"/><circle cx="41.6" cy="58.4" r="6.6" fill="#FCEA0D"/><circle cx="58.4" cy="58.4" r="6.6" fill="#FFFFFF"/><circle cx="75.2" cy="58.4" r="6.6" fill="#FFFFFF"/><circle cx="92" cy="58.4" r="6.6" fill="#FFFFFF"/><circle cx="24.8" cy="75.2" r="6.6" fill="#FCEA0D"/><circle cx="41.6" cy="75.2" r="6.6" fill="#FCEA0D"/><circle cx="58.4" cy="75.2" r="6.6" fill="#FFFFFF"/><circle cx="75.2" cy="75.2" r="6.6" fill="#FFFFFF"/><circle cx="41.6" cy="92" r="6.6" fill="#FCEA0D"/><circle cx="58.4" cy="92" r="6.6" fill="#FFFFFF"/></symbol>
+<symbol id="i-przyj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-wyd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M7.5 7.5 12 3l4.5 4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-stan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-kod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
 </defs></svg>
 
@@ -184,15 +232,15 @@ td.n,th.n{text-align:right}
 <header class="pasek">
 <div class="pasek-w">
 <svg class="sygnet"><use href="#i-sygnet"/></svg>
-<h1>Ewidencja towaru pozastanowego w KJ<small><span class="kropka" id="kropka"></span><span id="st">Łączenie…</span></small></h1>
+<h1><span class="dl">Ewidencja towaru pozastanowego w KJ</span><span class="kr">Ewidencja stanu w KJ</span><small><span class="kropka" id="kropka"></span><span id="st">Łączenie…</span></small></h1>
 <button class="btn btn-maly" style="background:rgba(255,255,255,.1);color:#fff" id="wyloguj" title="Wyloguj">Wyloguj</button>
 </div>
 <nav class="zakladki" id="zakladki">
-<button data-z="przyjecie" class="on">Przyjęcie</button>
-<button data-z="wydanie">Wydanie / sprawdzenie</button>
-<button data-z="stan">Stan</button>
-<button data-z="historia">Historia</button>
-<button data-z="katalog" id="z-katalog" hidden>Katalog</button>
+<button data-z="przyjecie" class="on"><svg class="zi" aria-hidden="true"><use href="#i-przyj"/></svg><span>Przyjęcie</span></button>
+<button data-z="wydanie"><svg class="zi" aria-hidden="true"><use href="#i-wyd"/></svg><span class="dl">Wydanie / sprawdzenie</span><span class="kr">Wydanie</span></button>
+<button data-z="stan"><svg class="zi" aria-hidden="true"><use href="#i-stan"/></svg><span>Stan</span></button>
+<button data-z="historia"><svg class="zi" aria-hidden="true"><use href="#i-hist"/></svg><span>Historia</span></button>
+<button data-z="katalog" id="z-katalog" hidden><svg class="zi" aria-hidden="true"><use href="#i-kod"/></svg><span>Katalog</span></button>
 </nav>
 </header>
 
@@ -269,7 +317,7 @@ td.n,th.n{text-align:right}
 <h2>Historia ruchów</h2>
 <p class="opis">Ostatnie 200 operacji: kto, kiedy, co i ile.</p>
 <div class="szukaj"><input id="hq" placeholder="Filtruj po indeksie lub osobie…" autocomplete="off"><button class="btn btn-j btn-maly" id="hOdswiez">Odśwież</button><button class="btn btn-j btn-maly" id="eksHist">Pobierz do Excela</button></div>
-<div class="tw"><table><thead><tr><th>Kiedy</th><th>Kto</th><th>Ruch</th><th>Indeks</th><th class="n">Ilość</th><th>Uwagi</th></tr></thead><tbody id="hBody"></tbody></table></div>
+<div class="tw"><table id="hTab"><thead><tr><th>Kiedy</th><th>Kto</th><th>Ruch</th><th>Indeks</th><th class="n">Ilość</th><th>Uwagi</th></tr></thead><tbody id="hBody"></tbody></table></div>
 <div class="msg" id="hMsg"></div>
 </div>
 </section>
@@ -295,7 +343,7 @@ td.n,th.n{text-align:right}
 <div class="sk-dol">
 <button type="button" class="sk-spust" id="sk-spust"><svg><use href="#i-kod"/></svg>Przytrzymaj, aby zeskanować</button>
 <div class="sk-info" id="sk-info">Skieruj aparat na kod i przytrzymaj żółty przycisk.</div>
-<div class="sk-przyj" id="sk-przyj"><input id="sk-uwagi" placeholder="Uwagi do produktu (nieobowiązkowe)" autocomplete="off"><button class="btn btn-z" id="sk-dodaj" type="button" disabled>Dodaj na stan</button></div>
+<div class="sk-przyj" id="sk-przyj"><input id="sk-uwagi" placeholder="Uwagi (opcjonalnie)" autocomplete="off"><button class="btn btn-z" id="sk-dodaj" type="button" disabled>Dodaj na stan</button></div>
 <div class="sk-linki"><button type="button" class="link" id="sk-anuluj" hidden>Anuluj odczyt</button><span></span><button type="button" class="link" id="sk-recznie">Wpisz kod ręcznie</button></div>
 <form class="sk-reczny" id="sk-reczny"><input id="sk-kod" class="ix-in" placeholder="Wpisz kod albo indeks" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-z" type="submit">OK</button></form>
 </div>
@@ -842,6 +890,8 @@ $('l-reset').onclick=async()=>{
 };
 
 /* ===== skaner aparatem ===== */
+/* zamknięcie skanera w chwili startu obrazu: przeglądarka zgłasza przerwane play() – to nie jest błąd */
+addEventListener('unhandledrejection',e=>{const m=String(e.reason&&(e.reason.message||e.reason)||'');if(/play\(\) request was interrupted|AbortError/.test(m))e.preventDefault()});
 let skaner=null,skCel=null,audio=null,spust=false,wNacisku=false,skOczek=null,skDodano=0;
 function pik(ok){
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=ok?1760:220;o.type=ok?'sine':'square';g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(ok?.09:.25))}catch(e){}
