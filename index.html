@@ -584,7 +584,7 @@ async function pokaz(n){
   const b = await bajty(n);
   if (BLOBURL) URL.revokeObjectURL(BLOBURL);
   BLOBURL = URL.createObjectURL(new Blob([b], {type: 'text/html;charset=utf-8'}));
-  r.src = BLOBURL; lad.hidden = true;
+  r.onload = () => rola(); r.src = BLOBURL; lad.hidden = true;
   if (!n.chronione) { const a = $('#n-osobne'); a.href = BLOBURL; a.hidden = false; }
  } catch(e) { lad.textContent = 'Tego narzędzia nie ma jeszcze na tym komputerze. Połącz się z internetem i spróbuj ponownie.'; }
 }
@@ -696,8 +696,10 @@ $('#a-form').addEventListener('submit', async e => {
   wejdzZKluczem(k);
  } finally { btn.disabled = false; }
 });
-$('#adm-wyjdz').addEventListener('click', () => { ADM = false; KLUCZ_ADM = null; rysuj(); });
-$('#adm-zapomnij').addEventListener('click', () => { pam.usun('dl_centrum_adm'); ADM = false; KLUCZ_ADM = null; rysuj(); stan('Klucz administratora usunięty z tego komputera', 'ok'); });
+/* rola dla otwartego narzędzia: ustawienia tylko dla administratora (np. GitHub w Deklaracjach CE) widać wyłącznie w trybie administratora */
+function rola(){ try { const w = $('#n-ramka').contentWindow; if (w) w.postMessage({type: 'dl-centrum-rola', admin: !!ADM}, '*'); } catch(e) {} }
+$('#adm-wyjdz').addEventListener('click', () => { ADM = false; KLUCZ_ADM = null; rysuj(); rola(); });
+$('#adm-zapomnij').addEventListener('click', () => { pam.usun('dl_centrum_adm'); ADM = false; KLUCZ_ADM = null; rysuj(); rola(); stan('Klucz administratora usunięty z tego komputera', 'ok'); });
 $('#adm-dodaj').addEventListener('click', () => oknoEdycji(null));
 
 /* ---------- powiadomienie dla wszystkich: jedzie w narzedzia.json, znika samo po dacie ---------- */
