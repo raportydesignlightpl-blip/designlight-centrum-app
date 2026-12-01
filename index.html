@@ -296,6 +296,14 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .n-stan{margin-left:auto;color:var(--cichy);font-size:13px}
 #w-bez{justify-self:start;font-size:13px}
 .okno .komunikat,.bramka-karta .komunikat{border-left:0;background:none}
+.u-rzad{display:flex;gap:8px;flex-wrap:wrap}.u-rzad input{flex:1;min-width:0}
+.u-przyp p{margin:0 0 10px;font-size:14.5px;color:var(--cichy)}.u-przyp p b{color:var(--tekst)}.u-przyp{margin-bottom:6px}
+.przyp-stos{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:85;display:grid;gap:10px;width:min(380px,calc(100vw - 32px))}
+.przyp{background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:14px 14px 12px;border-left:6px solid var(--zolty);display:grid;gap:4px;animation:wjazd .25s ease-out}
+@keyframes wjazd{from{transform:translateY(16px);opacity:0}}
+.przyp b{display:flex;align-items:center;gap:8px;font-size:15px}.przyp p{margin:0;color:var(--cichy);font-size:14px;white-space:pre-line}
+.przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
+.dzwonek{font-size:13px;color:var(--cichy)}
 @media(max-width:480px){.pasek-in{flex-wrap:nowrap;gap:8px}.logo>span:last-child{display:none}.pasek-in #org-otworz{position:relative}.pasek-in #org-otworz .licz{position:absolute;top:-6px;right:-6px}}
 @media(max-width:640px){.org-zakl button{white-space:nowrap;font-size:14px;padding:9px 6px}}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
@@ -434,6 +442,13 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <div class="tlo-okna" id="okno-ust" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="u-tytul">
  <h3 id="u-tytul">Ustawienia</h3>
  <p class="pod" id="u-kto"></p>
+ <div class="sekcja">Twoje dane</div>
+ <form id="u-imie-form" novalidate>
+  <div class="pole"><label for="u-imie">Imię i nazwisko</label><div class="u-rzad"><input id="u-imie" maxlength="60" autocomplete="name"><button type="submit" class="btn btn-j" id="u-imie-ok">Zapisz</button></div><span class="uw">Widoczne w nagłówku Centrum i na liście kont u administratora.</span></div>
+  <div class="komunikat" id="u-imie-kom" role="status"></div>
+ </form>
+ <div class="sekcja">Przypomnienia</div>
+ <div class="u-przyp"><p id="u-przyp-stan"></p><div class="u-rzad"><button type="button" class="btn btn-z" id="u-przyp-wlacz">Włącz powiadomienia</button><button type="button" class="btn btn-j" id="u-przyp-test">Wyślij próbne</button></div></div>
  <div class="sekcja">Zmiana hasła</div>
  <form id="u-form" novalidate>
   <div class="pole"><label for="u-stare">Obecne hasło</label><input id="u-stare" type="password" autocomplete="current-password"></div>
@@ -502,6 +517,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
    <div class="pole"><label for="w-od">Od godziny</label><input id="w-od" type="time"></div>
    <div class="pole"><label for="w-do">Do godziny <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-do" type="time"></div>
   </div>
+  <div class="pole"><label for="w-przyp">Przypomnienie</label><select id="w-przyp"></select><span class="uw" id="w-przyp-uw"></span></div>
   <div class="pole"><label for="w-miejsce">Miejsce <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-miejsce" maxlength="120" placeholder="np. magazyn KJ, u klienta, Teams"></div>
   <div class="pole"><label for="w-opis">Notatki do zadania</label><textarea id="w-opis" maxlength="4000" placeholder="Szczegóły, numery zamówień, osoby do kontaktu…"></textarea></div>
   <div class="dwa">
@@ -521,6 +537,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="n-usun" hidden>Usuń notatkę</button><button type="button" class="btn btn-z" id="n-gotowe">Gotowe</button></div>
 </div></div>
 
+<div class="przyp-stos" id="przyp-stos" aria-live="polite"></div>
 <div class="dymek" id="dymek" role="status" hidden></div>
 
 <div class="narzedzie-okno" id="okno-narzedzie" hidden>
@@ -1181,7 +1198,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-01 16:07';
+const WERSJA_APP = '2026-12-01 16:15';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1349,7 +1366,8 @@ async function odblokuj(){
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
  pokazJa(); await wczytajWpisy(); rysujOrg();
  if (!KLUCZ_ODCZYT) oknoKlucza();
- zglosUzytkownika().then(() => wyslijPin()).then(() => synchronizuj());
+ zglosUzytkownika().then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
+ sprawdzPrzypomnienia();
 }
 function wylogujKonto(kom){
  KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); zapiszKonto();
@@ -1373,7 +1391,25 @@ function oknoUstawien(){
  ['#u-stare', '#u-nowe', '#u-nowe2'].forEach(s => $(s).value = '');
  $('#u-kom').textContent = ''; $('#u-kom').className = 'komunikat';
  $('#u-wersja').textContent = 'Wersja aplikacji: ' + WERSJA_APP + ' · ' + URZ;
- $('#okno-ust').hidden = false;
+ $('#u-imie').value = KONTO.imie || ''; $('#u-imie-kom').textContent = ''; $('#u-imie-kom').className = 'komunikat';
+ stanPowiadomien(); $('#okno-ust').hidden = false;
+}
+$('#u-imie-form').addEventListener('submit', async e => {
+ e.preventDefault(); const kom = $('#u-imie-kom'), imie = $('#u-imie').value.trim().replace(/\s+/g, ' ');
+ if (imie.length < 2) { kom.className = 'komunikat zle'; kom.textContent = 'Wpisz imię i nazwisko.'; return; }
+ if (imie === KONTO.imie) { kom.className = 'komunikat'; kom.textContent = 'Bez zmian.'; return; }
+ KONTO.imie = imie; KONTO.imieDoWyslania = true; zapiszKonto(); pokazJa();
+ $('#u-kto').innerHTML = '<b>' + esc(KONTO.imie) + '</b><br>' + esc(KONTO.email);
+ kom.className = 'komunikat dobrze'; kom.textContent = navigator.onLine ? 'Zapisano.' : 'Zapisano na tym urządzeniu – na koncie zmieni się po połączeniu z internetem.';
+ await wyslijImie();
+});
+async function wyslijImie(){
+ if (!KONTO || !KONTO.imieDoWyslania || !navigator.onLine) return;
+ try {
+  await fbPost(AUTH + 'update?key=' + FB.klucz, {idToken: await token(), displayName: KONTO.imie, returnSecureToken: false});
+  const pola = {imie: KONTO.imie, email: KONTO.email}; await fs('PATCH', '/uzytkownicy/' + KONTO.uid + '?' + maska(pola), {fields: doFs(pola)});
+  KONTO.imieDoWyslania = false; zapiszKonto();
+ } catch(e) { console.warn('imię:', e.message); }
 }
 $('#ja').addEventListener('click', oknoUstawien);
 $('#u-form').addEventListener('submit', async e => {
@@ -1455,7 +1491,7 @@ $('#adm-uz').addEventListener('click', oknoUzytkownikow);
    Ostatnia zmiana wygrywa (pole zmieniono). Usunięte wpisy zostają jako „usuniete”, żeby zniknęły też na innych urządzeniach. */
 const WPISY = new Map();
 const kluczW = (uid, id) => 'w:' + uid + ':' + id;
-const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'zmieniono', 'usuniete'];
+const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'zmieniono', 'usuniete'];
 const KOLORY_W = {z: 'Żółty', g: 'Grafitowy', n: 'Niebieski', o: 'Zielony', c: 'Czerwony'};
 const PRIO = {n: 'Niski', s: 'Normalny', w: 'Wysoki'};
 const MIES = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
@@ -1490,7 +1526,7 @@ async function synchronizuj(){
  if (!navigator.onLine) { SYNC_STAN = 'offline'; stanSync(); return; }
  SYNC_TRWA = true; const uid = KONTO.uid; let zmiany = 0; SYNC_STAN = 'trwa'; stanSync();
  try {
-  await wyslijPin();
+  await wyslijPin(); await wyslijImie();
   const brudne = [...WPISY.values()].filter(w => w.brudny);
   for (let i = 0; i < brudne.length; i += 400) {
    const paczka = brudne.slice(i, i + 400).map(w => Object.assign({}, w));
@@ -1562,7 +1598,7 @@ const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale ||
 function godziny(w){ return w.cale || !w.od ? 'Cały dzień' : w.od + (w.do ? '–' + w.do : ''); }
 function wierszZad(w, zData){
  const zal = !w.zrobione && w.data && w.data < DZIS();
- const info = [zData && w.data ? '<span class="' + (zal ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (zal ? ' · po terminie' : '') + '</span>' : '', w.data ? esc(godziny(w)) : '', w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.priorytet === 'w' ? '<span class="prio-w">● wysoki priorytet</span>' : ''].filter(Boolean).join(' · ');
+ const info = [zData && w.data ? '<span class="' + (zal ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (zal ? ' · po terminie' : '') + '</span>' : '', w.data ? esc(godziny(w)) : '', w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.priorytet === 'w' ? '<span class="prio-w">● wysoki priorytet</span>' : '', w.data && !w.zrobione && w.przyp !== 'brak' ? '<span class="dzwonek" title="Przypomnienie: ' + esc(opisPrzyp(w)) + '">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
  return '<div class="wiersz' + (w.zrobione ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><input type="checkbox" class="ch" data-zrob="' + esc(w.id) + '"' + (w.zrobione ? ' checked' : '') + ' aria-label="Zrobione"><div class="t"><b>' + esc(w.tytul) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
 }
 function rysujKal(){
@@ -1614,15 +1650,28 @@ let EDW = null;
 function wybierzKolor(id, k){ document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
 ['w-kolory', 'n-kolory'].forEach(id => { $('#' + id).innerHTML = Object.entries(KOLORY_W).map(([k, n]) => '<button type="button" class="kol-' + k + '" data-k="' + k + '" aria-label="' + n + '" title="' + n + '"></button>').join(''); });
 function oknoWpisu(w, data){
- EDW = w ? Object.assign({}, w) : {id: nowyId(), typ: 'zadanie', tytul: '', data: data === undefined ? (WYB || DZIS()) : data, cale: true, od: '', do: '', miejsce: '', priorytet: 's', kolor: 'z', opis: '', zrobione: false};
+ EDW = w ? Object.assign({}, w) : {id: nowyId(), typ: 'zadanie', tytul: '', data: data === undefined ? (WYB || DZIS()) : data, cale: true, od: '', do: '', miejsce: '', priorytet: 's', kolor: 'z', opis: '', zrobione: false, przyp: ''};
  $('#w-tytul-okna').textContent = w ? 'Edytuj zadanie' : 'Nowe zadanie';
  $('#w-tytul').value = EDW.tytul || ''; $('#w-data').value = EDW.data || ''; $('#w-cale').checked = EDW.cale !== false && !EDW.od;
  $('#w-od').value = EDW.od || ''; $('#w-do').value = EDW.do || ''; $('#w-miejsce').value = EDW.miejsce || ''; $('#w-prio').value = EDW.priorytet || 's';
  $('#w-opis').value = EDW.opis || ''; $('#w-zrob').checked = !!EDW.zrobione; wybierzKolor('w-kolory', EDW.kolor || 'z');
  $('#w-usun').hidden = !w; $('#w-usun').dataset.krok = ''; $('#w-usun').textContent = 'Usuń';
- $('#w-kom').textContent = ''; pokazGodziny(); $('#okno-wpis').hidden = false; setTimeout(() => $('#w-tytul').focus(), 30);
+ $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
 }
-function pokazGodziny(){ const c = $('#w-cale').checked || !$('#w-data').value; $('#w-godz').hidden = c; $('#w-cale-pole').hidden = !$('#w-data').value; }
+function pokazGodziny(){ const c = $('#w-cale').checked || !$('#w-data').value; $('#w-godz').hidden = c; $('#w-cale-pole').hidden = !$('#w-data').value; if ($('#w-przyp').options.length) opcjePrzyp($('#w-przyp').value, true); }
+/* przypomnienia: '' = domyślne (godzina → 15 min przed, cały dzień → rano w dniu zadania), 'brak', 'dzien' (8:00 w dniu), 'dzien-1' (8:00 dzień wcześniej), liczba = minut przed rozpoczęciem */
+const GODZ_RANO = 8;
+function opcjePrzyp(wart, zmiana){
+ const data = $('#w-data').value, godz = !!data && !$('#w-cale').checked && !!$('#w-od').value, sel = $('#w-przyp');
+ const op = [['dzien', 'Rano w dniu zadania (8:00)'], ['dzien-1', 'Dzień wcześniej (8:00)']];
+ if (godz) op.unshift(['0', 'O godzinie rozpoczęcia'], ['5', '5 minut przed'], ['15', '15 minut przed'], ['30', '30 minut przed'], ['60', '1 godzinę przed'], ['120', '2 godziny przed']);
+ op.push(['brak', 'Bez przypomnienia']);
+ let w = (sel.dataset.wybrane ? wart : '') || (godz ? '15' : 'dzien'); if (!op.some(o => o[0] === w)) w = godz ? '15' : 'dzien';
+ sel.innerHTML = op.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join(''); sel.value = w;
+ sel.disabled = !data; $('#w-przyp-uw').textContent = data ? '' : 'Ustaw datę, żeby dostać przypomnienie.';
+}
+$('#w-od').addEventListener('input', () => opcjePrzyp($('#w-przyp').value, true));
+$('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane = '1'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
 $('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (o && (!d.value || d.value <= o)) { const [g, m] = o.split(':').map(Number); d.value = pad(Math.min(23, g + 1)) + ':' + pad(m); } });
 $('#w-bez').addEventListener('click', () => { $('#w-data').value = ''; pokazGodziny(); });
@@ -1632,8 +1681,9 @@ $('#w-form').addEventListener('submit', async e => {
  const data = $('#w-data').value, cale = !data || $('#w-cale').checked, od = cale ? '' : $('#w-od').value, dd = cale ? '' : $('#w-do').value;
  if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
  if (od && dd && dd < od) { kom.className = 'komunikat zle'; kom.textContent = 'Godzina zakończenia jest wcześniejsza niż rozpoczęcia.'; return; }
- Object.assign(EDW, {tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
- await zapiszWpis(EDW); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
+ Object.assign(EDW, {przyp: data ? $('#w-przyp').value : '', tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
+ if (data && EDW.przyp !== 'brak') zapytajOPowiadomienia();
+ await zapiszWpis(EDW); sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
  $('#okno-wpis').hidden = true; dymek(data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
 });
 $('#w-usun').addEventListener('click', async () => {
@@ -1649,7 +1699,7 @@ function oknoNotatki(w){
  $('#n-tytul-not').value = EDN.tytul || ''; $('#n-tresc').value = EDN.tresc || ''; $('#n-przyp').checked = !!EDN.przypiete; wybierzKolor('n-kolory', EDN.kolor || 'z');
  $('#n-usun').hidden = !w; $('#n-usun').dataset.krok = ''; $('#n-usun').textContent = 'Usuń notatkę';
  $('#n-stan').textContent = w ? 'Zmiany zapisują się same.' : 'Nowa notatka – zapisze się sama, gdy zaczniesz pisać.';
- $('#okno-not').hidden = false; setTimeout(() => (w ? $('#n-tresc') : $('#n-tytul-not')).focus(), 30);
+ $('#okno-not').hidden = false; setTimeout(() => { if (!$('#okno-not').contains(document.activeElement)) (w ? $('#n-tresc') : $('#n-tytul-not')).focus(); }, 30);
 }
 async function zapiszNotatke(){
  clearTimeout(EDN_T); if (!EDN) return;
@@ -1668,6 +1718,80 @@ $('#n-usun').addEventListener('click', async () => {
  clearTimeout(EDN_T); const w = WPISY.get(EDN.id); if (w) { w.usuniete = true; await zapiszWpis(w); }
  $('#okno-not').hidden = true; EDN = null; dymek('Usunięto notatkę.');
 });
+
+/* ---------- przypomnienia (pasek powiadomień systemu + okienko w Centrum) ----------
+   Działają, gdy Centrum jest uruchomione (może być zminimalizowane). Po uruchomieniu Centrum
+   pokazuje też przypomnienia z dzisiejszego dnia, które minęły, gdy było zamknięte. */
+function czasPrzyp(w){
+ if (!w.data || w.przyp === 'brak') return null;
+ const d = zStr(w.data), godz = !w.cale && w.od;
+ let p = w.przyp || (godz ? '15' : 'dzien');
+ if (/^\d+$/.test(p) && !godz) p = 'dzien';
+ if (p === 'dzien') return new Date(d.getFullYear(), d.getMonth(), d.getDate(), GODZ_RANO);
+ if (p === 'dzien-1') return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, GODZ_RANO);
+ const [g, m] = w.od.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), g, m - parseInt(p, 10));
+}
+function opisPrzyp(w){
+ const p = w.przyp || (!w.cale && w.od ? '15' : 'dzien'), godz = !w.cale && w.od;
+ if (p === 'dzien-1') return 'dzień wcześniej'; if (p === 'dzien' || !godz) return 'rano'; if (p === '0') return 'o ' + w.od; if (p === '60') return '1 h przed'; if (p === '120') return '2 h przed'; return p + ' min przed';
+}
+const kluczPrzyp = w => w.id + '|' + w.data + '|' + (w.od || '') + '|' + (w.przyp || '');
+function wyslane(){ try { return JSON.parse(pam.czytaj('dl_przyp_' + KONTO.uid) || '[]'); } catch(e) { return []; } }
+function sprawdzPrzypomnienia(){
+ if (!KONTO || !ODBLOKOWANE) return;
+ const teraz = new Date(), byly = wyslane(), nowe = [], rano = [];
+ for (const w of zadania()) {
+  if (w.zrobione || !w.data) continue;
+  const t = czasPrzyp(w); if (!t || t > teraz) continue;
+  const koniec = zStr(w.data); koniec.setHours(23, 59, 59);
+  if (teraz > koniec) continue;                       /* dzień zadania minął – nie przypominamy */
+  const k = kluczPrzyp(w); if (byly.includes(k)) continue;
+  nowe.push(k);
+  const p = w.przyp || (!w.cale && w.od ? '15' : 'dzien');
+  if (p === 'dzien' || p === 'dzien-1' || w.cale || !w.od) rano.push(w); else powiadomZadanie(w);
+ }
+ if (rano.length) {
+  const dzis = rano.filter(w => w.data === DZIS()).sort(porzadek), jutro = rano.filter(w => w.data !== DZIS()).sort(porzadek);
+  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
+  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
+ }
+ if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-400)));
+}
+function powiadomZadanie(w){
+ const r = Math.round((zStr(w.data).setHours(...w.od.split(':').map(Number)) - Date.now()) / 60000);
+ powiadom((r > 0 ? 'Za ' + (r >= 60 ? Math.round(r / 60) + ' h' : r + ' min') : r >= -5 ? 'Teraz' : 'Dziś o ' + w.od + ' (już minęło)') + ': ' + w.tytul, [w.od + (w.do ? '–' + w.do : ''), w.miejsce, w.opis ? w.opis.slice(0, 120) : ''].filter(Boolean).join(' · '), w.data, w.id);
+}
+function powiadom(tytul, tresc, dzien, tag){
+ /* 1) okienko w Centrum – zawsze */
+ const st = $('#przyp-stos'), el = document.createElement('div');
+ el.className = 'przyp'; el.setAttribute('role', 'alert');
+ el.innerHTML = '<b>🔔 ' + esc(tytul) + '</b>' + (tresc ? '<p>' + esc(tresc) + '</p>' : '') + '<div class="akcje"><button type="button" class="btn btn-j" data-przyp-zamknij>Zamknij</button><button type="button" class="btn btn-z" data-przyp-dzien="' + esc(dzien) + '">Pokaż w kalendarzu</button></div>';
+ st.appendChild(el); while (st.children.length > 4) st.firstChild.remove();
+ /* 2) powiadomienie systemowe (pasek powiadomień Windows / telefonu) */
+ if (!('Notification' in window) || Notification.permission !== 'granted') return;
+ const opcje = {body: tresc, tag: 'dl-' + tag, icon: 'ikona.png', requireInteraction: true};
+ try { const n = new Notification(tytul + ' – Centrum DL', opcje); n.onclick = () => { try { window.focus(); } catch(e) {} pokazDzien(dzien); n.close(); }; }
+ catch(e) { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(tytul + ' – Centrum DL', opcje)).catch(() => {}); }
+}
+function pokazDzien(dzien){ if (!ODBLOKOWANE) return; WYB = dzien; const d = zStr(dzien); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); otworzOrg('kal'); }
+document.addEventListener('click', e => {
+ const z = e.target.closest('[data-przyp-zamknij]'); if (z) { z.closest('.przyp').remove(); return; }
+ const d = e.target.closest('[data-przyp-dzien]'); if (d) { d.closest('.przyp').remove(); pokazDzien(d.dataset.przypDzien); }
+});
+setInterval(sprawdzPrzypomnienia, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sprawdzPrzypomnienia(); });
+function zapytajOPowiadomienia(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(stanPowiadomien); } catch(e) {} }
+function stanPowiadomien(){
+ const el = $('#u-przyp-stan'), b = $('#u-przyp-wlacz'); if (!el) return;
+ const brak = !('Notification' in window), p = brak ? 'brak' : Notification.permission;
+ el.innerHTML = p === 'granted' ? '<b>Włączone.</b> Przypomnienia z kalendarza pojawią się na pasku powiadomień, gdy Centrum jest uruchomione (może być zminimalizowane).'
+  : p === 'denied' ? '<b>Zablokowane w przeglądarce.</b> Przypomnienia pokażą się tylko w okienku w Centrum. Żeby je odblokować, kliknij ikonę kłódki/strony obok adresu i zezwól na powiadomienia.'
+  : brak ? 'To urządzenie nie pozwala na powiadomienia systemowe z Centrum – przypomnienia pojawią się w okienku w Centrum, gdy jest otwarte.'
+  : 'Wyłączone. Kliknij „Włącz powiadomienia”, żeby przypomnienia z kalendarza pojawiały się na pasku powiadomień.';
+ b.hidden = p !== 'default';
+}
+$('#u-przyp-wlacz').addEventListener('click', () => { try { Notification.requestPermission().then(stanPowiadomien); } catch(e) {} });
+$('#u-przyp-test').addEventListener('click', () => powiadom('Próbne przypomnienie', 'Tak będą wyglądać przypomnienia z Twojego kalendarza.', DZIS(), 'test'));
 
 /* ---------- zdarzenia ---------- */
 document.addEventListener('click', async e => {
