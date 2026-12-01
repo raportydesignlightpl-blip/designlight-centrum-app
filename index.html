@@ -1181,7 +1181,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-01 15:15';
+const WERSJA_APP = '2026-12-01 16:07';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1269,11 +1269,31 @@ async function poZalogowaniu(d, imie){
  const stare = KONTO && KONTO.uid === d.localId ? KONTO : (wczytajKonto() || {});
  KONTO = {uid: d.localId, email: (d.email || '').toLowerCase(), imie: imie || d.displayName || (stare.uid === d.localId && stare.imie) || d.email.split('@')[0], odswiez: d.refreshToken, zgloszone: stare.uid === d.localId ? !!stare.zgloszone : false};
  ustawTokeny(d); zapiszKonto(); pam.zapisz('dl_centrum_ost_email', KONTO.email);
- bramka('nowy-pin');
+ /* PIN jest przypisany do konta (skrót w prywatnej części konta) – po ponownym zalogowaniu nie trzeba go ustawiać,
+    chyba że ktoś właśnie zgłosił „Nie pamiętam PIN-u” albo pomylił PIN 5 razy */
+ if (!NOWY_PIN) {
+  bKom('Wczytuję PIN konta…', '');
+  const pin = await pinZKonta();
+  if (pin) { KONTO.pinSol = pin.sol; KONTO.pinSkrot = pin.skrot; KONTO.proby = 0; KONTO.pinWyslany = true; zapiszKonto(); await odblokuj(); return; }
+ }
+ bramka('nowy-pin', NOWY_PIN ? 'Ustaw nowy PIN – zastąpi poprzedni na wszystkich urządzeniach.' : '', 'dobrze');
+}
+let NOWY_PIN = false;   /* po „Nie pamiętam PIN-u” / 5 błędach: po zalogowaniu hasłem ustaw nowy PIN */
+const PIN_DOC = () => '/uzytkownicy/' + KONTO.uid + '/wpisy/_pin';
+async function pinZKonta(){
+ try { const d = await fs('GET', PIN_DOC()); const f = zFs(d.fields); return f.pinSol && f.pinSkrot ? {sol: f.pinSol, skrot: f.pinSkrot} : null; }
+ catch(e) { return null; }
+}
+async function wyslijPin(){
+ if (!KONTO || !KONTO.pinSkrot || KONTO.pinWyslany || !navigator.onLine) return;
+ try {
+  await fs('POST', ':commit', {writes: [{update: {name: FS_NAZWA + PIN_DOC(), fields: doFs({typ: 'pin', pinSol: KONTO.pinSol, pinSkrot: KONTO.pinSkrot, zmieniono: Date.now()})}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}]});
+  KONTO.pinWyslany = true; zapiszKonto();
+ } catch(e) { console.warn('PIN:', e.message); }
 }
 document.addEventListener('click', async e => {
  const z = e.target.closest('[data-bzakl]'); if (z) { bZakl = z.dataset.bzakl; bramka('logowanie'); return; }
- if (e.target.closest('#b-zapomnialem')) { bZakl = 'mam'; bramka('logowanie', 'Zaloguj się hasłem – potem ustawisz nowy PIN.', 'dobrze'); return; }
+ if (e.target.closest('#b-zapomnialem')) { NOWY_PIN = true; bZakl = 'mam'; bramka('logowanie', 'Zaloguj się hasłem – potem ustawisz nowy PIN.', 'dobrze'); return; }
  if (e.target.closest('#b-inne')) { wylogujKonto(); return; }
  if (e.target.closest('#b-reset')) {
   const em = $('#b-email').value.trim();
@@ -1310,14 +1330,14 @@ document.addEventListener('submit', async e => {
    if (/^(\d)\1+$/.test(p1) || '0123456789'.includes(p1) || '9876543210'.includes(p1)) return bKom('Ten PIN jest za prosty (np. 1111, 1234) – wymyśl inny.');
    if (p1 !== p2) return bKom('PIN-y się różnią.');
    const sol = hex(crypto.getRandomValues(new Uint8Array(16)));
-   KONTO.pinSol = sol; KONTO.pinSkrot = await skrotPinu(p1, sol); KONTO.proby = 0; zapiszKonto();
+   KONTO.pinSol = sol; KONTO.pinSkrot = await skrotPinu(p1, sol); KONTO.proby = 0; KONTO.pinWyslany = false; NOWY_PIN = false; zapiszKonto();
    await odblokuj();
   } else {
    const p = $('#b-pin').value;
    if (!p) return;
    if (await skrotPinu(p, KONTO.pinSol) === KONTO.pinSkrot) { KONTO.proby = 0; zapiszKonto(); await odblokuj(); return; }
    KONTO.proby = (KONTO.proby || 0) + 1;
-   if (KONTO.proby >= PROBY_PIN) { delete KONTO.pinSkrot; delete KONTO.pinSol; KONTO.proby = 0; zapiszKonto(); bZakl = 'mam'; bramka('logowanie', 'Za dużo błędnych prób PIN-u. Zaloguj się hasłem i ustaw nowy PIN.'); return; }
+   if (KONTO.proby >= PROBY_PIN) { NOWY_PIN = true; delete KONTO.pinSkrot; delete KONTO.pinSol; KONTO.proby = 0; zapiszKonto(); bZakl = 'mam'; bramka('logowanie', 'Za dużo błędnych prób PIN-u. Zaloguj się hasłem i ustaw nowy PIN.'); return; }
    zapiszKonto(); $('#b-pin').value = ''; $('#b-pin').focus();
    bKom('Zły PIN. Zostało prób: ' + (PROBY_PIN - KONTO.proby) + '.');
    const k = document.querySelector('.bramka-karta'); k.classList.remove('trzes'); void k.offsetWidth; k.classList.add('trzes');
@@ -1329,7 +1349,7 @@ async function odblokuj(){
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
  pokazJa(); await wczytajWpisy(); rysujOrg();
  if (!KLUCZ_ODCZYT) oknoKlucza();
- zglosUzytkownika().then(() => synchronizuj());
+ zglosUzytkownika().then(() => wyslijPin()).then(() => synchronizuj());
 }
 function wylogujKonto(kom){
  KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); zapiszKonto();
@@ -1470,6 +1490,7 @@ async function synchronizuj(){
  if (!navigator.onLine) { SYNC_STAN = 'offline'; stanSync(); return; }
  SYNC_TRWA = true; const uid = KONTO.uid; let zmiany = 0; SYNC_STAN = 'trwa'; stanSync();
  try {
+  await wyslijPin();
   const brudne = [...WPISY.values()].filter(w => w.brudny);
   for (let i = 0; i < brudne.length; i += 400) {
    const paczka = brudne.slice(i, i + 400).map(w => Object.assign({}, w));
@@ -1484,6 +1505,7 @@ async function synchronizuj(){
    for (const d of docs) {
     const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
     if (!KONTO || KONTO.uid !== uid) return;
+    if (d.name.endsWith('/_pin')) continue;   /* PIN konta – nie jest wpisem kalendarza */
     const w = zChmury(d), lok = WPISY.get(w.id);
     if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;   /* lokalna wersja jest nowsza albo ta sama */
     WPISY.set(w.id, w); await IDB.set(kluczW(uid, w.id), w); zmiany++;
