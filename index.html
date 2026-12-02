@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 13:43')) return;
+ if (!h || !v || !(v > '2026-12-02 14:03')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -447,6 +447,55 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 .w-notatki button{border:0;border-left:5px solid #F2DD00;background:#FBFAF4;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .w-notatki button b{display:block;font-size:14.5px}.w-notatki button small{color:var(--cichy);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-pusto{color:var(--cichy);font-size:14px;padding:10px 4px}
+/* ---------- czat ---------- */
+.czat{position:fixed;inset:0;z-index:70;background:rgba(20,20,24,.35);display:flex;justify-content:flex-end;padding:16px}
+.czat[hidden]{display:none}
+.czat-in{width:min(940px,100%);height:100%;background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;grid-template-columns:320px minmax(0,1fr);overflow:hidden;animation:wjazd .2s ease-out}
+.czat-lk{border-right:1px solid var(--linia);display:flex;flex-direction:column;min-height:0;background:#FAFAF8}
+.czat-nag{display:flex;align-items:center;gap:8px;padding:16px 14px 10px}.czat-nag h3{margin:0 auto 0 0;font-size:20px}.czat-ik{font-size:20px}
+.czat-nag .btn{min-height:36px;padding:5px 12px;font-size:13.5px}.czat-nag .ikb{width:36px;height:36px}
+.czat-zakl{margin:0 14px 10px;padding:3px}.czat-zakl button{padding:7px 8px;font-size:14px}
+.czat-szukaj{margin:0 14px 10px;box-shadow:none!important;border:1.5px solid var(--linia)}.czat-szukaj input{min-height:40px}
+.czat-lista{overflow-y:auto;flex:1;padding:0 8px 12px;display:grid;align-content:start;gap:2px}
+.czat-poz{display:flex;gap:10px;align-items:center;border:0;background:none;padding:10px;border-radius:14px;text-align:left;cursor:pointer;font-family:inherit;color:inherit;width:100%}
+.czat-poz:hover{background:#F0F0EC}.czat-poz.on{background:#FFF7B8}
+.czat-aw{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:#6E7480}
+.czat-aw.gr{background:#3D6FB6;font-size:18px}
+.czat-poz .t{min-width:0;flex:1}.czat-poz .t b{display:flex;gap:6px;justify-content:space-between;font-size:15px;font-weight:600}.czat-poz .t b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.czat-poz .t b time{font-size:12px;color:var(--cichy);font-weight:500;flex:none}
+.czat-poz .t small{display:block;color:var(--cichy);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.czat-poz.nowe .t b span,.czat-poz.nowe .t small{font-weight:700;color:var(--tekst)}
+.czat-poz .kr{width:10px;height:10px;border-radius:50%;background:#E0392B;flex:none}
+.czat-rozm{display:flex;flex-direction:column;min-height:0;min-width:0}
+.czat-nowa-k{grid-column:2;grid-row:1}
+.czat-pusto{margin:auto;text-align:center;color:var(--cichy);max-width:340px;padding:20px;display:grid;gap:6px}.czat-pusto span{font-size:44px}.czat-pusto b{color:var(--tekst);font-size:18px}.czat-pusto p{margin:0;font-size:14.5px}
+.czat-r-nag{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--linia)}
+.czat-r-nag[hidden]{display:none}.czat-r-t{min-width:0}.czat-r-t b{display:block;font-size:17px}.czat-r-t small{display:block;color:var(--cichy);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.czat-wstecz{display:none}
+.czat-wiad{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:4px;background:#F6F6F3}
+.czat-wiad[hidden]{display:none}
+.czat-dz{align-self:center;font-size:12px;color:var(--cichy);background:#ECECE8;border-radius:999px;padding:2px 10px;margin:10px 0 6px;font-weight:600}
+.dym{max-width:min(78%,520px);padding:8px 12px 6px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.dym small{display:block;font-size:11.5px;color:var(--cichy);text-align:right;margin-top:2px}
+.dym .kto{display:block;font-size:12.5px;font-weight:700;color:#3D6FB6;margin-bottom:1px}
+.dym.moj{align-self:flex-end;background:#FFF2A0}.dym.moj small{color:#7A6A00}
+.dym.wysyla{opacity:.6}
+.dym+.dym:not(.pierwszy){margin-top:-1px}
+.czat-pisz{display:flex;gap:8px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--linia);background:#fff}
+.czat-pisz[hidden]{display:none}
+.czat-pisz textarea{flex:1;resize:none;border:1.5px solid var(--linia);border-radius:18px;padding:10px 14px;font:inherit;font-size:15px;max-height:140px;min-height:44px;line-height:1.35;background:#fff;color:var(--tekst)}
+.czat-pisz textarea:focus{outline:none;border-color:var(--grafit)}
+.czat-pisz .btn{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%}
+.czat-off{margin:0;padding:8px 14px;font-size:13px;color:#7A5B00;background:#FFF6D6}
+.czat-nowa-tresc{padding:16px 18px;display:grid;gap:12px;align-content:start;overflow-y:auto}
+.czat-osoby{display:grid;gap:4px;max-height:46vh;overflow-y:auto}
+.czat-os{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer}.czat-os:hover{background:#F3F3EF}
+.czat-os input{width:20px;height:20px;accent-color:var(--grafit)}.czat-os .czat-aw{width:34px;height:34px;font-size:13px}.czat-os small{display:block;color:var(--cichy);font-size:12.5px}
+.czat-przyp b{color:var(--tekst)}
+html.ciemny .czat-in,html.ciemny .czat-pisz,html.ciemny .czat-pisz textarea{background:var(--karta);color:var(--tekst)}
+html.ciemny .czat-lk{background:#1E1E22}html.ciemny .czat-poz:hover,html.ciemny .czat-os:hover{background:#2C2C31}html.ciemny .czat-poz.on{background:#3A3518}
+html.ciemny .czat-wiad{background:#17171A}html.ciemny .dym{background:#2C2C31}html.ciemny .dym.moj{background:#4A4214}html.ciemny .dym.moj small{color:#D9C866}html.ciemny .czat-dz{background:#2C2C31}
+@media(max-width:760px){.czat{padding:0}.czat-in{border-radius:0;grid-template-columns:minmax(0,1fr)}.czat-lk{border-right:0}.czat-in.w-rozm .czat-lk{display:none}.czat-in:not(.w-rozm) .czat-rozm{display:none}.czat-nowa-k{grid-column:1}.czat-wstecz{display:block}.czat-in.w-rozm .czat-pusto{display:none}}
+
 /* kategorie wpisów (kolory sekcji i widgetów) */
 .kat-kal{--kat:#C9A800;--kat-t:#FFF4A0}.kat-wyd{--kat:#3D6FB6;--kat-t:#DCE8F7}.kat-mi{--kat:#8E44AD;--kat-t:#EFE0F6}.kat-zl{--kat:#D9822B;--kat-t:#FCE8D2}.kat-moje{--kat:#2F8F5B;--kat-t:#D6EFE1}.kat-not{--kat:#7A7A80;--kat-t:#ECECEC}
 .widget,.kol-zad{position:relative;overflow:hidden}.widget::before,.kol-zad::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--kat,#ddd)}
@@ -523,6 +572,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
  <button class="btn btn-ciemny" id="org-otworz" type="button" title="Moja przestrzeń: kalendarz, zadania, notatki i spotkania" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t-dl">Moja przestrzeń</span><span class="licz" id="org-licz" hidden></span></button>
  <button class="btn btn-ciemny odswiez" id="odswiez" type="button" title="Sprawdź i pobierz nowe wersje narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span class="t-dl">Odśwież</span></button>
  <button class="motyw" id="motyw" type="button" title="Tryb ciemny" aria-label="Przełącz tryb jasny / ciemny"><svg class="ik-ksiezyc" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="ik-slonce" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+ <button class="btn btn-ciemny dzwon czat-btn" id="czat-otworz" type="button" title="Czat" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span class="dzwon-licz" id="czat-licz" hidden></span></button>
  <button class="btn btn-ciemny dzwon" id="dzwon" type="button" title="Powiadomienia" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><span class="dzwon-licz" id="dzwon-licz" hidden></span></button>
  <button class="btn btn-ciemny ja" id="ja" type="button" title="Ustawienia konta" hidden><span class="awatar" id="ja-lit"></span><span class="t-dl" id="ja-imie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
@@ -807,6 +857,31 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="n-usun" hidden>Usuń notatkę</button><button type="button" class="btn btn-z" id="n-gotowe">Gotowe</button></div>
 </div></div>
 
+<div class="czat" id="czat" role="dialog" aria-label="Czat" hidden><div class="czat-in">
+ <aside class="czat-lk">
+  <div class="czat-nag"><span class="czat-ik">💬</span><h3>Czat</h3><button type="button" class="btn btn-z" id="czat-nowa" title="Utwórz grupę albo rozmowę">+ Nowa grupa</button><button type="button" class="ikb" id="czat-zamknij" aria-label="Zamknij czat">×</button></div>
+  <div class="zakl czat-zakl"><button type="button" data-czat-zak="rozm" class="on">💬 Rozmowy <span class="lc" id="czat-lz"></span></button><button type="button" data-czat-zak="os">👤 Osoby</button></div>
+  <label class="szukaj czat-szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="czat-szukaj" type="search" placeholder="Szukaj rozmowy" aria-label="Szukaj"></label>
+  <div class="czat-lista" id="czat-lista"></div>
+ </aside>
+ <section class="czat-rozm" id="czat-rozm">
+  <div class="czat-pusto" id="czat-pusto"><span>💬</span><b>Firmowy czat DesignLight</b><p>Wybierz rozmowę albo osobę z zakładki „Osoby”. Grupę utworzysz przyciskiem „+ Nowa grupa”.</p></div>
+  <div class="czat-r-nag" id="czat-r-nag" hidden><button type="button" class="ikb czat-wstecz" id="czat-wstecz" aria-label="Wróć do listy rozmów">‹</button><span class="czat-aw" id="czat-r-aw"></span><div class="czat-r-t"><b id="czat-r-tytul"></b><small id="czat-r-pod"></small></div></div>
+  <div class="czat-wiad" id="czat-wiad" hidden></div>
+  <form class="czat-pisz" id="czat-pisz" hidden><textarea id="czat-tekst" rows="1" maxlength="2000" placeholder="Napisz wiadomość…" aria-label="Wiadomość"></textarea><button class="btn btn-z" type="submit" id="czat-wyslij" aria-label="Wyślij"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+  <p class="czat-off" id="czat-off" hidden>Brak internetu – widzisz zapisane wiadomości, wysłać możesz po połączeniu.</p>
+ </section>
+ <section class="czat-rozm czat-nowa-k" id="czat-nowa-k" hidden>
+  <div class="czat-r-nag"><button type="button" class="ikb" id="czat-nowa-wstecz" aria-label="Wróć">‹</button><div class="czat-r-t"><b>Nowa grupa</b><small>Zaznacz osoby i nadaj grupie nazwę (1 osoba = zwykła rozmowa)</small></div></div>
+  <div class="czat-nowa-tresc">
+   <label class="szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="czat-os-szukaj" type="search" placeholder="Szukaj osoby" aria-label="Szukaj osoby"></label>
+   <div class="czat-osoby" id="czat-osoby"></div>
+   <div class="pole" id="czat-grupa-pole" hidden><label for="czat-grupa">Nazwa grupy</label><input id="czat-grupa" maxlength="60" placeholder="np. Magazyn, Biuro, Cała firma"></div>
+   <div class="komunikat" id="czat-nowa-kom" hidden></div>
+   <button type="button" class="btn btn-z" id="czat-start" disabled>Rozpocznij rozmowę</button>
+  </div>
+ </section>
+</div></div>
 <div class="panel-pow" id="panel-pow" role="dialog" aria-label="Powiadomienia" hidden>
  <div class="pw-gora"><b>Powiadomienia</b><button type="button" class="link" id="pw-wyczysc">Wyczyść</button></div>
  <div id="pw-oczek"></div>
@@ -1176,7 +1251,7 @@ $('#a-ikona').innerHTML = KLODKA;
 function wejdzAdm(klucz){ ADM = true; KLUCZ_ADM = klucz; zamknijOkna(); zamknijNarzedzie(); kat = 'Wszystkie'; rysuj(); aktualizuj(); }
 /* logowanie administratora: konto Firebase (to samo co w Ewidencji); klucz GitHub do zapisu archiwum
    leży w bazie w dokumencie admin/github, który według reguł może czytać i zmieniać tylko administrator */
-const FB = {klucz: 'AIzaSyDs6VO4KIzk_gyss5SAARPblTPzqUz-MiA', projekt: 'ewidencja-kj'};
+const FB = {klucz: 'AIzaSyDs6VO4KIzk_gyss5SAARPblTPzqUz-MiA', projekt: 'ewidencja-kj', rtdb: 'https://ewidencja-kj-default-rtdb.europe-west1.firebasedatabase.app'};
 const FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents/admin/github';
 let admTryb = 'fb', admToken = null;
 async function fbJson(url, opcje){ let r; try { r = await fetch(url, opcje); } catch(e) { const x = new Error('siec'); x.siec = true; throw x; } const d = await r.json().catch(() => ({})); if (!r.ok) { const x = new Error((d.error && d.error.message) || ('HTTP ' + r.status)); x.status = r.status; throw x; } return d; }
@@ -1512,7 +1587,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 13:43';
+const WERSJA_APP = '2026-12-02 14:03';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1683,9 +1758,10 @@ async function odblokuj(){
  if (!KLUCZ_ODCZYT) oknoKlucza();
  zglosUzytkownika().then(() => zglosOsobe()).then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
  Promise.resolve(wlaczPowiadomieniaAuto()).catch(() => {}).then(() => sprawdzPrzypomnienia());
+ startCzat();
 }
 function wylogujKonto(kom){
- KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
+ stopCzat(); KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
  zamknijOkna(); zamknijOrg(); pokazJa(); bZakl = 'mam'; bramka('logowanie', kom);
 }
 async function startKonta(){
@@ -2521,6 +2597,249 @@ $('#motyw').addEventListener('click', () => {
 });
 $('#motyw').title = document.documentElement.classList.contains('ciemny') ? 'Tryb jasny' : 'Tryb ciemny';
 
+
+/* ---------- czat (Firebase Realtime Database, REST + strumień zdarzeń) ----------
+   czaty/{id}/czl {klucz:true}, zal, typ, nazwa, w/{idWiad}: {a, i, x, t}
+   uzyt/{klucz}/c/{id}: {t, a, i, x, g, n, l, r}  – skrzynka: ostatnia wiadomość i czas przeczytania */
+const kluczE = e => String(e || '').toLowerCase().replace(/\./g, ',');
+const odKlucza = k => String(k).replace(/,/g, '.');
+const czekajMs = ms => new Promise(ok => setTimeout(ok, ms));
+let CZ_ZAK = 'rozm', CZ_SKR = {}, CZ_ZNANE = {}, CZ_OTW = null, CZ_WIAD = {}, CZ_CZL = null, CZ_NOWA = null, CZ_S_SKR = null, CZ_S_W = null, CZ_WYBR = new Set(), CZ_ZAPIS = 0;
+async function rtdb(metoda, sciezka, cialo){
+ const t = await token(); let r;
+ try { r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t), {method: metoda, headers: cialo ? {'Content-Type': 'application/json'} : {}, body: cialo ? JSON.stringify(cialo) : undefined}); }
+ catch(e) { const x = new Error('siec'); x.siec = true; throw x; }
+ const d = await r.json().catch(() => null);
+ if (!r.ok) { if (r.status === 401) TOK = null; const x = new Error((d && (d.error && d.error.message || d.error)) || 'HTTP ' + r.status); x.status = r.status; throw x; }
+ return d;
+}
+function zastosuj(drzewo, ev, d){
+ const cz = String(d.path || '/').split('/').filter(Boolean);
+ if (ev === 'put' && !cz.length) return d.data && typeof d.data === 'object' ? d.data : {};
+ let o = drzewo; const ile = ev === 'put' ? cz.length - 1 : cz.length;
+ for (let i = 0; i < ile; i++) o = o[cz[i]] = o[cz[i]] && typeof o[cz[i]] === 'object' ? o[cz[i]] : {};
+ if (ev === 'put') { const k = cz[cz.length - 1]; if (d.data === null) delete o[k]; else o[k] = d.data; }
+ else for (const [k, v] of Object.entries(d.data || {})) { if (v === null) delete o[k]; else o[k] = v; }
+ return drzewo;
+}
+/* strumień zdarzeń Realtime Database (fetch + text/event-stream) – sam się wznawia po zerwaniu i po wygaśnięciu tokenu */
+function strumien(sciezka, zapytanie, zdarzenie){
+ const c = {stop: false, ab: null};
+ (async () => {
+  let przerwa = 1000;
+  while (!c.stop) {
+   if (!navigator.onLine || !KONTO) { await czekajMs(3000); continue; }
+   try {
+    const t = await token(); c.ab = new AbortController();
+    const r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t) + (zapytanie ? '&' + zapytanie : ''), {headers: {Accept: 'text/event-stream'}, signal: c.ab.signal, cache: 'no-store'});
+    if (r.status === 401) TOK = null;
+    if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+    const rd = r.body.getReader(), dek = new TextDecoder(); let buf = '';
+    while (!c.stop) {
+     const {value, done} = await rd.read(); if (done) break;
+     buf += dek.decode(value, {stream: true}).replace(/\r/g, ''); let i;
+     while ((i = buf.indexOf('\n\n')) >= 0) {
+      const blok = buf.slice(0, i); buf = buf.slice(i + 2); let ev = '', dane = '';
+      for (const l of blok.split('\n')) { if (l.startsWith('event:')) ev = l.slice(6).trim(); else if (l.startsWith('data:')) dane += l.slice(5).trim(); }
+      if (ev === 'put' || ev === 'patch') { przerwa = 1000; try { zdarzenie(ev, JSON.parse(dane)); } catch(e) { console.warn('czat:', e); } }
+      else if (ev === 'auth_revoked') { TOK = null; c.ab.abort(); }
+      else if (ev === 'cancel') throw new Error('brak dostępu');
+     }
+    }
+   } catch(e) { if (c.stop) break; if (e.name !== 'AbortError') { console.warn('czat (' + sciezka + '):', e.message); przerwa = Math.min(przerwa * 2, 30000); } }
+   if (!c.stop) await czekajMs(przerwa);
+  }
+ })();
+ return {zamknij(){ c.stop = true; try { c.ab && c.ab.abort(); } catch(e) {} }};
+}
+async function startCzat(){
+ stopCzat(); if (!KONTO) return;
+ const z = await IDB.get('czs:' + KONTO.uid); CZ_SKR = (z && z.skr) || {}; CZ_ZNANE = (z && z.znane) || {}; rysujCzatLicz();
+ const ja = KONTO.email;
+ CZ_S_SKR = strumien('uzyt/' + kluczE(ja) + '/c', '', (ev, d) => {
+  CZ_SKR = zastosuj(CZ_SKR, ev, d);
+  const nowe = Object.entries(CZ_SKR).filter(([id, x]) => x && x.a !== ja && (x.t || 0) > (x.r || 0) && (x.t || 0) > (CZ_ZNANE[id] || 0));
+  for (const [id, x] of nowe.slice(-3)) if (!(CZ_OTW === id && czatWidoczny())) powiadomCzat(id, x);
+  for (const [id, x] of Object.entries(CZ_SKR)) if (x) CZ_ZNANE[id] = Math.max(CZ_ZNANE[id] || 0, x.t || 0);
+  IDB.set('czs:' + KONTO.uid, {skr: CZ_SKR, znane: CZ_ZNANE});
+  rysujCzatLicz(); if (!$('#czat').hidden) { rysujCzatListe(); if (CZ_OTW) { rysujNagRozm(); oznaczPrzeczytane(); } }
+ });
+}
+function stopCzat(){ if (CZ_S_SKR) CZ_S_SKR.zamknij(); if (CZ_S_W) CZ_S_W.zamknij(); CZ_S_SKR = CZ_S_W = null; CZ_SKR = {}; CZ_OTW = null; CZ_WIAD = {}; CZ_NOWA = null; const p = $('#czat'); if (p) p.hidden = true; rysujCzatLicz(); }
+const czatWidoczny = () => !$('#czat').hidden && document.visibilityState === 'visible';
+const nieprzecz = () => Object.entries(CZ_SKR).filter(([id, x]) => x && KONTO && x.a !== KONTO.email && (x.t || 0) > (x.r || 0));
+function rysujCzatLicz(){
+ const n = KONTO ? nieprzecz().length : 0, l = $('#czat-licz'); if (!l) return;
+ l.textContent = n > 9 ? '9+' : n; l.hidden = !n; $('#czat-otworz').title = n ? 'Czat: ' + n + (n === 1 ? ' nieprzeczytana rozmowa' : ' nieprzeczytane rozmowy') : 'Czat';
+}
+function czlonkowie(x){ return String((x && x.l) || '').split(';').filter(Boolean); }
+function nazwaCzatu(id, x){
+ if (CZ_NOWA && CZ_NOWA.id === id) x = CZ_NOWA;
+ if (!x) return 'Rozmowa';
+ if (x.g === 'gr') return x.n || 'Grupa';
+ const inny = czlonkowie(x).find(e => e !== KONTO.email) || '';
+ return imieOsoby(inny) || inny || 'Rozmowa';
+}
+const inicjaly = t => String(t || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
+const KOL_AW = ['#C0392B', '#2F8F5B', '#3D6FB6', '#8E44AD', '#D9822B', '#16A085', '#7F5A3A', '#5D6D7E'];
+const kolorAw = t => KOL_AW[[...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % KOL_AW.length];
+function awatar(id, x){ const n = nazwaCzatu(id, x); return (CZ_NOWA && CZ_NOWA.id === id ? CZ_NOWA.g : x && x.g) === 'gr' ? '<span class="czat-aw gr">👥</span>' : '<span class="czat-aw" style="background:' + kolorAw(n) + '">' + esc(inicjaly(n)) + '</span>'; }
+function godzCzat(t){ if (!t) return ''; const d = new Date(t), dz = dStr(d); return dz === DZIS() ? d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'}) : Math.round((zStr(DZIS()) - zStr(dz)) / 864e5) === 1 ? 'wczoraj' : d.toLocaleDateString('pl-PL', {day: 'numeric', month: 'short'}); }
+function rysujCzatListe(){
+ const q = $('#czat-szukaj').value.trim().toLowerCase();
+ document.querySelectorAll('[data-czat-zak]').forEach(b => b.classList.toggle('on', b.dataset.czatZak === CZ_ZAK));
+ const nz = nieprzecz().length; $('#czat-lz').textContent = nz || '';
+ $('#czat-szukaj').placeholder = CZ_ZAK === 'os' ? 'Szukaj osoby' : 'Szukaj rozmowy';
+ if (CZ_ZAK === 'os') {
+  const os = OSOBY.filter(o => o.email !== KONTO.email && (!q || (o.imie + ' ' + o.email).toLowerCase().includes(q)));
+  $('#czat-lista').innerHTML = os.length ? os.map(o => { const id = idDm(o.email), x = CZ_SKR[id], nw = x && x.a !== KONTO.email && (x.t || 0) > (x.r || 0);
+   return '<button type="button" class="czat-poz' + (id === CZ_OTW ? ' on' : '') + (nw ? ' nowe' : '') + '" data-czat-dm="' + esc(o.email) + '"><span class="czat-aw" style="background:' + kolorAw(o.imie || o.email) + '">' + esc(inicjaly(o.imie || o.email)) + '</span><span class="t"><b><span>' + esc(o.imie || o.email) + '</span></b><small>' + esc(o.email) + '</small></span>' + (nw ? '<i class="kr"></i>' : '') + '</button>'; }).join('')
+   : '<div class="w-pusto">' + (navigator.onLine || OSOBY.length ? 'Brak osób' + (q ? ' pasujących do wyszukiwania' : ' z kontem w Centrum') + '.' : 'Lista osób wymaga internetu.') + '</div>';
+  return;
+ }
+ const l = Object.entries(CZ_SKR).filter(([id, x]) => x && (!q || (nazwaCzatu(id, x) + ' ' + czlonkowie(x).join(' ')).toLowerCase().includes(q))).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+ $('#czat-lista').innerHTML = l.length ? l.map(([id, x]) => { const nw = x.a !== KONTO.email && (x.t || 0) > (x.r || 0);
+  return '<button type="button" class="czat-poz' + (id === CZ_OTW ? ' on' : '') + (nw ? ' nowe' : '') + '" data-czat="' + esc(id) + '">' + awatar(id, x) + '<span class="t"><b><span>' + esc(nazwaCzatu(id, x)) + '</span><time>' + esc(godzCzat(x.t)) + '</time></b><small>' + (x.a === KONTO.email ? 'Ty: ' : x.g === 'gr' ? esc((x.i || x.a || '').split(' ')[0]) + ': ' : '') + esc(x.x || '') + '</small></span>' + (nw ? '<i class="kr" aria-label="nowa wiadomość"></i>' : '') + '</button>'; }).join('')
+  : '<div class="w-pusto">' + (q ? 'Brak rozmów pasujących do wyszukiwania.' : 'Nie masz jeszcze rozmów. Kliknij „+ Nowa rozmowa”.') + '</div>';
+}
+function otworzCzat(id){
+ if (!ODBLOKOWANE) return;
+ $('#czat').hidden = false; zamknijPanelPow(); if (!Object.keys(CZ_SKR).length) CZ_ZAK = 'os'; rysujCzatListe(); wczytajOsoby().then(() => { if (!$('#czat').hidden) rysujCzatListe(); });
+ if (id) otworzRozmowe(id); else if (!CZ_OTW) pokazRozmowe(false);
+ if (!navigator.onLine) $('#czat-off').hidden = false;
+}
+function zamknijCzat(){ $('#czat').hidden = true; }
+function pokazRozmowe(tak){
+ $('#czat-nowa-k').hidden = true; $('#czat-rozm').hidden = false;
+ $('#czat-pusto').hidden = tak; $('#czat-r-nag').hidden = !tak; $('#czat-wiad').hidden = !tak; $('#czat-pisz').hidden = !tak;
+ $('#czat-off').hidden = !tak || navigator.onLine;
+ $('.czat-in').classList.toggle('w-rozm', tak);
+}
+async function otworzRozmowe(id){
+ if (CZ_S_W) { CZ_S_W.zamknij(); CZ_S_W = null; }
+ CZ_OTW = id; CZ_CZL = null; CZ_WIAD = (await IDB.get('czw:' + KONTO.uid + ':' + id)) || {};
+ pokazRozmowe(true); rysujNagRozm(); rysujWiad(true); rysujCzatListe();
+ if (!(CZ_NOWA && CZ_NOWA.id === id)) sluchajRozmowy(id);
+ setTimeout(() => $('#czat-tekst').focus(), 30); oznaczPrzeczytane();
+}
+function sluchajRozmowy(id){
+ let pierwszy = true;
+ CZ_S_W = strumien('czaty/' + id + '/w', 'orderBy=%22%24key%22&limitToLast=300', (ev, d) => {
+  if (CZ_OTW !== id) return;
+  const lok = Object.entries(CZ_WIAD).filter(([k, w]) => w.wysyla);
+  CZ_WIAD = zastosuj(CZ_WIAD, ev, d); for (const [k, w] of lok) if (!CZ_WIAD[k]) CZ_WIAD[k] = w;
+  rysujWiad(pierwszy); pierwszy = false; oznaczPrzeczytane();
+  clearTimeout(CZ_ZAPIS); CZ_ZAPIS = setTimeout(() => { if (CZ_OTW === id) IDB.set('czw:' + KONTO.uid + ':' + id, Object.fromEntries(Object.entries(CZ_WIAD).filter(([k, w]) => !w.wysyla))); }, 500);
+ });
+}
+function rysujNagRozm(){
+ const id = CZ_OTW; if (!id) return; const x = CZ_NOWA && CZ_NOWA.id === id ? CZ_NOWA : CZ_SKR[id];
+ $('#czat-r-aw').outerHTML = awatar(id, x).replace('class="czat-aw', 'id="czat-r-aw" class="czat-aw');
+ $('#czat-r-tytul').textContent = nazwaCzatu(id, x);
+ const l = czlonkowie(x);
+ $('#czat-r-pod').textContent = x && x.g === 'gr' ? l.length + ' os.: ' + l.map(e => e === KONTO.email ? 'Ty' : (imieOsoby(e) || e).split(' ')[0]).join(', ') : (l.find(e => e !== KONTO.email) || '');
+}
+function rysujWiad(naDol){
+ const el = $('#czat-wiad'), blisko = naDol || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+ const x = CZ_NOWA && CZ_NOWA.id === CZ_OTW ? CZ_NOWA : CZ_SKR[CZ_OTW], gr = x && x.g === 'gr';
+ const l = Object.entries(CZ_WIAD).map(([k, w]) => Object.assign({k}, w)).sort((a, b) => (a.t || 0) - (b.t || 0) || a.k.localeCompare(b.k));
+ let h = '', dz = '', poprz = '';
+ for (const w of l) {
+  const d = dStr(new Date(w.t || Date.now()));
+  if (d !== dz) { dz = d; poprz = ''; h += '<div class="czat-dz">' + esc(d === DZIS() ? 'Dziś' : kiedyDzien(d) === 'Wczoraj' ? 'Wczoraj' : ladnaData(d, true)) + '</div>'; }
+  const moj = w.a === KONTO.email, pierwszy = poprz !== w.a; poprz = w.a;
+  h += '<div class="dym' + (moj ? ' moj' : '') + (pierwszy ? ' pierwszy' : '') + (w.wysyla ? ' wysyla' : '') + '">' + (gr && !moj && pierwszy ? '<span class="kto">' + esc(w.i || imieOsoby(w.a) || w.a) + '</span>' : '') + esc(w.x || '') + '<small>' + (w.wysyla ? 'wysyłanie…' : new Date(w.t).toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'})) + '</small></div>';
+ }
+ el.innerHTML = h || '<div class="czat-pusto"><span>👋</span><p>' + (CZ_NOWA && CZ_NOWA.id === CZ_OTW ? 'Napisz pierwszą wiadomość.' : 'Wczytuję wiadomości…') + '</p></div>';
+ if (blisko) el.scrollTop = el.scrollHeight;
+}
+function oznaczPrzeczytane(){
+ const id = CZ_OTW, x = id && CZ_SKR[id]; if (!x || !czatWidoczny() || !((x.t || 0) > (x.r || 0))) return;
+ x.r = x.t; rysujCzatLicz(); rysujCzatListe();
+ if (navigator.onLine) rtdb('PATCH', 'uzyt/' + kluczE(KONTO.email) + '/c/' + id, {r: {'.sv': 'timestamp'}}).catch(e => console.warn('czat:', e.message));
+}
+const idWiad = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 8);
+async function wyslijCzat(){
+ const id = CZ_OTW, pole = $('#czat-tekst'), tekst = pole.value.trim(); if (!id || !tekst) return;
+ if (!navigator.onLine) { dymek('Brak internetu – wiadomość wyślesz po połączeniu.'); return; }
+ const nowa = CZ_NOWA && CZ_NOWA.id === id ? CZ_NOWA : null, x = nowa || CZ_SKR[id] || {};
+ let l = czlonkowie(x);
+ try { if (!nowa) { const c = CZ_CZL || await rtdb('GET', 'czaty/' + id + '/czl'); if (c) { CZ_CZL = c; l = Object.keys(c).map(odKlucza); } } } catch(e) {}
+ if (!l.includes(KONTO.email)) l.push(KONTO.email);
+ const sv = {'.sv': 'timestamp'}, mid = idWiad(), up = {}, ja = kluczE(KONTO.email), g = x.g || 'dm', n = x.n || '';
+ up['czaty/' + id + '/w/' + mid] = {a: KONTO.email, i: KONTO.imie || '', x: tekst, t: sv};
+ if (nowa) { up['czaty/' + id + '/czl'] = Object.fromEntries(l.map(e => [kluczE(e), true])); up['czaty/' + id + '/zal'] = KONTO.email; up['czaty/' + id + '/typ'] = g; if (n) up['czaty/' + id + '/nazwa'] = n; }
+ for (const e of l) { const p = 'uzyt/' + kluczE(e) + '/c/' + id + '/'; Object.assign(up, {[p + 't']: sv, [p + 'a']: KONTO.email, [p + 'i']: KONTO.imie || '', [p + 'x']: tekst.replace(/\s+/g, ' ').slice(0, 120), [p + 'g']: g, [p + 'n']: n, [p + 'l']: l.join(';')}); if (kluczE(e) === ja) up[p + 'r'] = sv; }
+ CZ_WIAD[mid] = {a: KONTO.email, i: KONTO.imie || '', x: tekst, t: Date.now(), wysyla: true}; pole.value = ''; dopasujPole(); rysujWiad(true);
+ try {
+  await rtdb('PATCH', '', up);
+  if (CZ_WIAD[mid]) { CZ_WIAD[mid].wysyla = false; rysujWiad(); }
+  if (nowa) { CZ_NOWA = null; CZ_ZAK = 'rozm'; CZ_SKR[id] = {t: Date.now(), a: KONTO.email, i: KONTO.imie, x: tekst.slice(0, 120), g, n, l: l.join(';'), r: Date.now()}; if (CZ_OTW === id) sluchajRozmowy(id);  rysujCzatListe(); }
+ } catch(e) { delete CZ_WIAD[mid]; rysujWiad(); if (!pole.value) pole.value = tekst; dymek(e.siec ? 'Brak internetu – wiadomość nie została wysłana.' : 'Nie udało się wysłać wiadomości (' + e.message + ').'); }
+}
+function dopasujPole(){ const t = $('#czat-tekst'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 140) + 'px'; }
+/* nowa rozmowa */
+function nowaRozmowa(){
+ CZ_WYBR = new Set(); $('#czat-os-szukaj').value = ''; $('#czat-grupa').value = ''; $('#czat-nowa-kom').hidden = true;
+ $('#czat-rozm').hidden = true; $('#czat-nowa-k').hidden = false; $('.czat-in').classList.add('w-rozm');
+ rysujOsobyCzat(); setTimeout(() => $('#czat-os-szukaj').focus(), 30);
+ if (!OSOBY.length) { wczytajOsoby.wymus = true; wczytajOsoby().then(rysujOsobyCzat); }
+}
+function rysujOsobyCzat(){
+ const q = $('#czat-os-szukaj').value.trim().toLowerCase();
+ const l = OSOBY.filter(o => o.email !== KONTO.email && (!q || (o.imie + ' ' + o.email).toLowerCase().includes(q)));
+ $('#czat-osoby').innerHTML = l.length ? l.map(o => '<label class="czat-os"><input type="checkbox" data-czat-os="' + esc(o.email) + '"' + (CZ_WYBR.has(o.email) ? ' checked' : '') + '><span class="czat-aw" style="background:' + kolorAw(o.imie || o.email) + '">' + esc(inicjaly(o.imie || o.email)) + '</span><span><b>' + esc(o.imie || o.email) + '</b><small>' + esc(o.email) + '</small></span></label>').join('')
+  : '<div class="w-pusto">' + (navigator.onLine ? 'Brak osób' + (q ? ' pasujących do wyszukiwania' : ' z kontem w Centrum') + '.' : 'Lista osób wymaga internetu.') + '</div>';
+ const n = CZ_WYBR.size; $('#czat-grupa-pole').hidden = n < 2; $('#czat-start').disabled = !n;
+ $('#czat-start').textContent = n > 1 ? 'Utwórz grupę (' + (n + 1) + ' os.)' : 'Rozpocznij rozmowę';
+}
+const idDm = e => 'dm_' + [KONTO.email, e].map(kluczE).sort().join('_').replace(/@/g, '~');
+function rozmowaZ(e){ const id = idDm(e); if (!CZ_SKR[id]) CZ_NOWA = {id, g: 'dm', n: '', l: [KONTO.email, e].join(';')}; otworzRozmowe(id); }
+function zacznijRozmowe(){
+ const l = [...CZ_WYBR]; if (!l.length) return;
+ const kom = $('#czat-nowa-kom');
+ if (l.length === 1) { rozmowaZ(l[0]); return; }
+ else {
+  const n = $('#czat-grupa').value.trim(); if (!n) { kom.hidden = false; kom.className = 'komunikat blad'; kom.textContent = 'Wpisz nazwę grupy.'; $('#czat-grupa').focus(); return; }
+  CZ_NOWA = {id: 'g_' + idWiad(), g: 'gr', n, l: [KONTO.email].concat(l).join(';')};
+ }
+ otworzRozmowe(CZ_NOWA.id);
+}
+function powiadomCzat(id, x){
+ if (!powWlaczone()) return;
+ const tyt = (x.g === 'gr' ? (x.n || 'Grupa') + ' – ' + (x.i || x.a) : x.i || x.a), st = $('#przyp-stos');
+ st.querySelectorAll('.czat-przyp[data-czat-id="' + CSS.escape(id) + '"]').forEach(e => e.remove());
+ const el = document.createElement('div'); el.className = 'przyp czat-przyp'; el.setAttribute('role', 'alert'); el.dataset.czatId = id;
+ el.innerHTML = '<b>💬 ' + esc(tyt) + '</b><p>' + esc(x.x || '') + '</p><div class="akcje"><button type="button" class="btn btn-j" data-przyp-zamknij>Zamknij</button><button type="button" class="btn btn-z" data-czat-otworz="' + esc(id) + '">Odpowiedz</button></div>';
+ st.appendChild(el); while (st.children.length > 4) st.firstChild.remove();
+ setTimeout(() => el.remove(), 20000);
+ if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible' && document.hasFocus()) return;
+ try { const n = new Notification('💬 ' + tyt, {body: x.x || '', tag: 'dl-czat-' + id, icon: 'ikona.png'}); n.onclick = () => { try { window.focus(); } catch(e) {} otworzCzat(id); n.close(); }; } catch(e) {}
+}
+$('#czat-otworz').addEventListener('click', e => { e.stopPropagation(); otworzCzat(); });
+$('#czat-zamknij').addEventListener('click', zamknijCzat);
+$('#czat').addEventListener('click', e => {
+ if (e.target === $('#czat')) { zamknijCzat(); return; }
+ const p = e.target.closest('[data-czat]'); if (p) { otworzRozmowe(p.dataset.czat); return; }
+ const dm = e.target.closest('[data-czat-dm]'); if (dm) { rozmowaZ(dm.dataset.czatDm); return; }
+ const zk = e.target.closest('[data-czat-zak]'); if (zk) { CZ_ZAK = zk.dataset.czatZak; $('#czat-szukaj').value = ''; rysujCzatListe(); if (CZ_ZAK === 'os' && !OSOBY.length) { wczytajOsoby.wymus = true; wczytajOsoby().then(rysujCzatListe); } return; }
+ if (e.target.closest('#czat-nowa')) nowaRozmowa();
+ else if (e.target.closest('#czat-nowa-wstecz')) { if (CZ_OTW) pokazRozmowe(true); else { pokazRozmowe(false); $('.czat-in').classList.remove('w-rozm'); } }
+ else if (e.target.closest('#czat-wstecz')) { $('.czat-in').classList.remove('w-rozm'); if (CZ_S_W) { CZ_S_W.zamknij(); CZ_S_W = null; } CZ_OTW = null; rysujCzatListe(); }
+ else if (e.target.closest('#czat-start')) zacznijRozmowe();
+});
+$('#czat-osoby').addEventListener('change', e => { const c = e.target.closest('[data-czat-os]'); if (!c) return; if (c.checked) CZ_WYBR.add(c.dataset.czatOs); else CZ_WYBR.delete(c.dataset.czatOs); rysujOsobyCzat(); });
+$('#czat-os-szukaj').addEventListener('input', rysujOsobyCzat);
+$('#czat-szukaj').addEventListener('input', rysujCzatListe);
+$('#czat-pisz').addEventListener('submit', e => { e.preventDefault(); wyslijCzat(); });
+$('#czat-tekst').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); wyslijCzat(); } });
+$('#czat-tekst').addEventListener('input', dopasujPole);
+document.addEventListener('click', e => { const b = e.target.closest('[data-czat-otworz]'); if (b) { const p = b.closest('.przyp'); if (p) p.remove(); otworzCzat(b.dataset.czatOtworz); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#czat').hidden && $('#okno-wpis').hidden) { zamknijCzat(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) oznaczPrzeczytane(); });
+window.addEventListener('online', () => { $('#czat-off').hidden = true; });
+window.addEventListener('offline', () => { if (CZ_OTW) $('#czat-off').hidden = false; });
+
 /* ---------- centrum powiadomień (dzwonek) ---------- */
 let POW = [];
 async function wczytajPow(){ POW = (KONTO && await IDB.get('pw:' + KONTO.uid)) || []; rysujDzwon(); }
@@ -2528,7 +2847,7 @@ function zapiszPow(){ if (KONTO) IDB.set('pw:' + KONTO.uid, POW); }
 function rysujDzwon(){
  const n = POW.filter(x => x.nowe).length, l = $('#dzwon-licz'), oczek = KONTO ? spotkania().filter(czekaNaOdp).length : 0;
  l.textContent = n > 99 ? '99+' : n; l.hidden = !n;
- $('#dzwon').hidden = !(KONTO && ODBLOKOWANE); $('#dzwon').title = n ? 'Powiadomienia: ' + n + ' nieprzeczytane' : 'Powiadomienia';
+ $('#dzwon').hidden = !(KONTO && ODBLOKOWANE); $('#czat-otworz').hidden = !(KONTO && ODBLOKOWANE); $('#dzwon').title = n ? 'Powiadomienia: ' + n + ' nieprzeczytane' : 'Powiadomienia';
  if (!$('#panel-pow').hidden) rysujPanelPow();
  $('#dzwon').classList.toggle('czeka', !!oczek);
 }
