@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<script>try { var m = localStorage.getItem('dl_motyw'); if (m === 'ciemny' || (!m && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('ciemny'); } catch(e) {}</script>
 <script>
 /* Aktualizacja jednym kliknięciem (komputer): nowsza wersja Centrum pobrana z archiwum leży w pamięci
    (localStorage „dl_powloka”). Jeśli jest nowsza niż zainstalowana, uruchamiamy ją zamiast tej z instalacji.
@@ -10,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 12:18')) return;
+ if (!h || !v || !(v > '2026-12-02 13:19')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -314,12 +315,57 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .u-rzad{display:flex;gap:8px;flex-wrap:wrap}.u-rzad input{flex:1;min-width:0}
 .u-przyp p{margin:0 0 10px;font-size:14.5px;color:var(--cichy)}.u-przyp p b{color:var(--tekst)}.u-przyp{margin-bottom:6px}
 .przyp-stos{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:85;display:grid;gap:10px;width:min(380px,calc(100vw - 32px))}
+@media (max-width:640px){.przyp-stos>.przyp:nth-last-child(n+3){display:none}body:has(.tlo-okna:not([hidden])) .przyp-stos{display:none}}
 .przyp{background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:14px 14px 12px;border-left:6px solid var(--zolty);display:grid;gap:4px;animation:wjazd .25s ease-out}
 @keyframes wjazd{from{transform:translateY(16px);opacity:0}}
 .przyp b{display:flex;align-items:center;gap:8px;font-size:15px}.przyp p{margin:0;color:var(--cichy);font-size:14px;white-space:pre-line}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
 #w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+#w-form.zlec #w-do-pole,#w-form.zlec .czas-pole,#w-form.moje #w-ucz-pole,#w-form.firm #w-ucz-pole,#w-form.firm .typ-wpisu{display:none}
+#w-form.zlec #w-godz{grid-template-columns:minmax(0,1fr)}
+.typ-wpisu{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.typ-wpisu button{flex:1;min-width:120px;border:1.5px solid var(--linia);background:var(--karta);color:var(--tekst);border-radius:14px;padding:9px 10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.typ-wpisu button.on{border-color:var(--grafit);background:var(--grafit);color:#fff}
+.typ-wpisu button:disabled{cursor:default;opacity:.55}.typ-wpisu button.on:disabled{opacity:1}
+.komentarze{background:#F4F6F9;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.kom-gl{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.kom-gl span{color:var(--cichy);font-size:13px}
+.kom-lista{display:grid;gap:8px;max-height:240px;overflow-y:auto;margin-bottom:8px}
+.kom{background:var(--karta);border-radius:12px;padding:8px 10px;font-size:14px}.kom small{color:var(--cichy);display:block;font-size:12px}.kom p{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.kom.moj{background:#FFFBD6}
+.kom-nowy{display:flex;gap:8px;align-items:flex-end}.kom-nowy textarea{flex:1;min-width:0;border:1.5px solid var(--linia);border-radius:12px;padding:8px 10px;font-family:inherit;font-size:14.5px;resize:vertical;background:var(--karta);color:var(--tekst)}
+.zlec-zn{background:#8E44AD;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.termin-zn{background:var(--blad);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}
+.wiersz.termin{border-color:#E8A49B;background:#FFF5F4}.wiersz.termin b{color:var(--blad)}
+.wiersz.jutro{border-color:#F2C27A;background:#FFF6E6}.wiersz.jutro b{color:#B8650A}.jutro-zn{background:#F0960E;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}.chip.jutro{background:#FBE3BC;color:#9A5408;font-weight:700}.w-poz.jutro{background:#FFF6E6}
+.wiersz.zlec{border-color:#D9C6E6}.wiersz.zlec.ok b{text-decoration:line-through;color:var(--cichy)}
+.chip.zlec{background:#EBDDF3}.chip.termin{background:#F7D3CE;color:var(--blad);font-weight:700}
+.ik-prz{background:#EBDDF3}
+.prz h4{margin:18px 0 8px;font-size:14px;color:var(--cichy);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.prz{max-width:900px}
+.w-poz.termin{background:#FFF0EE}.w-poz.termin .co b{color:var(--blad)}
+.odp-stan.przyjete{color:#2F6FB0}.odp-stan.zrobione{color:var(--ok)}
+/* ===== przełącznik i tryb ciemny ===== */
+.motyw{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#C9C9CC;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.motyw:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.motyw .ik-slonce{display:none}html.ciemny .motyw .ik-slonce{display:block}html.ciemny .motyw .ik-ksiezyc{display:none}
+html.ciemny{color-scheme:dark;--tlo:#17171A;--karta:#232327;--tekst:#ECECEF;--cichy:#A3A3A9;--linia:#3A3A40;--zolty-tlo:#3A3518;--ok-tlo:#15301F;--uwaga-tlo:#3A2E12;--blad-tlo:#3B1D1A;--cien:0 1px 2px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.4)}
+html.ciemny :is(.bramka-karta,.btn-j,.dodaj .ikona,.dodaj:hover,.edytuj,.filtr,.ikb,.karta,.komunikat,.notatka,.okno,.ostatnie button,.panel-pow,.pole input,.pole select,.pole textarea,.przyp,.szukaj,.szybko input,.ucz-podp,.widget,.wiersz,.wybor button,.dzien.wyb,.dzien:hover,.zakl button.on,.offline-pas,.plik-wybor:hover,.btn-nie,.kom){background:var(--karta);color:var(--tekst)}
+html.ciemny :is(.dzien,.mini-kal button,.pw-poz,.w-poz,.przelacznik,.firm-info,.okno code,.plik-wybor,.uz.zabl,.w-notatki button,.wiersz.firm,.zakl,.chip,.z-siec,.z-ukryte,.z-wkrotce,.z-pobierz,.z-link,.komentarze,.ucz){background:#2C2C31;color:var(--tekst)}
+html.ciemny :is(.mini-kal button:hover,.pw-poz:hover,.w-poz:hover,.dzien.weekend,.ucz-podp button:hover,.ucz-podp button.akt){background:#34343A}
+html.ciemny :is(.firm-pole,.rsvp,.pw-poz.nowe,.pw-poz.czeka,.ucz.ucz-org,.kom.moj,.nowosci){background:#37331A;color:var(--tekst)}
+html.ciemny :is(.wiersz.termin,.w-poz.termin){background:#3A2220;border-color:#7A3A33}
+html.ciemny :is(.wiersz.jutro,.w-poz.jutro){background:#3A2C14;border-color:#7A5A22}html.ciemny .wiersz.jutro b{color:#F5B358}html.ciemny .chip.jutro{background:#4A3612;color:#F5B358}
+html.ciemny .chip:is(.k-z,.k-g,.k-n,.k-o,.k-c,.spot,.zlec,.termin){color:#1E1E21}
+html.ciemny .org.na-starcie{background:#121215}
+html.ciemny .narzedzie-okno iframe{background:#fff}
+html.ciemny .szukaj-pasek:focus-within{background:#2C2C31;border-color:#55555B}
+html.ciemny .btn-j{border-color:var(--linia)}
+html.ciemny .filtr.on{background:var(--zolty);color:#1E1E21;border-color:var(--zolty)}
+html.ciemny .z-otwarte{color:#E9DC5A}
+html.ciemny .wiersz.czeka{box-shadow:0 0 0 2px #5A5320}
+html.ciemny .typ-wpisu button.on{background:var(--zolty);color:#1E1E21;border-color:var(--zolty)}
+html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 /* wyszukiwarka w nagłówku + niski pasek powitania */
 .logo{margin-right:0}
 .szukaj-pasek{flex:1;max-width:440px;margin:0 auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:none;padding:2px 6px 2px 16px;min-width:0}
@@ -435,6 +481,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
  <label class="szukaj szukaj-pasek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="szukaj" type="search" placeholder="Szukaj narzędzia, np. kalkulator, radar…" aria-label="Szukaj narzędzia"></label>
  <button class="btn btn-ciemny" id="org-otworz" type="button" title="Moja przestrzeń: kalendarz, zadania, notatki i spotkania" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t-dl">Moja przestrzeń</span><span class="licz" id="org-licz" hidden></span></button>
  <button class="btn btn-ciemny odswiez" id="odswiez" type="button" title="Sprawdź i pobierz nowe wersje narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span class="t-dl">Odśwież</span></button>
+ <button class="motyw" id="motyw" type="button" title="Tryb ciemny" aria-label="Przełącz tryb jasny / ciemny"><svg class="ik-ksiezyc" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="ik-slonce" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
  <button class="btn btn-ciemny dzwon" id="dzwon" type="button" title="Powiadomienia" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><span class="dzwon-licz" id="dzwon-licz" hidden></span></button>
  <button class="btn btn-ciemny ja" id="ja" type="button" title="Ustawienia konta" hidden><span class="awatar" id="ja-lit"></span><span class="t-dl" id="ja-imie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
@@ -568,7 +615,8 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
   <div class="pole"><label for="u-imie">Imię i nazwisko</label><div class="u-rzad"><input id="u-imie" maxlength="60" autocomplete="name"><button type="submit" class="btn btn-j" id="u-imie-ok">Zapisz</button></div><span class="uw">Widoczne w nagłówku Centrum i na liście kont u administratora.</span></div>
   <div class="komunikat" id="u-imie-kom" role="status"></div>
  </form>
- <div class="sekcja">Przypomnienia</div>
+ <div class="sekcja">Powiadomienia</div>
+ <label class="przelacznik"><input type="checkbox" id="u-pow-wl" checked><span><b>Pokazuj powiadomienia</b><br><span style="color:var(--cichy);font-size:13px">Przypomnienia z kalendarza, zaproszenia i zmiany w spotkaniach na pasku powiadomień i w okienku Centrum. Wyłączone – trafiają tylko do listy pod dzwonkiem.</span></span></label>
  <div class="u-przyp"><p id="u-przyp-stan"></p><div class="u-rzad"><button type="button" class="btn btn-z" id="u-przyp-wlacz">Włącz powiadomienia</button><button type="button" class="btn btn-j" id="u-przyp-test">Wyślij próbne</button></div></div>
  <div class="sekcja">Zmiana hasła</div>
  <form id="u-form" novalidate>
@@ -612,6 +660,10 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
      <form class="szybko w-szybko" id="start-szybko"><input id="start-szybko-t" maxlength="140" placeholder="Dodaj zadanie i naciśnij Enter…" aria-label="Nowe zadanie"><button class="btn btn-z" type="submit">Dodaj</button></form>
      <div class="w-lista" id="start-zad"></div>
     </article>
+    <article class="widget w-prz">
+     <header><span class="w-ik ik-prz">📌</span><h3>Przypisane do mnie</h3><button type="button" class="link" data-zak="prz">Wszystkie</button></header>
+     <div class="w-lista" id="start-prz"></div>
+    </article>
     <article class="widget w-not">
      <header><span class="w-ik ik-not">📝</span><h3>Notatki</h3><button type="button" class="link" data-zak="not">Wszystkie</button></header>
      <div class="w-notatki" id="start-not"></div>
@@ -619,7 +671,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
     </article>
    </div>
   </section>
-  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal">Kalendarz</button><button type="button" data-zak="zad">Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="not">Notatki</button></div>
+  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal">Kalendarz</button><button type="button" data-zak="zad">Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="not">Notatki</button><button type="button" data-zak="prz">📌 Przypisane <span class="lc" id="org-lprz"></span></button></div>
 
   <section id="zk-kal" class="kal">
    <div class="karta">
@@ -641,6 +693,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
    <div id="zad-lista"></div>
   </section>
 
+  <section id="zk-prz" hidden><div id="prz-lista" class="prz"></div></section>
   <section id="zk-not" hidden>
    <div class="zad-gora"><label class="szukaj not-szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="not-szukaj" type="search" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach"></label><button type="button" class="btn btn-z" id="not-dodaj">+ Nowa notatka</button></div>
    <div class="notatki" id="not-lista"></div>
@@ -652,29 +705,35 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <div class="tlo-okna staly" id="okno-wpis" hidden><div class="okno szerokie" role="dialog" aria-modal="true" aria-labelledby="w-tytul-okna">
  <h3 id="w-tytul-okna">Nowe zadanie</h3>
  <form id="w-form" novalidate>
+  <div class="typ-wpisu" id="w-typ" role="radiogroup" aria-label="Rodzaj wpisu"><button type="button" data-typ="moje">✏️ Moje zadanie</button><button type="button" data-typ="spotkanie">👥 Spotkanie</button><button type="button" data-typ="zlecenie">📌 Zleć zadanie</button></div>
   <p class="firm-info" id="w-spot-info" hidden></p>
   <div class="rsvp" id="w-rsvp" hidden></div>
+ <div class="komentarze" id="w-komentarze" hidden>
+  <div class="kom-gl"><b>💬 Komentarze do zadania</b><span id="w-kom-licz"></span></div>
+  <div class="kom-lista" id="w-kom-lista"></div>
+  <div class="kom-nowy"><textarea id="w-kom-tekst" maxlength="1000" rows="2" placeholder="Napisz komentarz, np. postęp prac, pytanie…" aria-label="Nowy komentarz"></textarea><button type="button" class="btn btn-z" id="w-kom-dodaj">Dodaj</button></div>
+ </div>
   <p class="firm-info" id="w-firm-info" hidden>🏢 Wydarzenie firmowe – dodane przez administratora, widoczne u wszystkich.</p>
   <label class="przelacznik firm-pole" id="w-firm-pole" hidden><input type="checkbox" id="w-firm"><span><b>🏢 Wydarzenie firmowe</b><br><span style="color:var(--cichy);font-size:13px">Zobaczą je wszyscy pracownicy w swoich kalendarzach (np. inwentaryzacja, Wigilia firmowa).</span></span></label>
-  <div class="pole"><label for="w-tytul">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
+  <div class="pole"><label for="w-tytul" id="w-tytul-et">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
   <div class="dwa">
-   <div class="pole"><label for="w-data">Data wykonania</label><input id="w-data" type="date"><button type="button" class="link" id="w-bez">bez terminu</button></div>
+   <div class="pole"><label for="w-data" id="w-data-et">Data wykonania</label><input id="w-data" type="date"><button type="button" class="link" id="w-bez">bez terminu</button></div>
    <div class="pole tylko-moje"><label for="w-prio">Priorytet</label><select id="w-prio"><option value="n">Niski</option><option value="s">Normalny</option><option value="w">Wysoki</option></select></div>
   </div>
   <label class="przelacznik" id="w-cale-pole"><input type="checkbox" id="w-cale"><span><b>Cały dzień</b> <span style="color:var(--cichy);font-size:13px">(bez konkretnej godziny)</span></span></label>
   <div class="dwa" id="w-godz">
    <div class="pole"><label for="w-od">Od godziny</label><input id="w-od" type="time"></div>
-   <div class="pole"><label for="w-do">Do godziny <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-do" type="time"></div>
+   <div class="pole" id="w-do-pole"><label for="w-do">Do godziny <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-do" type="time"></div>
   </div>
   <div class="pole czas-pole" id="w-czas-pole"><label>Przewidywany czas trwania</label><div class="czasy" id="w-czasy"></div></div>
   <div class="pole"><label for="w-przyp">Przypomnienie</label><select id="w-przyp"></select><span class="uw" id="w-przyp-uw"></span></div>
-  <div class="pole ucz-pole" id="w-ucz-pole"><label for="w-ucz-in">👥 Uczestnicy <span style="color:var(--cichy);font-weight:400">(opcjonalnie – zaproś osoby na spotkanie)</span></label>
+  <div class="pole ucz-pole" id="w-ucz-pole"><label for="w-ucz-in" id="w-ucz-et">👥 Uczestnicy spotkania</label>
    <div class="ucz-chips" id="w-ucz-lista"></div>
    <div class="ucz-szukaj" id="w-ucz-szukaj"><input id="w-ucz-in" placeholder="Wpisz imię, nazwisko lub e-mail…" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="btn btn-j" id="w-ucz-dodaj">Dodaj</button><div class="ucz-podp" id="w-ucz-podp" hidden></div></div>
    <span class="uw" id="w-ucz-uw">Wybierz z listy osób, które mają konto w Centrum, albo wpisz adres e-mail i naciśnij Enter. Zaproszeni dostaną powiadomienie, a spotkanie zapisze się w ich kalendarzu.</span>
   </div>
   <div class="pole"><label for="w-miejsce">Miejsce <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-miejsce" maxlength="120" placeholder="np. magazyn KJ, u klienta, Teams"></div>
-  <div class="pole"><label for="w-opis">Notatki do zadania</label><textarea id="w-opis" maxlength="4000" placeholder="Szczegóły, numery zamówień, osoby do kontaktu…"></textarea></div>
+  <div class="pole"><label for="w-opis" id="w-opis-et">Notatki do zadania</label><textarea id="w-opis" maxlength="4000" placeholder="Szczegóły, numery zamówień, osoby do kontaktu…"></textarea></div>
   <div class="dwa">
    <div class="pole"><label>Kolor</label><div class="kolory" id="w-kolory"></div></div>
    <label class="przelacznik tylko-moje" style="align-self:end"><input type="checkbox" id="w-zrob"><span><b>Zrobione</b></span></label>
@@ -1397,7 +1456,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 12:18';
+const WERSJA_APP = '2026-12-02 13:19';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1567,7 +1626,7 @@ async function odblokuj(){
  pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
  if (!KLUCZ_ODCZYT) oknoKlucza();
  zglosUzytkownika().then(() => zglosOsobe()).then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
- sprawdzPrzypomnienia();
+ Promise.resolve(wlaczPowiadomieniaAuto()).catch(() => {}).then(() => sprawdzPrzypomnienia());
 }
 function wylogujKonto(kom){
  KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
@@ -1719,7 +1778,7 @@ const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'mi
 const FIRMOWE = new Map();
 const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
 const SPOTKANIA = new Map();
-const POLA_S = ['tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce', 'kolor', 'przyp', 'organizator', 'organizatorImie', 'uczestnicy', 'wszyscy', 'zmieniono', 'usuniete'];
+const POLA_S = ['rodzaj', 'tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce', 'kolor', 'przyp', 'organizator', 'organizatorImie', 'uczestnicy', 'wszyscy', 'zmieniono', 'usuniete'];
 const mojeSpotkanie = w => !w.usuniete && w.data && KONTO && (w.uczestnicy || []).includes(KONTO.email);
 const spotkania = () => [...SPOTKANIA.values()].filter(mojeSpotkanie);
 const doKal = () => zadania().concat(firmowe(), spotkania());
@@ -1729,10 +1788,13 @@ async function zapiszSpotkanie(w){
  SPOTKANIA.set(w.id, w); await IDB.set('s:' + KONTO.uid + ':' + w.id, w); rysujOrg(); stanSync(); planujSync();
 }
 const doChmuryS = w => { const o = {}; for (const k of POLA_S) if (w[k] !== undefined) o[k] = w[k]; return o; };
-function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(), spot: true}; for (const k of POLA_S) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; w.odpowiedzi = o.odpowiedzi || {}; w.zapisano = o.zapisano || ''; return w; }
+function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(), spot: true}; for (const k of POLA_S) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; w.odpowiedzi = o.odpowiedzi || {}; w.komentarze = Array.isArray(o.komentarze) ? o.komentarze : []; w.zapisano = o.zapisano || ''; return w; }
+const zlec = w => !!(w && w.spot && w.rodzaj === 'zadanie');
+const przypisaneMi = () => spotkania().filter(w => zlec(w) && w.organizator !== KONTO.email);
+const zleconePrzezeMnie = () => spotkania().filter(w => zlec(w) && w.organizator === KONTO.email);
 const poleFs = e => '`' + String(e).replace(/[\\`]/g, m => '\\' + m) + '`';   /* e-mail jako nazwa pola mapy */
 const mojaOdp = w => ((w && w.odpowiedzi) || {})[KONTO && KONTO.email];
-const czekaNaOdp = w => w && w.spot && !w.usuniete && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS();
+const czekaNaOdp = w => w && w.spot && !w.usuniete && (!zlec(w) || true) && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS();
 let BEZ_INDEKSU = false;
 async function synchronizujSpotkania(uid){
  const ja = KONTO.email, fb = [...SPOTKANIA.values()].filter(w => w.brudny && w.organizator === ja).map(w => Object.assign({}, w));
@@ -1744,6 +1806,13 @@ async function synchronizujSpotkania(uid){
  if (fo.length) {
   await fs('POST', ':commit', {writes: fo.map(w => ({update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: {odpowiedzi: {mapValue: {fields: {[ja]: {stringValue: mojaOdp(w)}}}}}}, updateMask: {fieldPaths: ['odpowiedzi.' + poleFs(ja)]}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
   for (const w of fo) { const t = SPOTKANIA.get(w.id); if (t && mojaOdp(t) === mojaOdp(w)) { t.odpBrudna = false; await IDB.set('s:' + uid + ':' + t.id, t); } }
+ }
+ for (const w of [...SPOTKANIA.values()].filter(x => (x.komDoWyslania || []).length)) {
+  while ((w.komDoWyslania || []).length) {
+   const k = w.komDoWyslania[0];
+   await fs('POST', ':commit', {writes: [{update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: {}}, updateMask: {fieldPaths: []}, currentDocument: {exists: true}, updateTransforms: [{fieldPath: 'komentarze', appendMissingElements: {values: [fsW(k)]}}, {fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}]});
+   w.komDoWyslania.shift(); await IDB.set('s:' + uid + ':' + w.id, w);
+  }
  }
  const kursor = 'ss:' + uid; let od = ((await IDB.get(kursor)) || {}).od || '1970-01-01T00:00:00Z', zmiany = 0, nowe = [];
  const mam = {fieldFilter: {field: {fieldPath: 'wszyscy'}, op: 'ARRAY_CONTAINS', value: {stringValue: ja}}};
@@ -1759,8 +1828,9 @@ async function synchronizujSpotkania(uid){
    const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
    const w = zChmuryS(d), lok = SPOTKANIA.get(w.id);
    if (lok && lok.zapisano && lok.zapisano === w.zapisano) continue;
-   if (lok && lok.brudny) { lok.odpowiedzi = w.odpowiedzi; lok.zapisano = w.zapisano; await IDB.set('s:' + uid + ':' + lok.id, lok); zmiany++; continue; }   /* moje niewysłane zmiany wygrywają, odpowiedzi bierzemy z bazy */
+   if (lok && lok.brudny) { lok.odpowiedzi = w.odpowiedzi; lok.komentarze = w.komentarze; lok.zapisano = w.zapisano; await IDB.set('s:' + uid + ':' + lok.id, lok); zmiany++; continue; }   /* moje niewysłane zmiany wygrywają, odpowiedzi bierzemy z bazy */
    if (lok && lok.odpBrudna) { w.odpowiedzi = Object.assign({}, w.odpowiedzi, {[ja]: mojaOdp(lok)}); w.odpBrudna = true; }
+   if (lok && (lok.komDoWyslania || []).length) { w.komDoWyslania = lok.komDoWyslania; w.komentarze = w.komentarze.concat(lok.komDoWyslania.filter(k => !w.komentarze.some(x => x.t === k.t && x.autor === k.autor))); }
    nowe.push([lok, w]); SPOTKANIA.set(w.id, w); await IDB.set('s:' + uid + ':' + w.id, w); zmiany++;
   }
   if (BEZ_INDEKSU || docs.length < 300) break;
@@ -1773,21 +1843,25 @@ async function synchronizujSpotkania(uid){
 function powiadomOSpotkaniach(lista){
  const ja = KONTO.email, dzis = DZIS(), zapr = [];
  for (const [stare, w] of lista) {
-  if (w.organizator === ja) {   /* organizator: kto potwierdził / odmówił */
+  if (stare && !w.usuniete && mojeSpotkanie(w)) for (const k of (w.komentarze || []).slice((stare.komentarze || []).length)) if (k.autor !== ja)
+   powiadom('💬 ' + (k.imie || k.autor) + ' – komentarz: ' + w.tytul, k.tekst, w.data, 'kom-' + w.id + k.t, w.id);
+  if (w.organizator === ja) {   /* organizator: kto potwierdził / odmówił / przyjął / wykonał */
+   const OPIS = {tak: ' potwierdza udział', nie: ' nie weźmie udziału', przyjete: ' przyjmuje zadanie', zrobione: ' zgłasza wykonanie zadania'};
    if (stare && !w.usuniete) for (const [e, o] of Object.entries(w.odpowiedzi || {})) if (e !== ja && (stare.odpowiedzi || {})[e] !== o)
-    powiadom((imieOsoby(e) || e) + (o === 'tak' ? ' potwierdza udział' : ' nie weźmie udziału'), w.tytul + ' · ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : ''), w.data, 'odp-' + w.id + e);
+    powiadom((imieOsoby(e) || e) + (OPIS[o] || ': ' + o), w.tytul + ' · ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : ''), w.data, 'odp-' + w.id + e + o, w.id);
    continue;
   }
   if (!w.data || w.data < dzis) continue;
   const kto = w.organizatorImie || w.organizator, kiedy = kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : '');
   const bylem = stare && mojeSpotkanie(stare), jestem = mojeSpotkanie(w);
   if (!stare && jestem) zapr.push(w);
-  else if (bylem && !jestem) powiadom((w.usuniete ? 'Odwołano spotkanie: ' : 'Usunięto Cię ze spotkania: ') + w.tytul, kto + ' · ' + kiedy, w.data, 'sp-' + w.id);
+  else if (bylem && !jestem) powiadom((zlec(w) ? (w.usuniete ? 'Odwołano zadanie: ' : 'Zabrano Ci zadanie: ') : w.usuniete ? 'Odwołano spotkanie: ' : 'Usunięto Cię ze spotkania: ') + w.tytul, kto + ' · ' + kiedy, w.data, 'sp-' + w.id);
   else if (stare && !bylem && jestem) zapr.push(w);
-  else if (jestem && (stare.data !== w.data || stare.od !== w.od || stare.miejsce !== w.miejsce)) powiadom('Zmiana w spotkaniu: ' + w.tytul, 'Nowy termin: ' + kiedy + (w.miejsce ? ' · ' + w.miejsce : '') + '\nOrganizator: ' + kto, w.data, 'sp-' + w.id);
+  else if (jestem && (stare.data !== w.data || stare.od !== w.od || stare.miejsce !== w.miejsce)) powiadom((zlec(w) ? 'Zmiana w zadaniu: ' : 'Zmiana w spotkaniu: ') + w.tytul, 'Nowy termin: ' + kiedy + (w.miejsce ? ' · ' + w.miejsce : '') + '\nOrganizator: ' + kto, w.data, 'sp-' + w.id);
  }
- if (zapr.length > 3) powiadom('Masz ' + zapr.length + ' nowe zaproszenia na spotkania', zapr.slice(0, 5).map(w => '• ' + kiedyDzien(w.data) + ' – ' + w.tytul).join('\n'), zapr[0].data, 'sp-wiele');
- else for (const w of zapr) powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id, w.id);
+ if (zapr.length > 3) powiadom('Masz ' + zapr.length + ' nowe zaproszenia i zadania', zapr.slice(0, 5).map(w => '• ' + kiedyDzien(w.data) + ' – ' + w.tytul).join('\n'), zapr[0].data, 'sp-wiele');
+ else for (const w of zapr) if (zlec(w)) powiadom('📌 Nowe zadanie od ' + (w.organizatorImie || w.organizator) + ': ' + w.tytul, 'Termin: ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' do ' + w.od : '') + (w.opis ? '\nUwagi: ' + w.opis.slice(0, 160) : ''), w.data, 'sp-' + w.id, w.id);
+ else powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id, w.id);
 }
 async function wczytajFirmowe(){ FIRMOWE.clear(); for (const w of await IDB.zakres('f:')) if (w && w.id) FIRMOWE.set(w.id, Object.assign(w, {firm: true})); }
 async function zapiszFirmowe(w){
@@ -1801,6 +1875,7 @@ const pad = n => String(n).padStart(2, '0');
 const dStr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const zStr = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const DZIS = () => dStr(new Date());
+const JUTRO = () => { const d = new Date(); d.setDate(d.getDate() + 1); return dStr(d); };
 const nowyId = () => Date.now().toString(36) + '-' + hex(crypto.getRandomValues(new Uint8Array(6)));
 const ladnaData = (s, rok) => { const d = zStr(s); return d.toLocaleDateString('pl-PL', Object.assign({weekday: 'short', day: 'numeric', month: 'short'}, rok || d.getFullYear() !== new Date().getFullYear() ? {year: 'numeric'} : {})); };
 const kiedyDzien = s => { if (!s) return ''; const r = Math.round((zStr(s) - zStr(DZIS())) / 864e5); return r === 0 ? 'Dziś' : r === 1 ? 'Jutro' : r === -1 ? 'Wczoraj' : ladnaData(s); };
@@ -1876,13 +1951,13 @@ async function synchronizuj(){
   SYNC_STAN = SYNC_BLAD_SP ? 'blad' : 'ok'; SYNC_BLAD_SP = false; SYNC_KIEDY = new Date();
  } catch(e) { SYNC_STAN = e.siec ? 'offline' : 'blad'; console.warn('synchronizacja:', e.message); }
  finally {
-  SYNC_TRWA = false; if (zmiany) rysujOrg(); stanSync();
+  SYNC_TRWA = false; if (zmiany) { rysujOrg(); sprawdzPrzypomnienia(); } stanSync();
   if (SYNC_PONOW || (SYNC_STAN === 'ok' && [...WPISY.values()].some(w => w.brudny))) { SYNC_PONOW = false; planujSync(800); }
  }
 }
 function stanSync(){
  const el = $('#org-sync'); if (!el) return;
- const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length + [...SPOTKANIA.values()].filter(w => w.brudny).length;
+ const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length + [...SPOTKANIA.values()].filter(w => w.brudny || w.odpBrudna || (w.komDoWyslania || []).length).length;
  let t, k = '';
  if (SYNC_STAN === 'trwa') { t = 'Zapisuję na koncie…'; k = 'praca'; }
  else if (n && (SYNC_STAN === 'offline' || !navigator.onLine)) { t = 'Bez internetu – zapisano na tym urządzeniu, wyślę na konto po połączeniu (' + n + ')'; k = 'uwaga'; }
@@ -1912,16 +1987,17 @@ $('#org-zamknij').addEventListener('click', wsteczOrg);
 
 function rysujOrg(){
  rysujDzwon();
- const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length + spotkania().filter(w => w.data === DZIS()).length;
+ const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione' && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length + spotkania().filter(w => !zlec(w) && w.data === DZIS()).length;
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
- $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not';
+ $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz';
  const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
  $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
- $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki'}[ZAK];
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Przypisane do mnie'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
- if (start) rysujStart(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
+ const lprz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').length; $('#org-lprz').textContent = lprz || '';
+ if (start) rysujStart(); else if (ZAK === 'prz') rysujPrz(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
@@ -1929,6 +2005,14 @@ const minuty = t => { const [g, m] = String(t).split(':').map(Number); return g 
 const opisCzasu = n => n >= 60 ? Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + (n % 60) + ' min' : '') : n + ' min';
 function godziny(w){ if (w.cale || !w.od) return 'Cały dzień'; const n = w.do ? minuty(w.do) - minuty(w.od) : 0; return w.od + (w.do ? '–' + w.do : '') + (n > 0 ? ' (' + opisCzasu(n) + ')' : ''); }
 function wierszZad(w, zData){
+ if (zlec(w)) {
+  const org = w.organizator === KONTO.email, odp = w.odpowiedzi || {}, wyk = (w.uczestnicy || []).filter(e => e !== w.organizator);
+  const gotowe = org ? wyk.length && wyk.every(e => odp[e] === 'zrobione') : mojaOdp(w) === 'zrobione';
+  const czer = !gotowe && w.data && w.data <= DZIS(), po = w.data < DZIS(), jut = !gotowe && w.data === JUTRO();
+  const stan = org ? wyk.map(e => (IK_ODP[odp[e]] || '⏳') + ' ' + esc((imieOsoby(e) || e).split(' ')[0])).join(', ') : (mojaOdp(w) ? '<span class="odp-stan ' + mojaOdp(w) + '">' + ETYK_ODP[mojaOdp(w)] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>');
+  const info = [zData ? esc(kiedyDzien(w.data)) : '', w.od && !w.cale ? 'do ' + esc(w.od) : '', (w.komentarze || []).length ? '💬 ' + w.komentarze.length : ''].filter(Boolean).join(' · ');
+  return '<div class="wiersz spot zlec' + (gotowe ? ' ok' : '') + (czer ? ' termin' : jut ? ' jutro' : '') + (czekaNaOdp(w) ? ' czeka' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><span class="firm-ik" aria-hidden="true">📌</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="zlec-zn">Zadanie</span>' + (czer ? '<span class="termin-zn">' + (po ? 'Po terminie' : 'Termin dziś') + '</span>' : jut ? '<span class="jutro-zn">Termin jutro</span>' : '') + ' ' + info + '</small><small>' + (org ? 'Zlecasz: ' : 'Zleca: ' + esc(w.organizatorImie || w.organizator) + ' · ') + stan + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
+ }
  if (w.spot) {
   const org = w.organizator === KONTO.email, n = (w.uczestnicy || []).length;
   const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
@@ -1940,9 +2024,9 @@ function wierszZad(w, zData){
   const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
   return '<div class="wiersz firm" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-g"></span><span class="firm-ik" aria-hidden="true">🏢</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="firm-zn">Firmowe</span> ' + info + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
  }
- const zal = !w.zrobione && w.data && w.data < DZIS();
+ const zal = !w.zrobione && w.data && w.data < DZIS(), dzisTerm = !w.zrobione && w.data === DZIS(), jutTerm = !w.zrobione && w.data === JUTRO();
  const info = [zData && w.data ? '<span class="' + (zal ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (zal ? ' · po terminie' : '') + '</span>' : '', w.data ? esc(godziny(w)) : '', w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.priorytet === 'w' ? '<span class="prio-w">● wysoki priorytet</span>' : '', w.data && !w.zrobione && w.przyp !== 'brak' ? '<span class="dzwonek" title="Przypomnienie: ' + esc(opisPrzyp(w)) + '">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
- return '<div class="wiersz' + (w.zrobione ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><input type="checkbox" class="ch" data-zrob="' + esc(w.id) + '"' + (w.zrobione ? ' checked' : '') + ' aria-label="Zrobione"><div class="t"><b>' + esc(w.tytul) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
+ return '<div class="wiersz' + (w.zrobione ? ' ok' : '') + (dzisTerm || zal ? ' termin' : jutTerm ? ' jutro' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><input type="checkbox" class="ch" data-zrob="' + esc(w.id) + '"' + (w.zrobione ? ' checked' : '') + ' aria-label="Zrobione"><div class="t"><b>' + esc(w.tytul) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
 }
 /* ---------- Moja przestrzeń: widgety ---------- */
 function rysujStart(){
@@ -1972,6 +2056,9 @@ function rysujStart(){
  /* do zrobienia */
  const zad = zadania().filter(w => !w.zrobione).sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || porzadek(a, b)).slice(0, 6);
  $('#start-zad').innerHTML = zad.length ? zad.map(w => '<div class="w-poz" data-wpis="' + esc(w.id) + '"><input type="checkbox" data-zrob="' + esc(w.id) + '" aria-label="Zrobione"><span class="co"><b>' + esc(w.tytul) + '</b>' + (w.data ? '<small class="' + (w.data < dzis ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + '</small>' : '') + '</span></div>').join('') : '<div class="w-pusto">Wszystko zrobione 🎉</div>';
+ /* przypisane do mnie */
+ const prz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
+ $('#start-prz').innerHTML = prz.length ? prz.map(w => { const czer = w.data <= dzis; return '<button type="button" class="w-poz' + (czer ? ' termin' : w.data === JUTRO() ? ' jutro' : '') + '" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? 'do ' + esc(w.od) : '') + '</span><span class="co"><b>📌 ' + esc(w.tytul) + '</b><small>' + esc(w.organizatorImie || w.organizator) + ' · ' + (mojaOdp(w) ? ETYK_ODP[mojaOdp(w)] : 'czeka na przyjęcie') + '</small></span></button>'; }).join('') : '<div class="w-pusto">Brak zadań od innych osób.</div>';
  /* notatki */
  const not = aktywne().filter(w => w.typ === 'notatka').sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
  $('#start-not').innerHTML = not.length ? not.map(w => '<button type="button" class="kol-b-' + esc(w.kolor || 'z') + '" data-notatka="' + esc(w.id) + '"><b>' + (w.przypiete ? '📌 ' : '') + esc(w.tytul || 'Bez tytułu') + '</b><small>' + esc((w.tresc || '').replace(/\s+/g, ' ').slice(0, 90)) + '</small></button>').join('') : '<div class="w-pusto">Brak notatek.</div>';
@@ -2002,7 +2089,7 @@ function rysujKal(){
   if (i === 35 && d.getMonth() !== mi) break;
   const l = (naDzien[s] || []).sort(porzadek);
   h += '<button type="button" class="dzien' + (d.getMonth() !== mi ? ' inny' : '') + (s === dzis ? ' dzis' : '') + (s === WYB ? ' wyb' : '') + ((d.getDay() + 6) % 7 > 4 ? ' weekend' : '') + '" data-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '"><span class="nr">' + d.getDate() + '</span>'
-   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + (w.spot ? ' spot' : '') + '">' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
+   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + (zlec(w) ? ' zlec' : w.spot ? ' spot' : '') + ((!w.spot && !w.firm && !w.zrobione && w.data === DZIS() && w.od) || (zlec(w) && mojaOdp(w) !== 'zrobione' && w.data <= DZIS()) ? ' termin' : (!w.firm && !w.zrobione && (w.spot ? zlec(w) && mojaOdp(w) !== 'zrobione' : true) && w.data === JUTRO()) ? ' jutro' : '') + '">' + (w.firm ? '🏢 ' : zlec(w) ? '📌 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
    + (l.length > 3 ? '<span class="wiecej">+' + (l.length - 3) + '</span>' : '')
    + (l.length ? '<span class="kropki">' + l.slice(0, 4).map(w => '<i class="kol-' + esc(w.kolor || 'z') + '"></i>').join('') + '</span>' : '') + '</button>';
  }
@@ -2027,6 +2114,13 @@ function rysujZad(){
  const h = grupy.filter(x => x[1].length).map(([t, x]) => (t ? '<h4 class="grupa">' + t + ' <span>' + x.length + '</span></h4>' : '') + '<div class="lista-w">' + x.map(w => wierszZad(w, true)).join('') + '</div>').join('');
  $('#zad-lista').innerHTML = h || '<div class="pusto">' + (zr ? 'Nie ma jeszcze zrobionych zadań.' : 'Wszystko zrobione! Dodaj nowe zadanie powyżej.') + '</div>';
 }
+function rysujPrz(){
+ const mi = przypisaneMi().sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
+ const doZr = mi.filter(w => mojaOdp(w) !== 'zrobione'), zrob = mi.filter(w => mojaOdp(w) === 'zrobione').slice(-20).reverse();
+ const zl = zleconePrzezeMnie().sort((a, b) => a.data.localeCompare(b.data));
+ const sek = (t, l, pus) => '<h4>' + t + ' <span>' + l.length + '</span></h4><div class="lista-w">' + (l.length ? l.map(w => wierszZad(w, true)).join('') : '<div class="pusto maly">' + pus + '</div>') + '</div>';
+ $('#prz-lista').innerHTML = sek('Do wykonania', doZr, 'Nikt nie zlecił Ci teraz żadnego zadania.') + sek('Zlecone przeze mnie', zl, 'Nie zlecasz teraz żadnych zadań. Zleć zadanie: „+ Dodaj” → „📌 Zleć zadanie”.') + (zrob.length ? sek('Wykonane', zrob, '') : '');
+}
 function rysujNot(){
  const q = $('#not-szukaj').value.trim().toLowerCase();
  const l = aktywne().filter(w => w.typ === 'notatka' && (!q || ((w.tytul || '') + ' ' + (w.tresc || '')).toLowerCase().includes(q))).sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0));
@@ -2049,13 +2143,15 @@ function oknoWpisu(w, data){
  const tylkoOdczyt = (firm && !adm) || (spot && !mojeSp);
  UCZ = spot ? (w.uczestnicy || []).filter(e => e !== w.organizator) : []; $('#w-form').classList.toggle('spot', spot);
  $('#w-ucz-szukaj').hidden = tylkoOdczyt; $('#w-ucz-uw').hidden = tylkoOdczyt; $('#w-ucz-pole').hidden = firm || (!w ? false : !spot && !!w.firm); $('#w-ucz-podp').hidden = true; $('#w-ucz-in').value = '';
- document.querySelectorAll('#w-form input, #w-form select, #w-form textarea, #w-kolory button').forEach(x => x.disabled = tylkoOdczyt);
+ document.querySelectorAll('#w-form input, #w-form select, #w-form textarea, #w-kolory button').forEach(x => x.disabled = tylkoOdczyt && !x.closest('#w-komentarze'));
  $('#w-firm').checked = firm; $('#w-firm').disabled = !!w; $('#w-firm-pole').hidden = !adm || (w && !firm);
  $('#w-firm-info').hidden = !(firm && tylkoOdczyt); $('#w-form').classList.toggle('firm', firm);
  $('#w-spot-info').hidden = !(spot && !mojeSp); if (spot && !mojeSp) $('#w-spot-info').textContent = '👥 Spotkanie organizuje ' + (w.organizatorImie || w.organizator) + '. Zmiany może wprowadzać tylko organizator.';
+ ustawTyp(zlec(w) ? 'zlecenie' : spot ? 'spotkanie' : 'moje', true);
+ document.querySelectorAll('#w-typ button').forEach(b => { b.disabled = spot || tylkoOdczyt; }); $('#w-typ').style.display = (spot || tylkoOdczyt) ? 'none' : '';
  rysujUcz(tylkoOdczyt, spot ? w.organizator : KONTO.email); pokazOdp(spot ? w : null);
- if (mojeSp) { $('#w-usun').textContent = 'Odwołaj spotkanie'; $('#w-tytul-okna').textContent = 'Edytuj spotkanie'; }
- if (spot && !mojeSp) $('#w-tytul-okna').textContent = 'Spotkanie';
+ if (mojeSp) { $('#w-usun').textContent = zlec(w) ? 'Odwołaj zadanie' : 'Odwołaj spotkanie'; $('#w-tytul-okna').textContent = zlec(w) ? 'Edytuj zlecone zadanie' : 'Edytuj spotkanie'; }
+ if (spot && !mojeSp) { $('#w-tytul-okna').textContent = zlec(w) ? 'Zadanie od ' + (w.organizatorImie || w.organizator) : 'Spotkanie'; if (zlec(w)) $('#w-spot-info').textContent = '📌 Zadanie zleca ' + (w.organizatorImie || w.organizator) + '. Treść i termin może zmienić tylko zlecający.'; }
  $('#w-zapisz').hidden = tylkoOdczyt; if (tylkoOdczyt) $('#w-usun').hidden = true;
  if (firm) $('#w-tytul-okna').textContent = tylkoOdczyt ? 'Wydarzenie firmowe' : 'Edytuj wydarzenie firmowe';
  $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); if (tylkoOdczyt) $('#w-przyp').disabled = true; $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
@@ -2074,6 +2170,22 @@ function opcjePrzyp(wart, zmiana){
 }
 $('#w-od').addEventListener('input', () => opcjePrzyp($('#w-przyp').value, true));
 $('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane = '1'; });
+/* rodzaj wpisu: moje zadanie / spotkanie / zlecenie zadania innym */
+let TYP = 'moje';
+function ustawTyp(t, cicho){
+ TYP = t; const f = $('#w-form');
+ document.querySelectorAll('#w-typ button').forEach(b => b.classList.toggle('on', b.dataset.typ === t));
+ f.classList.toggle('moje', t === 'moje'); f.classList.toggle('zlec', t === 'zlecenie'); f.classList.toggle('spot', t !== 'moje');
+ $('#w-tytul-et').textContent = t === 'zlecenie' ? 'Co ma zostać zrobione?' : t === 'spotkanie' ? 'Temat spotkania' : 'Co jest do zrobienia?';
+ $('#w-data-et').textContent = t === 'zlecenie' ? 'Termin wykonania' : t === 'spotkanie' ? 'Data spotkania' : 'Data wykonania';
+ $('#w-opis-et').textContent = t === 'zlecenie' ? 'Uwagi do zadania' : t === 'spotkanie' ? 'Opis / agenda' : 'Notatki do zadania';
+ $('#w-ucz-et').textContent = t === 'zlecenie' ? '📌 Komu zlecasz (1–2 osoby)' : '👥 Uczestnicy spotkania';
+ $('#w-cale-pole').querySelector('b').textContent = t === 'zlecenie' ? 'Bez konkretnej godziny' : 'Cały dzień';
+ const od = document.querySelector('label[for="w-od"]'); if (od) od.textContent = t === 'zlecenie' ? 'Do godziny' : 'Od godziny';
+ if (!cicho && !EDW.spot && !EDW.firm) $('#w-tytul-okna').textContent = t === 'zlecenie' ? 'Zleć zadanie' : t === 'spotkanie' ? 'Nowe spotkanie' : (WPISY.has(EDW.id) ? 'Edytuj zadanie' : 'Nowe zadanie');
+ if (!cicho && t !== 'moje') setTimeout(() => $('#w-ucz-in').focus(), 30);
+}
+document.addEventListener('click', e => { const b = e.target.closest('#w-typ [data-typ]'); if (b && !b.disabled) ustawTyp(b.dataset.typ); });
 $('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
 /* uczestnicy spotkania: lista zarejestrowanych osób + dowolny adres e-mail */
@@ -2085,8 +2197,8 @@ function rysujUcz(tylkoOdczyt, org){
   return '<span class="ucz' + (o ? ' ucz-org' : '') + (!zarej ? ' ucz-nowy' : '') + '" title="' + esc(e) + '">' + ik + (im ? esc(im) + ' <small>' + esc(e) + '</small>' : esc(e)) + (o ? ' <small>· organizator</small>' : !zarej ? ' <small>· bez konta w Centrum</small>' : '') + (tylkoOdczyt || o ? '' : '<button type="button" data-ucz-usun="' + esc(e) + '" aria-label="Usuń ' + esc(e) + '">×</button>') + '</span>'; };
  const lista = UCZ.length ? [chip(org || KONTO.email, true)].concat(UCZ.map(e => chip(e, false))) : [];
  $('#w-ucz-lista').innerHTML = lista.join('');
- const sp = UCZ.length > 0; $('#w-form').classList.toggle('spot', sp || $('#w-form').classList.contains('spot') && tylkoOdczyt);
- if (!tylkoOdczyt && !EDW.spot && !EDW.firm) $('#w-tytul-okna').textContent = sp ? 'Nowe spotkanie' : (WPISY.has(EDW.id) ? 'Edytuj zadanie' : 'Nowe zadanie');
+ const sp = UCZ.length > 0;
+ if (!tylkoOdczyt && !EDW.spot && !EDW.firm && sp && TYP === 'moje') ustawTyp('spotkanie');
 }
 function dodajUcz(e){
  e = String(e || '').trim().toLowerCase();
@@ -2134,10 +2246,12 @@ $('#w-form').addEventListener('submit', async e => {
  if (firm && !(KONTO && KONTO.admin)) return;
  if (EDW.spot && EDW.organizator !== KONTO.email) return;
  const wpisany = $('#w-ucz-in').value.trim(); if (wpisany && !dodajUcz(poprawnyEmail(wpisany.toLowerCase()) ? wpisany : (PODP[0] ? PODP[0].email : wpisany))) return;
- const spot = !firm && (EDW.spot || UCZ.length > 0);
- if (spot && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Spotkanie musi mieć datę.'; return; }
+ const spot = !firm && (EDW.spot || TYP !== 'moje'), zlecenie = spot && (EDW.spot ? zlec(EDW) : TYP === 'zlecenie');
+ if (spot && !UCZ.length) { kom.className = 'komunikat zle'; kom.textContent = zlecenie ? 'Wybierz osobę, której zlecasz zadanie.' : 'Dodaj co najmniej jedną osobę na spotkanie.'; $('#w-ucz-in').focus(); return; }
+ if (zlecenie && UCZ.length > 2) { kom.className = 'komunikat zle'; kom.textContent = 'Zadanie można zlecić maksymalnie 2 osobom.'; return; }
+ if (spot && !data) { kom.className = 'komunikat zle'; kom.textContent = zlecenie ? 'Podaj termin wykonania.' : 'Spotkanie musi mieć datę.'; return; }
  if (firm && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Wydarzenie firmowe musi mieć datę.'; return; }
- if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
+ if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = TYP === 'zlecenie' ? 'Podaj godzinę albo zaznacz „Bez konkretnej godziny”.' : 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
  if (od && dd && dd < od) { kom.className = 'komunikat zle'; kom.textContent = 'Godzina zakończenia jest wcześniejsza niż rozpoczęcia.'; return; }
  Object.assign(EDW, {przyp: data ? $('#w-przyp').value : '', tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
  if (data && EDW.przyp !== 'brak') zapytajOPowiadomienia();
@@ -2145,7 +2259,7 @@ $('#w-form').addEventListener('submit', async e => {
  else if (spot) {
   const stareWszyscy = EDW.spot ? (SPOTKANIA.get(EDW.id) || {}).wszyscy || [] : [];
   const sp = Object.assign({}, EDW, {organizator: KONTO.email, organizatorImie: KONTO.imie, uczestnicy: [KONTO.email].concat(UCZ.filter(e => e !== KONTO.email))});
-  sp.wszyscy = [...new Set(stareWszyscy.concat(sp.uczestnicy))];
+  sp.wszyscy = [...new Set(stareWszyscy.concat(sp.uczestnicy))]; sp.rodzaj = zlecenie ? 'zadanie' : 'spotkanie'; if (zlecenie) sp.do = '';
   if (!EDW.spot) {   /* zwykłe zadanie zamienione w spotkanie – przenosimy */
    const st = WPISY.get(EDW.id); if (st) { st.usuniete = true; await zapiszWpis(st); }
    sp.id = nowyId();
@@ -2154,14 +2268,14 @@ $('#w-form').addEventListener('submit', async e => {
  }
  else await zapiszWpis(EDW);
  sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
- $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : spot ? 'Zapisano spotkanie – zaproszeni (' + UCZ.length + ') dostaną powiadomienie' + (navigator.onLine ? '' : ' po połączeniu z internetem') : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
+ $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : spot ? (zlecenie ? 'Zlecono zadanie – ' + UCZ.map(e => (imieOsoby(e) || e).split(' ')[0]).join(' i ') + ' dostanie powiadomienie' : 'Zapisano spotkanie – zaproszeni (' + UCZ.length + ') dostaną powiadomienie') + (navigator.onLine ? '' : ' po połączeniu z internetem') : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
 });
 $('#w-usun').addEventListener('click', async () => {
  const b = $('#w-usun'); if (b.dataset.krok !== '1') { b.dataset.krok = '1'; b.textContent = 'Na pewno usunąć?'; return; }
  if (EDW.firm) { const f = FIRMOWE.get(EDW.id); if (f && KONTO.admin) { f.usuniete = true; await zapiszFirmowe(f); } }
  else if (EDW.spot) { const f = SPOTKANIA.get(EDW.id); if (f && f.organizator === KONTO.email) { f.usuniete = true; await zapiszSpotkanie(f); } }
  else { const w = WPISY.get(EDW.id); if (w) { w.usuniete = true; await zapiszWpis(w); } }
- $('#okno-wpis').hidden = true; dymek(EDW.firm ? 'Usunięto wydarzenie firmowe (zniknie też u pracowników).' : EDW.spot ? 'Odwołano spotkanie – uczestnicy dostaną powiadomienie.' : 'Usunięto zadanie.');
+ $('#okno-wpis').hidden = true; dymek(EDW.firm ? 'Usunięto wydarzenie firmowe (zniknie też u pracowników).' : EDW.spot ? (zlec(EDW) ? 'Odwołano zadanie – wykonawcy dostaną powiadomienie.' : 'Odwołano spotkanie – uczestnicy dostaną powiadomienie.') : 'Usunięto zadanie.');
 });
 
 /* ---------- edycja notatki (zapis automatyczny) ---------- */
@@ -2214,6 +2328,7 @@ function sprawdzPrzypomnienia(){
  const teraz = new Date(), byly = wyslane(), nowe = [], rano = [];
  for (const w of doKal()) {
   if (w.zrobione || !w.data) continue;
+  if (w.spot && (['nie', 'zrobione'].includes(mojaOdp(w)) || (zlec(w) && w.organizator === KONTO.email))) continue;
   const t = czasPrzyp(w); if (!t || t > teraz) continue;
   const koniec = zStr(w.data); koniec.setHours(23, 59, 59);
   if (teraz > koniec) continue;                       /* dzień zadania minął – nie przypominamy */
@@ -2236,7 +2351,8 @@ function powiadomZadanie(w){
 function powiadom(tytul, tresc, dzien, tag, sp){
  /* 0) centrum powiadomień (dzwonek w nagłówku) */
  if (KONTO && tag !== 'test') { POW.unshift({id: tag + '-' + Date.now(), t: Date.now(), tytul, tresc: tresc || '', dzien, sp: sp || '', nowe: true}); POW = POW.slice(0, 60); zapiszPow(); rysujDzwon(); }
- /* 1) okienko w Centrum – zawsze */
+ if (!powWlaczone() && tag !== 'test') return;   /* wyłączone w Ustawieniach – zostaje tylko wpis pod dzwonkiem */
+ /* 1) okienko w Centrum */
  const st = $('#przyp-stos'), el = document.createElement('div');
  el.className = 'przyp'; el.setAttribute('role', 'alert'); if (sp) el.dataset.sp = sp;
  el.innerHTML = '<b>🔔 ' + esc(tytul) + '</b>' + (tresc ? '<p>' + esc(tresc) + '</p>' : '') + (sp && czekaNaOdp(SPOTKANIA.get(sp)) ? przyciskiOdp(sp) : '') + '<div class="akcje"><button type="button" class="btn btn-j" data-przyp-zamknij>Zamknij</button><button type="button" class="btn btn-z" data-przyp-dzien="' + esc(dzien) + '">Pokaż w kalendarzu</button></div>';
@@ -2248,24 +2364,60 @@ function powiadom(tytul, tresc, dzien, tag, sp){
  catch(e) { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(tytul + ' – Centrum DL', opcje)).catch(() => {}); }
 }
 /* ---------- potwierdzanie udziału w spotkaniu ---------- */
-const przyciskiOdp = id => '<div class="odp-przyc"><button type="button" class="btn btn-tak" data-rsvp="tak" data-rsvp-sp="' + esc(id) + '">✓ Wezmę udział</button><button type="button" class="btn btn-nie" data-rsvp="nie" data-rsvp-sp="' + esc(id) + '">✗ Nie wezmę udziału</button></div>';
+const przyciskiOdp = id => zlec(SPOTKANIA.get(id)) ? '<div class="odp-przyc"><button type="button" class="btn btn-tak" data-rsvp="przyjete" data-rsvp-sp="' + esc(id) + '">👍 Przyjmuję zadanie</button></div>'
+ : '<div class="odp-przyc"><button type="button" class="btn btn-tak" data-rsvp="tak" data-rsvp-sp="' + esc(id) + '">✓ Wezmę udział</button><button type="button" class="btn btn-nie" data-rsvp="nie" data-rsvp-sp="' + esc(id) + '">✗ Nie wezmę udziału</button></div>';
+const ETYK_ODP = {tak: '✓ biorę udział', nie: '✗ nie biorę udziału', przyjete: '👍 przyjęte – w trakcie', zrobione: '✓ wykonane'};
+const IK_ODP = {tak: '✓', nie: '✗', przyjete: '👍', zrobione: '✓'};
 async function odpowiedz(id, odp){
  const w = SPOTKANIA.get(id); if (!w || !KONTO || w.organizator === KONTO.email) return;
  w.odpowiedzi = Object.assign({}, w.odpowiedzi, {[KONTO.email]: odp}); w.odpBrudna = true;
  await IDB.set('s:' + KONTO.uid + ':' + id, w);
- document.querySelectorAll('.przyp[data-sp="' + CSS.escape(id) + '"] .odp-przyc, .pw-poz[data-sp="' + CSS.escape(id) + '"] .odp-przyc').forEach(x => { x.outerHTML = '<p class="odp-ok">' + (odp === 'tak' ? '✓ Potwierdziłeś udział' : '✗ Odmówiłeś udziału') + '</p>'; });
+ const OK = {tak: '✓ Potwierdziłeś udział', nie: '✗ Odmówiłeś udziału', przyjete: '👍 Zadanie przyjęte', zrobione: '✓ Zadanie wykonane'};
+ document.querySelectorAll('.przyp[data-sp="' + CSS.escape(id) + '"] .odp-przyc, .pw-poz[data-sp="' + CSS.escape(id) + '"] .odp-przyc').forEach(x => { x.outerHTML = '<p class="odp-ok">' + OK[odp] + '</p>'; });
  if (EDW && EDW.id === id && !$('#okno-wpis').hidden) pokazOdp(w);
  rysujOrg(); rysujDzwon(); stanSync(); planujSync(200);
- dymek(odp === 'tak' ? 'Potwierdzono udział: ' + w.tytul : 'Odmówiono udziału: ' + w.tytul);
+ dymek({tak: 'Potwierdzono udział: ', nie: 'Odmówiono udziału: ', przyjete: 'Przyjęto zadanie: ', zrobione: 'Wykonane: '}[odp] + w.tytul + (zlec(w) ? ' – zlecający dostanie powiadomienie' : ''));
 }
 function pokazOdp(w){
  const el = $('#w-rsvp'), moja = mojaOdp(w);
  el.hidden = !(w && w.spot && w.organizator !== KONTO.email && !w.usuniete);
+ pokazKomentarze(w);
  if (el.hidden) return;
+ if (zlec(w)) {
+  el.innerHTML = '<b>Zadanie od ' + esc(w.organizatorImie || w.organizator) + '.</b> Twój status: ' + (moja ? '<span class="odp-stan ' + moja + '">' + ETYK_ODP[moja] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>')
+   + '<div class="odp-przyc">' + (!moja ? '<button type="button" class="btn btn-tak" data-rsvp="przyjete" data-rsvp-sp="' + esc(w.id) + '">👍 Przyjmuję zadanie</button>'
+   : moja === 'przyjete' ? '<button type="button" class="btn btn-tak" data-rsvp="zrobione" data-rsvp-sp="' + esc(w.id) + '">✓ Oznacz jako wykonane</button>'
+   : '<button type="button" class="btn btn-j" data-rsvp="przyjete" data-rsvp-sp="' + esc(w.id) + '">↺ Jednak jeszcze nie skończone</button>') + '</div>';
+  return;
+ }
  el.innerHTML = '<b>Twoja odpowiedź:</b> ' + (moja ? '<span class="odp-stan ' + moja + '">' + (moja === 'tak' ? '✓ biorę udział' : '✗ nie biorę udziału') + '</span>' : '<span class="odp-stan czeka">czeka na Twoją odpowiedź</span>')
   + '<div class="odp-przyc"><button type="button" class="btn ' + (moja === 'tak' ? 'btn-tak' : 'btn-j') + '" data-rsvp="tak" data-rsvp-sp="' + esc(w.id) + '">✓ Wezmę udział</button><button type="button" class="btn ' + (moja === 'nie' ? 'btn-nie' : 'btn-j') + '" data-rsvp="nie" data-rsvp-sp="' + esc(w.id) + '">✗ Nie wezmę udziału</button></div>';
 }
+function pokazKomentarze(w){
+ const el = $('#w-komentarze'); el.hidden = !(zlec(w) && !w.usuniete); if (el.hidden) return;
+ const l = w.komentarze || [];
+ $('#w-kom-licz').textContent = l.length ? l.length + (l.length === 1 ? ' komentarz' : l.length % 10 >= 2 && l.length % 10 <= 4 && (l.length % 100 < 10 || l.length % 100 >= 20) ? ' komentarze' : ' komentarzy') : '';
+ $('#w-kom-lista').innerHTML = l.length ? l.map(k => '<div class="kom' + (k.autor === KONTO.email ? ' moj' : '') + '"><small><b>' + esc(k.imie || k.autor) + '</b> · ' + esc(new Date(k.t).toLocaleString('pl-PL', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})) + '</small><p>' + esc(k.tekst) + '</p></div>').join('') : '<div class="w-pusto">Brak komentarzy. Napisz, jak idzie praca albo zadaj pytanie.</div>';
+ const lst = $('#w-kom-lista'); lst.scrollTop = lst.scrollHeight;
+}
+async function dodajKomentarz(){
+ const w = EDW && SPOTKANIA.get(EDW.id), t = $('#w-kom-tekst').value.trim(); if (!w || !t) return;
+ const k = {autor: KONTO.email, imie: KONTO.imie || KONTO.email, t: Date.now(), tekst: t.slice(0, 1000)};
+ w.komentarze = (w.komentarze || []).concat([k]); w.komDoWyslania = (w.komDoWyslania || []).concat([k]);
+ await IDB.set('s:' + KONTO.uid + ':' + w.id, w); EDW.komentarze = w.komentarze;
+ $('#w-kom-tekst').value = ''; pokazKomentarze(w); rysujOrg(); stanSync(); planujSync(200);
+}
+$('#w-kom-dodaj').addEventListener('click', dodajKomentarz);
+$('#w-kom-tekst').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dodajKomentarz(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-rsvp]'); if (b) { e.stopPropagation(); odpowiedz(b.dataset.rsvpSp, b.dataset.rsvp); } }, true);
+
+/* ---------- tryb jasny / ciemny ---------- */
+$('#motyw').addEventListener('click', () => {
+ const c = !document.documentElement.classList.contains('ciemny');
+ document.documentElement.classList.toggle('ciemny', c); pam.zapisz('dl_motyw', c ? 'ciemny' : 'jasny');
+ $('#motyw').title = c ? 'Tryb jasny' : 'Tryb ciemny';
+});
+$('#motyw').title = document.documentElement.classList.contains('ciemny') ? 'Tryb jasny' : 'Tryb ciemny';
 
 /* ---------- centrum powiadomień (dzwonek) ---------- */
 let POW = [];
@@ -2307,8 +2459,10 @@ document.addEventListener('click', e => {
 setInterval(sprawdzPrzypomnienia, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sprawdzPrzypomnienia(); });
 function zapytajOPowiadomienia(){ try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(stanPowiadomien); } catch(e) {} }
+const powWlaczone = () => !(KONTO && KONTO.powWyl);
 function stanPowiadomien(){
  const el = $('#u-przyp-stan'), b = $('#u-przyp-wlacz'); if (!el) return;
+ $('#u-pow-wl').checked = powWlaczone(); $('.u-przyp').hidden = !powWlaczone();
  const brak = !('Notification' in window), p = brak ? 'brak' : Notification.permission;
  el.innerHTML = p === 'granted' ? '<b>Włączone.</b> Przypomnienia z kalendarza pojawią się na pasku powiadomień, gdy Centrum jest uruchomione (może być zminimalizowane).'
   : p === 'denied' ? '<b>Zablokowane w przeglądarce.</b> Przypomnienia pokażą się tylko w okienku w Centrum. Żeby je odblokować, kliknij ikonę kłódki/strony obok adresu i zezwól na powiadomienia.'
@@ -2317,6 +2471,18 @@ function stanPowiadomien(){
  b.hidden = p !== 'default';
 }
 $('#u-przyp-wlacz').addEventListener('click', () => { try { Notification.requestPermission().then(stanPowiadomien); } catch(e) {} });
+$('#u-pow-wl').addEventListener('change', () => {
+ if (!KONTO) return; KONTO.powWyl = !$('#u-pow-wl').checked; zapiszKonto();
+ if (!KONTO.powWyl) zapytajOPowiadomienia();
+ stanPowiadomien(); dymek(KONTO.powWyl ? 'Powiadomienia wyłączone – będą tylko na liście pod dzwonkiem.' : 'Powiadomienia włączone.');
+});
+/* powiadomienia włączają się same: przy pierwszym wejściu prosimy przeglądarkę o zgodę (a jeśli wymaga kliknięcia – przy pierwszym kliknięciu) */
+function wlaczPowiadomieniaAuto(){
+ if (!powWlaczone() || !('Notification' in window) || Notification.permission !== 'default') return;
+ const raz = () => { document.removeEventListener('pointerdown', raz, true); if (Notification.permission === 'default') zapytajOPowiadomienia(); };
+ document.addEventListener('pointerdown', raz, true);
+ try { const p = Notification.requestPermission(); if (p && p.then) return Promise.race([p.then(() => stanPowiadomien()), new Promise(ok => setTimeout(ok, 1500))]); } catch(e) {}
+}
 $('#u-przyp-test').addEventListener('click', () => powiadom('Próbne przypomnienie', 'Tak będą wyglądać przypomnienia z Twojego kalendarza.', DZIS(), 'test'));
 
 /* ---------- zdarzenia ---------- */
