@@ -304,6 +304,12 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp b{display:flex;align-items:center;gap:8px;font-size:15px}.przyp p{margin:0;color:var(--cichy);font-size:14px;white-space:pre-line}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
+#w-form.firm .tylko-moje{display:none}
+.firm-info{background:#F1F1EE;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.firm-pole{background:#FFFBD6;border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.chip.firm{background:var(--grafit);color:#fff}
+.wiersz.firm{background:#FAFAF6;border-color:#D9D9D4}.wiersz .firm-ik{width:22px;text-align:center;flex:none;font-size:17px;line-height:1.3}
+.firm-zn{background:var(--grafit);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
 @media(max-width:480px){.pasek-in{flex-wrap:nowrap;gap:8px}.logo>span:last-child{display:none}.pasek-in #org-otworz{position:relative}.pasek-in #org-otworz .licz{position:absolute;top:-6px;right:-6px}}
 @media(max-width:640px){.org-zakl button{white-space:nowrap;font-size:14px;padding:9px 6px}}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
@@ -507,10 +513,12 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <div class="tlo-okna staly" id="okno-wpis" hidden><div class="okno szerokie" role="dialog" aria-modal="true" aria-labelledby="w-tytul-okna">
  <h3 id="w-tytul-okna">Nowe zadanie</h3>
  <form id="w-form" novalidate>
+  <p class="firm-info" id="w-firm-info" hidden>🏢 Wydarzenie firmowe – dodane przez administratora, widoczne u wszystkich.</p>
+  <label class="przelacznik firm-pole" id="w-firm-pole" hidden><input type="checkbox" id="w-firm"><span><b>🏢 Wydarzenie firmowe</b><br><span style="color:var(--cichy);font-size:13px">Zobaczą je wszyscy pracownicy w swoich kalendarzach (np. inwentaryzacja, Wigilia firmowa).</span></span></label>
   <div class="pole"><label for="w-tytul">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
   <div class="dwa">
    <div class="pole"><label for="w-data">Data wykonania</label><input id="w-data" type="date"><button type="button" class="link" id="w-bez">bez terminu</button></div>
-   <div class="pole"><label for="w-prio">Priorytet</label><select id="w-prio"><option value="n">Niski</option><option value="s">Normalny</option><option value="w">Wysoki</option></select></div>
+   <div class="pole tylko-moje"><label for="w-prio">Priorytet</label><select id="w-prio"><option value="n">Niski</option><option value="s">Normalny</option><option value="w">Wysoki</option></select></div>
   </div>
   <label class="przelacznik" id="w-cale-pole"><input type="checkbox" id="w-cale"><span><b>Cały dzień</b> <span style="color:var(--cichy);font-size:13px">(bez konkretnej godziny)</span></span></label>
   <div class="dwa" id="w-godz">
@@ -522,10 +530,10 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
   <div class="pole"><label for="w-opis">Notatki do zadania</label><textarea id="w-opis" maxlength="4000" placeholder="Szczegóły, numery zamówień, osoby do kontaktu…"></textarea></div>
   <div class="dwa">
    <div class="pole"><label>Kolor</label><div class="kolory" id="w-kolory"></div></div>
-   <label class="przelacznik" style="align-self:end"><input type="checkbox" id="w-zrob"><span><b>Zrobione</b></span></label>
+   <label class="przelacznik tylko-moje" style="align-self:end"><input type="checkbox" id="w-zrob"><span><b>Zrobione</b></span></label>
   </div>
   <div class="komunikat" id="w-kom" role="status"></div>
-  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="w-usun" hidden>Usuń</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z">Zapisz</button></div>
+  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="w-usun" hidden>Usuń</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="w-zapisz">Zapisz</button></div>
  </form>
 </div></div>
 
@@ -1198,7 +1206,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-01 16:15';
+const WERSJA_APP = '2026-12-02 08:09';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1364,9 +1372,9 @@ document.addEventListener('submit', async e => {
 });
 async function odblokuj(){
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
- pokazJa(); await wczytajWpisy(); rysujOrg();
+ pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); rysujOrg();
  if (!KLUCZ_ODCZYT) oknoKlucza();
- zglosUzytkownika().then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
+ zglosUzytkownika().then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
  sprawdzPrzypomnienia();
 }
 function wylogujKonto(kom){
@@ -1403,6 +1411,11 @@ $('#u-imie-form').addEventListener('submit', async e => {
  kom.className = 'komunikat dobrze'; kom.textContent = navigator.onLine ? 'Zapisano.' : 'Zapisano na tym urządzeniu – na koncie zmieni się po połączeniu z internetem.';
  await wyslijImie();
 });
+async function czyAdmin(){   /* administrator może dodawać wydarzenia firmowe */
+ if (!KONTO || !navigator.onLine) return;
+ try { await fs('GET', '/admin/github'); KONTO.admin = true; } catch(e) { if (e.status === 403 || e.status === 404) KONTO.admin = e.status === 404; else return; }
+ zapiszKonto();
+}
 async function wyslijImie(){
  if (!KONTO || !KONTO.imieDoWyslania || !navigator.onLine) return;
  try {
@@ -1491,7 +1504,16 @@ $('#adm-uz').addEventListener('click', oknoUzytkownikow);
    Ostatnia zmiana wygrywa (pole zmieniono). Usunięte wpisy zostają jako „usuniete”, żeby zniknęły też na innych urządzeniach. */
 const WPISY = new Map();
 const kluczW = (uid, id) => 'w:' + uid + ':' + id;
-const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'zmieniono', 'usuniete'];
+const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'autor', 'zmieniono', 'usuniete'];
+/* wydarzenia firmowe: kolekcja firmowe/{id} – czyta każdy zalogowany, zapisuje tylko administrator */
+const FIRMOWE = new Map();
+const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
+const doKal = () => zadania().concat(firmowe());
+async function wczytajFirmowe(){ FIRMOWE.clear(); for (const w of await IDB.zakres('f:')) if (w && w.id) FIRMOWE.set(w.id, Object.assign(w, {firm: true})); }
+async function zapiszFirmowe(w){
+ w.firm = true; w.typ = 'firmowe'; w.autor = w.autor || (KONTO && KONTO.email) || ''; w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
+ FIRMOWE.set(w.id, w); await IDB.set('f:' + w.id, w); rysujOrg(); stanSync(); planujSync();
+}
 const KOLORY_W = {z: 'Żółty', g: 'Grafitowy', n: 'Niebieski', o: 'Zielony', c: 'Czerwony'};
 const PRIO = {n: 'Niski', s: 'Normalny', w: 'Wysoki'};
 const MIES = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
@@ -1549,6 +1571,26 @@ async function synchronizuj(){
    if (docs.length < 300) break;
   }
   await IDB.set('ws:' + uid, {od});
+  try {   /* wydarzenia firmowe – osobno, żeby błąd tu nie psuł zapisu prywatnego kalendarza */
+   const fb = [...FIRMOWE.values()].filter(w => w.brudny).map(w => Object.assign({}, w));
+   if (fb.length && KONTO.admin) {
+    await fs('POST', ':commit', {writes: fb.map(w => ({update: {name: FS_NAZWA + '/firmowe/' + w.id, fields: doFs(doChmury(w))}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
+    for (const w of fb) { const t = FIRMOWE.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set('f:' + t.id, t); } }
+   }
+   let fod = ((await IDB.get('fs:od')) || {}).od || '1970-01-01T00:00:00Z';
+   for (;;) {
+    const r = await fs('POST', ':runQuery', {structuredQuery: {from: [{collectionId: 'firmowe'}], where: {fieldFilter: {field: {fieldPath: 'zapisano'}, op: 'GREATER_THAN', value: {timestampValue: fod}}}, orderBy: [{field: {fieldPath: 'zapisano'}, direction: 'ASCENDING'}], limit: 300}});
+    const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
+    for (const d of docs) {
+     const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(fod)) fod = zap;
+     const w = Object.assign(zChmury(d), {firm: true}), lok = FIRMOWE.get(w.id);
+     if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
+     FIRMOWE.set(w.id, w); await IDB.set('f:' + w.id, w); zmiany++;
+    }
+    if (docs.length < 300) break;
+   }
+   await IDB.set('fs:od', {od: fod});
+  } catch(e) { console.warn('wydarzenia firmowe:', e.message); }
   SYNC_STAN = 'ok'; SYNC_KIEDY = new Date();
  } catch(e) { SYNC_STAN = e.siec ? 'offline' : 'blad'; console.warn('synchronizacja:', e.message); }
  finally {
@@ -1558,7 +1600,7 @@ async function synchronizuj(){
 }
 function stanSync(){
  const el = $('#org-sync'); if (!el) return;
- const n = [...WPISY.values()].filter(w => w.brudny).length;
+ const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length;
  let t, k = '';
  if (SYNC_STAN === 'trwa') { t = 'Zapisuję na koncie…'; k = 'praca'; }
  else if (n && (SYNC_STAN === 'offline' || !navigator.onLine)) { t = 'Bez internetu – zapisano na tym urządzeniu, wyślę na konto po połączeniu (' + n + ')'; k = 'uwaga'; }
@@ -1585,7 +1627,7 @@ $('#org-otworz').addEventListener('click', () => otworzOrg());
 $('#org-zamknij').addEventListener('click', zamknijOrg);
 
 function rysujOrg(){
- const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length;
+ const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length;
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
@@ -1597,6 +1639,10 @@ function rysujOrg(){
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
 function godziny(w){ return w.cale || !w.od ? 'Cały dzień' : w.od + (w.do ? '–' + w.do : ''); }
 function wierszZad(w, zData){
+ if (w.firm) {
+  const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
+  return '<div class="wiersz firm" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-g"></span><span class="firm-ik" aria-hidden="true">🏢</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="firm-zn">Firmowe</span> ' + info + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
+ }
  const zal = !w.zrobione && w.data && w.data < DZIS();
  const info = [zData && w.data ? '<span class="' + (zal ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (zal ? ' · po terminie' : '') + '</span>' : '', w.data ? esc(godziny(w)) : '', w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.priorytet === 'w' ? '<span class="prio-w">● wysoki priorytet</span>' : '', w.data && !w.zrobione && w.przyp !== 'brak' ? '<span class="dzwonek" title="Przypomnienie: ' + esc(opisPrzyp(w)) + '">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
  return '<div class="wiersz' + (w.zrobione ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><input type="checkbox" class="ch" data-zrob="' + esc(w.id) + '"' + (w.zrobione ? ' checked' : '') + ' aria-label="Zrobione"><div class="t"><b>' + esc(w.tytul) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
@@ -1605,7 +1651,7 @@ function rysujKal(){
  const m = MIES_WID, rok = m.getFullYear(), mi = m.getMonth();
  $('#kal-tytul').textContent = MIES[mi] + ' ' + rok;
  const start = new Date(rok, mi, 1 - ((m.getDay() + 6) % 7));
- const naDzien = {}; for (const w of zadania()) if (w.data) (naDzien[w.data] = naDzien[w.data] || []).push(w);
+ const naDzien = {}; for (const w of doKal()) if (w.data) (naDzien[w.data] = naDzien[w.data] || []).push(w);
  let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
  const dzis = DZIS();
  for (let i = 0; i < 42; i++) {
@@ -1613,7 +1659,7 @@ function rysujKal(){
   if (i === 35 && d.getMonth() !== mi) break;
   const l = (naDzien[s] || []).sort(porzadek);
   h += '<button type="button" class="dzien' + (d.getMonth() !== mi ? ' inny' : '') + (s === dzis ? ' dzis' : '') + (s === WYB ? ' wyb' : '') + ((d.getDay() + 6) % 7 > 4 ? ' weekend' : '') + '" data-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '"><span class="nr">' + d.getDate() + '</span>'
-   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + '">' + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
+   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + '">' + (w.firm ? '🏢 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
    + (l.length > 3 ? '<span class="wiecej">+' + (l.length - 3) + '</span>' : '')
    + (l.length ? '<span class="kropki">' + l.slice(0, 4).map(w => '<i class="kol-' + esc(w.kolor || 'z') + '"></i>').join('') + '</span>' : '') + '</button>';
  }
@@ -1621,7 +1667,7 @@ function rysujKal(){
  const l = (naDzien[WYB] || []).sort(porzadek);
  $('#kal-dzien-tytul').textContent = WYB === dzis ? 'Dziś, ' + ladnaData(WYB) : ladnaData(WYB, true);
  $('#kal-dzien').innerHTML = l.length ? l.map(w => wierszZad(w, false)).join('') : '<div class="pusto maly">Nic nie zaplanowano. Kliknij „+ Dodaj”, żeby wpisać zadanie lub wydarzenie.</div>';
- const nad = zadania().filter(w => !w.zrobione && w.data && w.data > dzis).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b)).slice(0, 5);
+ const nad = doKal().filter(w => !w.zrobione && w.data && w.data > dzis).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b)).slice(0, 5);
  $('#kal-nad').innerHTML = nad.length ? nad.map(w => wierszZad(w, true)).join('') : '<div class="pusto maly">Brak zaplanowanych zadań.</div>';
 }
 function rysujZad(){
@@ -1656,7 +1702,13 @@ function oknoWpisu(w, data){
  $('#w-od').value = EDW.od || ''; $('#w-do').value = EDW.do || ''; $('#w-miejsce').value = EDW.miejsce || ''; $('#w-prio').value = EDW.priorytet || 's';
  $('#w-opis').value = EDW.opis || ''; $('#w-zrob').checked = !!EDW.zrobione; wybierzKolor('w-kolory', EDW.kolor || 'z');
  $('#w-usun').hidden = !w; $('#w-usun').dataset.krok = ''; $('#w-usun').textContent = 'Usuń';
- $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
+ const firm = !!(w && w.firm), adm = !!(KONTO && KONTO.admin), tylkoOdczyt = firm && !adm;
+ document.querySelectorAll('#w-form input, #w-form select, #w-form textarea, #w-kolory button').forEach(x => x.disabled = tylkoOdczyt);
+ $('#w-firm').checked = firm; $('#w-firm').disabled = !!w; $('#w-firm-pole').hidden = !adm || (w && !firm);
+ $('#w-firm-info').hidden = !tylkoOdczyt; $('#w-form').classList.toggle('firm', firm);
+ $('#w-zapisz').hidden = tylkoOdczyt; if (tylkoOdczyt) $('#w-usun').hidden = true;
+ if (firm) $('#w-tytul-okna').textContent = tylkoOdczyt ? 'Wydarzenie firmowe' : 'Edytuj wydarzenie firmowe';
+ $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); if (tylkoOdczyt) $('#w-przyp').disabled = true; $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
 }
 function pokazGodziny(){ const c = $('#w-cale').checked || !$('#w-data').value; $('#w-godz').hidden = c; $('#w-cale-pole').hidden = !$('#w-data').value; if ($('#w-przyp').options.length) opcjePrzyp($('#w-przyp').value, true); }
 /* przypomnienia: '' = domyślne (godzina → 15 min przed, cały dzień → rano w dniu zadania), 'brak', 'dzien' (8:00 w dniu), 'dzien-1' (8:00 dzień wcześniej), liczba = minut przed rozpoczęciem */
@@ -1672,6 +1724,7 @@ function opcjePrzyp(wart, zmiana){
 }
 $('#w-od').addEventListener('input', () => opcjePrzyp($('#w-przyp').value, true));
 $('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane = '1'; });
+$('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
 $('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (o && (!d.value || d.value <= o)) { const [g, m] = o.split(':').map(Number); d.value = pad(Math.min(23, g + 1)) + ':' + pad(m); } });
 $('#w-bez').addEventListener('click', () => { $('#w-data').value = ''; pokazGodziny(); });
@@ -1679,17 +1732,22 @@ $('#w-form').addEventListener('submit', async e => {
  e.preventDefault(); const kom = $('#w-kom');
  const tytul = $('#w-tytul').value.trim(); if (!tytul) { kom.className = 'komunikat zle'; kom.textContent = 'Wpisz, co jest do zrobienia.'; $('#w-tytul').focus(); return; }
  const data = $('#w-data').value, cale = !data || $('#w-cale').checked, od = cale ? '' : $('#w-od').value, dd = cale ? '' : $('#w-do').value;
+ const firm = EDW.firm || $('#w-firm').checked;
+ if (firm && !(KONTO && KONTO.admin)) return;
+ if (firm && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Wydarzenie firmowe musi mieć datę.'; return; }
  if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
  if (od && dd && dd < od) { kom.className = 'komunikat zle'; kom.textContent = 'Godzina zakończenia jest wcześniejsza niż rozpoczęcia.'; return; }
  Object.assign(EDW, {przyp: data ? $('#w-przyp').value : '', tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
  if (data && EDW.przyp !== 'brak') zapytajOPowiadomienia();
- await zapiszWpis(EDW); sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
- $('#okno-wpis').hidden = true; dymek(data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
+ if (firm) { delete EDW.zrobione; EDW.priorytet = 's'; await zapiszFirmowe(EDW); } else await zapiszWpis(EDW);
+ sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
+ $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
 });
 $('#w-usun').addEventListener('click', async () => {
  const b = $('#w-usun'); if (b.dataset.krok !== '1') { b.dataset.krok = '1'; b.textContent = 'Na pewno usunąć?'; return; }
- const w = WPISY.get(EDW.id); if (w) { w.usuniete = true; await zapiszWpis(w); }
- $('#okno-wpis').hidden = true; dymek('Usunięto zadanie.');
+ if (EDW.firm) { const f = FIRMOWE.get(EDW.id); if (f && KONTO.admin) { f.usuniete = true; await zapiszFirmowe(f); } }
+ else { const w = WPISY.get(EDW.id); if (w) { w.usuniete = true; await zapiszWpis(w); } }
+ $('#okno-wpis').hidden = true; dymek(EDW.firm ? 'Usunięto wydarzenie firmowe (zniknie też u pracowników).' : 'Usunięto zadanie.');
 });
 
 /* ---------- edycja notatki (zapis automatyczny) ---------- */
@@ -1740,7 +1798,7 @@ function wyslane(){ try { return JSON.parse(pam.czytaj('dl_przyp_' + KONTO.uid) 
 function sprawdzPrzypomnienia(){
  if (!KONTO || !ODBLOKOWANE) return;
  const teraz = new Date(), byly = wyslane(), nowe = [], rano = [];
- for (const w of zadania()) {
+ for (const w of doKal()) {
   if (w.zrobione || !w.data) continue;
   const t = czasPrzyp(w); if (!t || t > teraz) continue;
   const koniec = zStr(w.data); koniec.setHours(23, 59, 59);
@@ -1752,8 +1810,8 @@ function sprawdzPrzypomnienia(){
  }
  if (rano.length) {
   const dzis = rano.filter(w => w.data === DZIS()).sort(porzadek), jutro = rano.filter(w => w.data !== DZIS()).sort(porzadek);
-  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
-  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
+  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
+  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
  }
  if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-400)));
 }
@@ -1801,7 +1859,7 @@ document.addEventListener('click', async e => {
  const f = e.target.closest('[data-fzad]'); if (f) { FILTR_ZAD = f.dataset.fzad; rysujZad(); return; }
  const ch = e.target.closest('[data-zrob]'); if (ch) { const w = WPISY.get(ch.dataset.zrob); if (w) { w.zrobione = ch.checked; await zapiszWpis(w); if (w.zrobione) dymek('Zrobione: ' + w.tytul); } return; }
  const d = e.target.closest('[data-dzien]'); if (d) { WYB = d.dataset.dzien; const x = zStr(WYB); if (x.getMonth() !== MIES_WID.getMonth()) MIES_WID = new Date(x.getFullYear(), x.getMonth(), 1); rysujKal(); if (window.innerWidth < 900) $('#kal-panel').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
- const w = e.target.closest('[data-wpis]'); if (w) { oknoWpisu(WPISY.get(w.dataset.wpis)); return; }
+ const w = e.target.closest('[data-wpis]'); if (w) { oknoWpisu(WPISY.get(w.dataset.wpis) || FIRMOWE.get(w.dataset.wpis)); return; }
  const n = e.target.closest('[data-notatka]'); if (n) { oknoNotatki(WPISY.get(n.dataset.notatka)); return; }
  if (e.target.closest('#kal-pop')) { MIES_WID = new Date(MIES_WID.getFullYear(), MIES_WID.getMonth() - 1, 1); rysujKal(); return; }
  if (e.target.closest('#kal-nast')) { MIES_WID = new Date(MIES_WID.getFullYear(), MIES_WID.getMonth() + 1, 1); rysujKal(); return; }
