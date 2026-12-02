@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 10:28')) return;
+ if (!h || !v || !(v > '2026-12-02 10:39')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -320,6 +320,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
 #w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+.czasy{display:flex;flex-wrap:wrap;gap:6px}.czasy .filtr{min-height:36px;padding:5px 12px;font-size:13.5px}
 .ucz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ucz-chips:empty{display:none}
 .ucz{display:inline-flex;align-items:center;gap:6px;background:#E9EFF7;color:var(--tekst);border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;max-width:100%}
 .ucz small{color:var(--cichy)}.ucz.ucz-org{background:#FFF4A0}.ucz.ucz-nowy small{color:#7A5410}
@@ -556,6 +557,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
    <div class="pole"><label for="w-od">Od godziny</label><input id="w-od" type="time"></div>
    <div class="pole"><label for="w-do">Do godziny <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-do" type="time"></div>
   </div>
+  <div class="pole czas-pole" id="w-czas-pole"><label>Przewidywany czas trwania</label><div class="czasy" id="w-czasy"></div></div>
   <div class="pole"><label for="w-przyp">Przypomnienie</label><select id="w-przyp"></select><span class="uw" id="w-przyp-uw"></span></div>
   <div class="pole ucz-pole" id="w-ucz-pole"><label for="w-ucz-in">👥 Uczestnicy <span style="color:var(--cichy);font-weight:400">(opcjonalnie – zaproś osoby na spotkanie)</span></label>
    <div class="ucz-chips" id="w-ucz-lista"></div>
@@ -1281,7 +1283,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 10:28';
+const WERSJA_APP = '2026-12-02 10:39';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1787,7 +1789,9 @@ function rysujOrg(){
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
-function godziny(w){ return w.cale || !w.od ? 'Cały dzień' : w.od + (w.do ? '–' + w.do : ''); }
+const minuty = t => { const [g, m] = String(t).split(':').map(Number); return g * 60 + m; };
+const opisCzasu = n => n >= 60 ? Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + (n % 60) + ' min' : '') : n + ' min';
+function godziny(w){ if (w.cale || !w.od) return 'Cały dzień'; const n = w.do ? minuty(w.do) - minuty(w.od) : 0; return w.od + (w.do ? '–' + w.do : '') + (n > 0 ? ' (' + opisCzasu(n) + ')' : ''); }
 function wierszZad(w, zData){
  if (w.spot) {
   const org = w.organizator === KONTO.email, n = (w.uczestnicy || []).length;
@@ -1872,7 +1876,7 @@ function oknoWpisu(w, data){
  if (firm) $('#w-tytul-okna').textContent = tylkoOdczyt ? 'Wydarzenie firmowe' : 'Edytuj wydarzenie firmowe';
  $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); if (tylkoOdczyt) $('#w-przyp').disabled = true; $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
 }
-function pokazGodziny(){ const c = $('#w-cale').checked || !$('#w-data').value; $('#w-godz').hidden = c; $('#w-cale-pole').hidden = !$('#w-data').value; if ($('#w-przyp').options.length) opcjePrzyp($('#w-przyp').value, true); }
+function pokazGodziny(){ const c = $('#w-cale').checked || !$('#w-data').value; $('#w-godz').hidden = c; $('#w-czas-pole').hidden = c; zaznaczCzas(); $('#w-cale-pole').hidden = !$('#w-data').value; if ($('#w-przyp').options.length) opcjePrzyp($('#w-przyp').value, true); }
 /* przypomnienia: '' = domyślne (godzina → 15 min przed, cały dzień → rano w dniu zadania), 'brak', 'dzien' (8:00 w dniu), 'dzien-1' (8:00 dzień wcześniej), liczba = minut przed rozpoczęciem */
 const GODZ_RANO = 8;
 function opcjePrzyp(wart, zmiana){
@@ -1927,7 +1931,14 @@ document.addEventListener('click', e => {
  const u = e.target.closest('[data-ucz-usun]'); if (u) { UCZ = UCZ.filter(x => x !== u.dataset.uczUsun); rysujUcz(false); return; }
  if (!e.target.closest('#w-ucz-szukaj')) $('#w-ucz-podp').hidden = true;
 });
-$('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (o && (!d.value || d.value <= o)) { const [g, m] = o.split(':').map(Number); d.value = g >= 23 ? '23:59' : pad(g + 1) + ':' + pad(m); } });
+$('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (!o) return; const n = d.value && d.value > o ? minuty(d.value) - minuty(o) : 60; ustawCzas(n); });
+/* przewidywany czas trwania: przyciski ustawiają godzinę zakończenia */
+const CZASY = [15, 30, 45, 60, 90, 120, 180, 240];
+$('#w-czasy').innerHTML = CZASY.map(n => '<button type="button" class="filtr" data-czas="' + n + '">' + opisCzasu(n) + '</button>').join('');
+function ustawCzas(n){ const o = $('#w-od').value; if (!o) return; const k = Math.min(minuty(o) + n, 23 * 60 + 59); $('#w-do').value = pad(Math.floor(k / 60)) + ':' + pad(k % 60); zaznaczCzas(); }
+function zaznaczCzas(){ const o = $('#w-od').value, d = $('#w-do').value, n = o && d ? minuty(d) - minuty(o) : -1; document.querySelectorAll('[data-czas]').forEach(b => b.classList.toggle('on', +b.dataset.czas === n)); }
+$('#w-czasy').addEventListener('click', e => { const b = e.target.closest('[data-czas]'); if (b && !b.disabled) { if (!$('#w-od').value) { $('#w-kom').className = 'komunikat zle'; $('#w-kom').textContent = 'Najpierw podaj godzinę rozpoczęcia.'; return; } ustawCzas(+b.dataset.czas); } });
+$('#w-do').addEventListener('input', zaznaczCzas);
 $('#w-bez').addEventListener('click', () => { $('#w-data').value = ''; pokazGodziny(); });
 $('#w-form').addEventListener('submit', async e => {
  e.preventDefault(); const kom = $('#w-kom');
