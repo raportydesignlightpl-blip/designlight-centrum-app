@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 12:08')) return;
+ if (!h || !v || !(v > '2026-12-02 12:14')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -320,6 +320,28 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
 #w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+.dzwon{position:relative}.dzwon svg{display:block}
+.dzwon-licz{position:absolute;top:-5px;right:-5px;background:#E0392B;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--grafit-ciemny);line-height:1}
+.dzwon.czeka::after{content:'';position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--zolty)}
+.panel-pow{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:75;width:min(400px,calc(100vw - 24px));max-height:min(72vh,640px);overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);padding:14px}
+.pw-gora{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pw-gora b{font-size:17px}
+.panel-pow h4{margin:6px 0 8px;font-size:13px;color:var(--cichy);text-transform:uppercase;letter-spacing:.04em}
+.pw-lista{display:grid;gap:6px}
+.pw-poz{display:block;width:100%;text-align:left;border:0;background:#F7F8FA;border-radius:14px;padding:10px 12px;font-family:inherit;color:inherit;cursor:pointer;position:relative}
+.pw-poz:hover{background:#EEF0F4}.pw-poz b{display:block;font-size:14.5px;padding-right:62px}.pw-poz small{display:block;color:var(--cichy);font-size:13px;white-space:pre-line;margin-top:2px}
+.pw-poz i{position:absolute;top:10px;right:12px;font-style:normal;font-size:12px;color:var(--cichy)}
+.pw-poz.nowe{background:#FFFBD6}.pw-poz.nowe::before{content:'';position:absolute;left:-4px;top:16px;width:8px;height:8px;border-radius:50%;background:#E0392B}
+.pw-poz.czeka{background:#FFF8C7;cursor:default;margin-bottom:6px}
+.odp-przyc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.odp-przyc .btn{min-height:34px;padding:5px 12px;font-size:13.5px}
+.btn-tak{background:#2F8F5B;color:#fff;border-color:#2F8F5B}.btn-nie{background:#fff;color:#C0392B;border-color:#E3B1AB}
+.odp-ok{margin:8px 0 0;font-size:13.5px;font-weight:600;color:var(--ok)}
+.odp-stan{font-weight:600}.odp-stan.tak{color:var(--ok)}.odp-stan.nie{color:var(--blad)}.odp-stan.czeka{color:#9A6B00;background:#FFF4A0;border-radius:6px;padding:0 6px}
+.odp-sum{font-weight:600;color:var(--tekst)}
+.wiersz.czeka{border-color:#F2DD00;box-shadow:0 0 0 2px #FFF4A0}
+.rsvp{background:#FFFBD6;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px}
+.ucz-st{font-weight:700;margin-right:2px}.ucz-st.tak{color:var(--ok)}.ucz-st.nie{color:var(--blad)}
+.start-chipy .chip-czeka{background:var(--zolty);color:var(--grafit-noc);border-color:var(--zolty);font-weight:600}.start-chipy .chip-czeka b{color:var(--grafit-noc)}
+@media(max-width:640px){.panel-pow{right:8px;left:8px;width:auto;top:calc(58px + env(safe-area-inset-top,0px))}}
 .narzedzie-pasek .wstecz{order:-1;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);gap:4px;padding:6px 14px 6px 8px;min-height:40px}
 .narzedzie-pasek .wstecz:hover{background:rgba(255,255,255,.18)}.narzedzie-pasek .wstecz svg{width:20px;height:20px}
 .narzedzie-pasek .wstecz + b{flex:1}
@@ -395,6 +417,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
  <a class="logo" href="#" aria-label="DesignLight – Centrum narzędzi"><span id="sygnet"></span><span><b>Design</b><i>Light</i><small>Centrum narzędzi</small></span></a>
  <button class="btn btn-ciemny" id="org-otworz" type="button" title="Moja przestrzeń: kalendarz, zadania, notatki i spotkania" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t-dl">Moja przestrzeń</span><span class="licz" id="org-licz" hidden></span></button>
  <button class="btn btn-ciemny odswiez" id="odswiez" type="button" title="Sprawdź i pobierz nowe wersje narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span class="t-dl">Odśwież</span></button>
+ <button class="btn btn-ciemny dzwon" id="dzwon" type="button" title="Powiadomienia" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><span class="dzwon-licz" id="dzwon-licz" hidden></span></button>
  <button class="btn btn-ciemny ja" id="ja" type="button" title="Ustawienia konta" hidden><span class="awatar" id="ja-lit"></span><span class="t-dl" id="ja-imie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 <div class="adm-pasek" id="adm-pasek" hidden><div class="adm-pasek-in">
@@ -613,6 +636,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
  <h3 id="w-tytul-okna">Nowe zadanie</h3>
  <form id="w-form" novalidate>
   <p class="firm-info" id="w-spot-info" hidden></p>
+  <div class="rsvp" id="w-rsvp" hidden></div>
   <p class="firm-info" id="w-firm-info" hidden>🏢 Wydarzenie firmowe – dodane przez administratora, widoczne u wszystkich.</p>
   <label class="przelacznik firm-pole" id="w-firm-pole" hidden><input type="checkbox" id="w-firm"><span><b>🏢 Wydarzenie firmowe</b><br><span style="color:var(--cichy);font-size:13px">Zobaczą je wszyscy pracownicy w swoich kalendarzach (np. inwentaryzacja, Wigilia firmowa).</span></span></label>
   <div class="pole"><label for="w-tytul">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
@@ -651,6 +675,11 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="n-usun" hidden>Usuń notatkę</button><button type="button" class="btn btn-z" id="n-gotowe">Gotowe</button></div>
 </div></div>
 
+<div class="panel-pow" id="panel-pow" role="dialog" aria-label="Powiadomienia" hidden>
+ <div class="pw-gora"><b>Powiadomienia</b><button type="button" class="link" id="pw-wyczysc">Wyczyść</button></div>
+ <div id="pw-oczek"></div>
+ <div class="pw-lista" id="pw-lista"></div>
+</div>
 <div class="przyp-stos" id="przyp-stos" aria-live="polite"></div>
 <div class="dymek" id="dymek" role="status" hidden></div>
 
@@ -1351,7 +1380,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 12:08';
+const WERSJA_APP = '2026-12-02 12:14';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1376,9 +1405,9 @@ async function token(){
  ustawTokeny(d); return TOK;
 }
 /* Firestore przez REST */
-const fsW = v => Array.isArray(v) ? {arrayValue: {values: v.map(fsW)}} : typeof v === 'boolean' ? {booleanValue: v} : typeof v === 'number' ? {integerValue: String(Math.round(v))} : v == null ? {nullValue: null} : {stringValue: String(v)};
+const fsW = v => Array.isArray(v) ? {arrayValue: {values: v.map(fsW)}} : v && typeof v === 'object' ? {mapValue: {fields: doFs(v)}} : typeof v === 'boolean' ? {booleanValue: v} : typeof v === 'number' ? {integerValue: String(Math.round(v))} : v == null ? {nullValue: null} : {stringValue: String(v)};
 const doFs = o => { const f = {}; for (const [k, v] of Object.entries(o)) f[k] = fsW(v); return f; };
-const zW = v => 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? parseInt(v.integerValue, 10) : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? v.timestampValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(zW) : null;
+const zW = v => 'mapValue' in v ? zFs(v.mapValue.fields) : 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? parseInt(v.integerValue, 10) : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? v.timestampValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(zW) : null;
 const zFs = f => { const o = {}; for (const [k, v] of Object.entries(f || {})) o[k] = zW(v); return o; };
 async function fs(metoda, sciezka, cialo){ const t = await token(); return fbJson(FS + sciezka, {method: metoda, headers: Object.assign({Authorization: 'Bearer ' + t}, cialo ? {'Content-Type': 'application/json'} : {}), body: cialo ? JSON.stringify(cialo) : undefined}); }
 const maska = pola => Object.keys(pola).map(k => 'updateMask.fieldPaths=' + k).join('&');
@@ -1518,13 +1547,13 @@ document.addEventListener('submit', async e => {
 });
 async function odblokuj(){
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
- pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); rysujOrg(); wczytajOsoby();
+ pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
  if (!KLUCZ_ODCZYT) oknoKlucza();
  zglosUzytkownika().then(() => zglosOsobe()).then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
  sprawdzPrzypomnienia();
 }
 function wylogujKonto(kom){
- KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); zapiszKonto();
+ KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
  zamknijOkna(); zamknijOrg(); pokazJa(); bZakl = 'mam'; bramka('logowanie', kom);
 }
 async function startKonta(){
@@ -1683,13 +1712,21 @@ async function zapiszSpotkanie(w){
  SPOTKANIA.set(w.id, w); await IDB.set('s:' + KONTO.uid + ':' + w.id, w); rysujOrg(); stanSync(); planujSync();
 }
 const doChmuryS = w => { const o = {}; for (const k of POLA_S) if (w[k] !== undefined) o[k] = w[k]; return o; };
-function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(), spot: true}; for (const k of POLA_S) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; return w; }
+function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(), spot: true}; for (const k of POLA_S) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; w.odpowiedzi = o.odpowiedzi || {}; w.zapisano = o.zapisano || ''; return w; }
+const poleFs = e => '`' + String(e).replace(/[\\`]/g, m => '\\' + m) + '`';   /* e-mail jako nazwa pola mapy */
+const mojaOdp = w => ((w && w.odpowiedzi) || {})[KONTO && KONTO.email];
+const czekaNaOdp = w => w && w.spot && !w.usuniete && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS();
 let BEZ_INDEKSU = false;
 async function synchronizujSpotkania(uid){
  const ja = KONTO.email, fb = [...SPOTKANIA.values()].filter(w => w.brudny && w.organizator === ja).map(w => Object.assign({}, w));
  if (fb.length) {
-  await fs('POST', ':commit', {writes: fb.map(w => ({update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: doFs(doChmuryS(w))}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
+  await fs('POST', ':commit', {writes: fb.map(w => ({update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: doFs(doChmuryS(w))}, updateMask: {fieldPaths: Object.keys(doChmuryS(w))}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
   for (const w of fb) { const t = SPOTKANIA.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set('s:' + uid + ':' + t.id, t); } }
+ }
+ const fo = [...SPOTKANIA.values()].filter(w => w.odpBrudna && w.organizator !== ja && mojaOdp(w)).map(w => Object.assign({}, w));
+ if (fo.length) {
+  await fs('POST', ':commit', {writes: fo.map(w => ({update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: {odpowiedzi: {mapValue: {fields: {[ja]: {stringValue: mojaOdp(w)}}}}}}, updateMask: {fieldPaths: ['odpowiedzi.' + poleFs(ja)]}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
+  for (const w of fo) { const t = SPOTKANIA.get(w.id); if (t && mojaOdp(t) === mojaOdp(w)) { t.odpBrudna = false; await IDB.set('s:' + uid + ':' + t.id, t); } }
  }
  const kursor = 'ss:' + uid; let od = ((await IDB.get(kursor)) || {}).od || '1970-01-01T00:00:00Z', zmiany = 0, nowe = [];
  const mam = {fieldFilter: {field: {fieldPath: 'wszyscy'}, op: 'ARRAY_CONTAINS', value: {stringValue: ja}}};
@@ -1704,7 +1741,9 @@ async function synchronizujSpotkania(uid){
   for (const d of docs) {
    const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
    const w = zChmuryS(d), lok = SPOTKANIA.get(w.id);
-   if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
+   if (lok && lok.zapisano && lok.zapisano === w.zapisano) continue;
+   if (lok && lok.brudny) { lok.odpowiedzi = w.odpowiedzi; lok.zapisano = w.zapisano; await IDB.set('s:' + uid + ':' + lok.id, lok); zmiany++; continue; }   /* moje niewysłane zmiany wygrywają, odpowiedzi bierzemy z bazy */
+   if (lok && lok.odpBrudna) { w.odpowiedzi = Object.assign({}, w.odpowiedzi, {[ja]: mojaOdp(lok)}); w.odpBrudna = true; }
    nowe.push([lok, w]); SPOTKANIA.set(w.id, w); await IDB.set('s:' + uid + ':' + w.id, w); zmiany++;
   }
   if (BEZ_INDEKSU || docs.length < 300) break;
@@ -1717,7 +1756,12 @@ async function synchronizujSpotkania(uid){
 function powiadomOSpotkaniach(lista){
  const ja = KONTO.email, dzis = DZIS(), zapr = [];
  for (const [stare, w] of lista) {
-  if (w.organizator === ja || !w.data || w.data < dzis) continue;
+  if (w.organizator === ja) {   /* organizator: kto potwierdził / odmówił */
+   if (stare && !w.usuniete) for (const [e, o] of Object.entries(w.odpowiedzi || {})) if (e !== ja && (stare.odpowiedzi || {})[e] !== o)
+    powiadom((imieOsoby(e) || e) + (o === 'tak' ? ' potwierdza udział' : ' nie weźmie udziału'), w.tytul + ' · ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : ''), w.data, 'odp-' + w.id + e);
+   continue;
+  }
+  if (!w.data || w.data < dzis) continue;
   const kto = w.organizatorImie || w.organizator, kiedy = kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : '');
   const bylem = stare && mojeSpotkanie(stare), jestem = mojeSpotkanie(w);
   if (!stare && jestem) zapr.push(w);
@@ -1726,7 +1770,7 @@ function powiadomOSpotkaniach(lista){
   else if (jestem && (stare.data !== w.data || stare.od !== w.od || stare.miejsce !== w.miejsce)) powiadom('Zmiana w spotkaniu: ' + w.tytul, 'Nowy termin: ' + kiedy + (w.miejsce ? ' · ' + w.miejsce : '') + '\nOrganizator: ' + kto, w.data, 'sp-' + w.id);
  }
  if (zapr.length > 3) powiadom('Masz ' + zapr.length + ' nowe zaproszenia na spotkania', zapr.slice(0, 5).map(w => '• ' + kiedyDzien(w.data) + ' – ' + w.tytul).join('\n'), zapr[0].data, 'sp-wiele');
- else for (const w of zapr) powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id);
+ else for (const w of zapr) powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id, w.id);
 }
 async function wczytajFirmowe(){ FIRMOWE.clear(); for (const w of await IDB.zakres('f:')) if (w && w.id) FIRMOWE.set(w.id, Object.assign(w, {firm: true})); }
 async function zapiszFirmowe(w){
@@ -1850,6 +1894,7 @@ function wsteczOrg(){ if (ZAK !== 'start') { ZAK = 'start'; rysujOrg(); $('.org-
 $('#org-zamknij').addEventListener('click', wsteczOrg);
 
 function rysujOrg(){
+ rysujDzwon();
  const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length + spotkania().filter(w => w.data === DZIS()).length;
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
@@ -1870,7 +1915,9 @@ function wierszZad(w, zData){
  if (w.spot) {
   const org = w.organizator === KONTO.email, n = (w.uczestnicy || []).length;
   const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
-  return '<div class="wiersz spot" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'n') + '"></span><span class="firm-ik" aria-hidden="true">👥</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="spot-zn">Spotkanie</span> ' + info + '</small><small>' + (org ? 'Organizujesz · ' : 'Organizator: ' + esc(w.organizatorImie || w.organizator) + ' · ') + n + ' ' + (n === 1 ? 'osoba' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'osoby' : 'osób') + '</small></div></div>';
+  const odp = w.odpowiedzi || {}, inni = (w.uczestnicy || []).filter(e => e !== w.organizator), tak = inni.filter(e => odp[e] === 'tak').length, nie = inni.filter(e => odp[e] === 'nie').length;
+  const stanOdp = org ? (inni.length ? ' · <span class="odp-sum">✓ ' + tak + ' · ✗ ' + nie + ' · ⏳ ' + (inni.length - tak - nie) + '</span>' : '') : mojaOdp(w) === 'tak' ? ' · <span class="odp-stan tak">✓ biorę udział</span>' : mojaOdp(w) === 'nie' ? ' · <span class="odp-stan nie">✗ nie biorę udziału</span>' : ' · <span class="odp-stan czeka">czeka na Twoją odpowiedź</span>';
+  return '<div class="wiersz spot' + (czekaNaOdp(w) ? ' czeka' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'n') + '"></span><span class="firm-ik" aria-hidden="true">👥</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="spot-zn">Spotkanie</span> ' + info + '</small><small>' + (org ? 'Organizujesz · ' : 'Organizator: ' + esc(w.organizatorImie || w.organizator) + ' · ') + n + ' ' + (n === 1 ? 'osoba' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'osoby' : 'osób') + stanOdp + '</small></div></div>';
  }
  if (w.firm) {
   const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
@@ -1888,7 +1935,8 @@ function rysujStart(){
  const kal = doKal(), naDzis = kal.filter(w => w.data === dzis && !w.zrobione), zal = zadania().filter(w => !w.zrobione && w.data && w.data < dzis);
  const tydz = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7)), spTydz = spotkania().filter(w => w.data >= dzis && w.data <= tydz);
  const otw = zadania().filter(w => !w.zrobione).length;
- $('#start-chipy').innerHTML = '<button type="button" data-start-dzien="' + dzis + '"><b>' + naDzis.length + '</b>na dziś</button>' + (zal.length ? '<button type="button" data-zak="zad"><b>' + zal.length + '</b>po terminie</button>' : '') + '<button type="button" data-zak="zad"><b>' + otw + '</b>do zrobienia</button>' + (spTydz.length ? '<button type="button" data-start-dzien="' + spTydz.sort((a, b) => a.data.localeCompare(b.data))[0].data + '"><b>' + spTydz.length + '</b>' + (spTydz.length === 1 ? 'spotkanie' : 'spotkania') + ' w tym tygodniu</button>' : '');
+ const czeka = spotkania().filter(czekaNaOdp).sort((a, b) => a.data.localeCompare(b.data));
+ $('#start-chipy').innerHTML = (czeka.length ? '<button type="button" class="chip-czeka" data-start-dzien="' + czeka[0].data + '"><b>' + czeka.length + '</b>' + (czeka.length === 1 ? 'zaproszenie czeka' : 'zaproszenia czekają') + ' na odpowiedź</button>' : '') + '<button type="button" data-start-dzien="' + dzis + '"><b>' + naDzis.length + '</b>na dziś</button>' + (zal.length ? '<button type="button" data-zak="zad"><b>' + zal.length + '</b>po terminie</button>' : '') + '<button type="button" data-zak="zad"><b>' + otw + '</b>do zrobienia</button>' + (spTydz.length ? '<button type="button" data-start-dzien="' + spTydz.sort((a, b) => a.data.localeCompare(b.data))[0].data + '"><b>' + spTydz.length + '</b>' + (spTydz.length === 1 ? 'spotkanie' : 'spotkania') + ' w tym tygodniu</button>' : '');
  /* mini kalendarz */
  if (!MIES_MINI) MIES_MINI = new Date(t.getFullYear(), t.getMonth(), 1);
  const m = MIES_MINI, mi = m.getMonth(), st = new Date(m.getFullYear(), mi, 1 - ((m.getDay() + 6) % 7));
@@ -1988,7 +2036,7 @@ function oknoWpisu(w, data){
  $('#w-firm').checked = firm; $('#w-firm').disabled = !!w; $('#w-firm-pole').hidden = !adm || (w && !firm);
  $('#w-firm-info').hidden = !(firm && tylkoOdczyt); $('#w-form').classList.toggle('firm', firm);
  $('#w-spot-info').hidden = !(spot && !mojeSp); if (spot && !mojeSp) $('#w-spot-info').textContent = '👥 Spotkanie organizuje ' + (w.organizatorImie || w.organizator) + '. Zmiany może wprowadzać tylko organizator.';
- rysujUcz(tylkoOdczyt, spot ? w.organizator : KONTO.email);
+ rysujUcz(tylkoOdczyt, spot ? w.organizator : KONTO.email); pokazOdp(spot ? w : null);
  if (mojeSp) { $('#w-usun').textContent = 'Odwołaj spotkanie'; $('#w-tytul-okna').textContent = 'Edytuj spotkanie'; }
  if (spot && !mojeSp) $('#w-tytul-okna').textContent = 'Spotkanie';
  $('#w-zapisz').hidden = tylkoOdczyt; if (tylkoOdczyt) $('#w-usun').hidden = true;
@@ -2016,7 +2064,8 @@ let UCZ = [], PODP = [], PODP_I = 0;
 const poprawnyEmail = e => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]{2,}$/.test(e);
 function rysujUcz(tylkoOdczyt, org){
  const chip = (e, o) => { const im = imieOsoby(e), zarej = OSOBY.some(x => x.email === e) || e === KONTO.email;
-  return '<span class="ucz' + (o ? ' ucz-org' : '') + (!zarej ? ' ucz-nowy' : '') + '" title="' + esc(e) + '">' + (im ? esc(im) + ' <small>' + esc(e) + '</small>' : esc(e)) + (o ? ' <small>· organizator</small>' : !zarej ? ' <small>· bez konta w Centrum</small>' : '') + (tylkoOdczyt || o ? '' : '<button type="button" data-ucz-usun="' + esc(e) + '" aria-label="Usuń ' + esc(e) + '">×</button>') + '</span>'; };
+  const od = EDW && EDW.spot && !o ? (EDW.odpowiedzi || {})[e] : null, ik = o ? '' : od === 'tak' ? '<span class="ucz-st tak" title="Potwierdził udział">✓</span>' : od === 'nie' ? '<span class="ucz-st nie" title="Nie weźmie udziału">✗</span>' : EDW && EDW.spot ? '<span class="ucz-st" title="Bez odpowiedzi">⏳</span>' : '';
+  return '<span class="ucz' + (o ? ' ucz-org' : '') + (!zarej ? ' ucz-nowy' : '') + '" title="' + esc(e) + '">' + ik + (im ? esc(im) + ' <small>' + esc(e) + '</small>' : esc(e)) + (o ? ' <small>· organizator</small>' : !zarej ? ' <small>· bez konta w Centrum</small>' : '') + (tylkoOdczyt || o ? '' : '<button type="button" data-ucz-usun="' + esc(e) + '" aria-label="Usuń ' + esc(e) + '">×</button>') + '</span>'; };
  const lista = UCZ.length ? [chip(org || KONTO.email, true)].concat(UCZ.map(e => chip(e, false))) : [];
  $('#w-ucz-lista').innerHTML = lista.join('');
  const sp = UCZ.length > 0; $('#w-form').classList.toggle('spot', sp || $('#w-form').classList.contains('spot') && tylkoOdczyt);
@@ -2167,11 +2216,13 @@ function powiadomZadanie(w){
  const r = Math.round((zStr(w.data).setHours(...w.od.split(':').map(Number)) - Date.now()) / 60000);
  powiadom((r > 0 ? 'Za ' + (r >= 60 ? Math.round(r / 60) + ' h' : r + ' min') : r >= -5 ? 'Teraz' : 'Dziś o ' + w.od + ' (już minęło)') + ': ' + w.tytul, [w.od + (w.do ? '–' + w.do : ''), w.miejsce, w.opis ? w.opis.slice(0, 120) : ''].filter(Boolean).join(' · '), w.data, w.id);
 }
-function powiadom(tytul, tresc, dzien, tag){
+function powiadom(tytul, tresc, dzien, tag, sp){
+ /* 0) centrum powiadomień (dzwonek w nagłówku) */
+ if (KONTO && tag !== 'test') { POW.unshift({id: tag + '-' + Date.now(), t: Date.now(), tytul, tresc: tresc || '', dzien, sp: sp || '', nowe: true}); POW = POW.slice(0, 60); zapiszPow(); rysujDzwon(); }
  /* 1) okienko w Centrum – zawsze */
  const st = $('#przyp-stos'), el = document.createElement('div');
- el.className = 'przyp'; el.setAttribute('role', 'alert');
- el.innerHTML = '<b>🔔 ' + esc(tytul) + '</b>' + (tresc ? '<p>' + esc(tresc) + '</p>' : '') + '<div class="akcje"><button type="button" class="btn btn-j" data-przyp-zamknij>Zamknij</button><button type="button" class="btn btn-z" data-przyp-dzien="' + esc(dzien) + '">Pokaż w kalendarzu</button></div>';
+ el.className = 'przyp'; el.setAttribute('role', 'alert'); if (sp) el.dataset.sp = sp;
+ el.innerHTML = '<b>🔔 ' + esc(tytul) + '</b>' + (tresc ? '<p>' + esc(tresc) + '</p>' : '') + (sp && czekaNaOdp(SPOTKANIA.get(sp)) ? przyciskiOdp(sp) : '') + '<div class="akcje"><button type="button" class="btn btn-j" data-przyp-zamknij>Zamknij</button><button type="button" class="btn btn-z" data-przyp-dzien="' + esc(dzien) + '">Pokaż w kalendarzu</button></div>';
  st.appendChild(el); while (st.children.length > 4) st.firstChild.remove();
  /* 2) powiadomienie systemowe (pasek powiadomień Windows / telefonu) */
  if (!('Notification' in window) || Notification.permission !== 'granted') return;
@@ -2179,6 +2230,58 @@ function powiadom(tytul, tresc, dzien, tag){
  try { const n = new Notification(tytul + ' – Centrum DL', opcje); n.onclick = () => { try { window.focus(); } catch(e) {} pokazDzien(dzien); n.close(); }; }
  catch(e) { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(tytul + ' – Centrum DL', opcje)).catch(() => {}); }
 }
+/* ---------- potwierdzanie udziału w spotkaniu ---------- */
+const przyciskiOdp = id => '<div class="odp-przyc"><button type="button" class="btn btn-tak" data-rsvp="tak" data-rsvp-sp="' + esc(id) + '">✓ Wezmę udział</button><button type="button" class="btn btn-nie" data-rsvp="nie" data-rsvp-sp="' + esc(id) + '">✗ Nie wezmę udziału</button></div>';
+async function odpowiedz(id, odp){
+ const w = SPOTKANIA.get(id); if (!w || !KONTO || w.organizator === KONTO.email) return;
+ w.odpowiedzi = Object.assign({}, w.odpowiedzi, {[KONTO.email]: odp}); w.odpBrudna = true;
+ await IDB.set('s:' + KONTO.uid + ':' + id, w);
+ document.querySelectorAll('.przyp[data-sp="' + CSS.escape(id) + '"] .odp-przyc, .pw-poz[data-sp="' + CSS.escape(id) + '"] .odp-przyc').forEach(x => { x.outerHTML = '<p class="odp-ok">' + (odp === 'tak' ? '✓ Potwierdziłeś udział' : '✗ Odmówiłeś udziału') + '</p>'; });
+ if (EDW && EDW.id === id && !$('#okno-wpis').hidden) pokazOdp(w);
+ rysujOrg(); rysujDzwon(); stanSync(); planujSync(200);
+ dymek(odp === 'tak' ? 'Potwierdzono udział: ' + w.tytul : 'Odmówiono udziału: ' + w.tytul);
+}
+function pokazOdp(w){
+ const el = $('#w-rsvp'), moja = mojaOdp(w);
+ el.hidden = !(w && w.spot && w.organizator !== KONTO.email && !w.usuniete);
+ if (el.hidden) return;
+ el.innerHTML = '<b>Twoja odpowiedź:</b> ' + (moja ? '<span class="odp-stan ' + moja + '">' + (moja === 'tak' ? '✓ biorę udział' : '✗ nie biorę udziału') + '</span>' : '<span class="odp-stan czeka">czeka na Twoją odpowiedź</span>')
+  + '<div class="odp-przyc"><button type="button" class="btn ' + (moja === 'tak' ? 'btn-tak' : 'btn-j') + '" data-rsvp="tak" data-rsvp-sp="' + esc(w.id) + '">✓ Wezmę udział</button><button type="button" class="btn ' + (moja === 'nie' ? 'btn-nie' : 'btn-j') + '" data-rsvp="nie" data-rsvp-sp="' + esc(w.id) + '">✗ Nie wezmę udziału</button></div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rsvp]'); if (b) { e.stopPropagation(); odpowiedz(b.dataset.rsvpSp, b.dataset.rsvp); } }, true);
+
+/* ---------- centrum powiadomień (dzwonek) ---------- */
+let POW = [];
+async function wczytajPow(){ POW = (KONTO && await IDB.get('pw:' + KONTO.uid)) || []; rysujDzwon(); }
+function zapiszPow(){ if (KONTO) IDB.set('pw:' + KONTO.uid, POW); }
+function rysujDzwon(){
+ const n = POW.filter(x => x.nowe).length, l = $('#dzwon-licz'), oczek = KONTO ? spotkania().filter(czekaNaOdp).length : 0;
+ l.textContent = n > 99 ? '99+' : n; l.hidden = !n;
+ $('#dzwon').hidden = !(KONTO && ODBLOKOWANE); $('#dzwon').title = n ? 'Powiadomienia: ' + n + ' nieprzeczytane' : 'Powiadomienia';
+ if (!$('#panel-pow').hidden) rysujPanelPow();
+ $('#dzwon').classList.toggle('czeka', !!oczek);
+}
+const temu = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'teraz' : m < 60 ? m + ' min temu' : m < 1440 ? Math.round(m / 60) + ' h temu' : new Date(t).toLocaleDateString('pl-PL', {day: 'numeric', month: 'short'}); };
+function rysujPanelPow(){
+ const oczek = spotkania().filter(czekaNaOdp).sort((a, b) => a.data.localeCompare(b.data));
+ $('#pw-oczek').innerHTML = oczek.length ? '<h4>Czekają na Twoją odpowiedź (' + oczek.length + ')</h4>' + oczek.map(w => '<div class="pw-poz czeka" data-sp="' + esc(w.id) + '"><b>👥 ' + esc(w.tytul) + '</b><small>' + esc((w.organizatorImie || w.organizator) + ' · ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : '') + (w.miejsce ? ' · ' + w.miejsce : '')) + '</small>' + przyciskiOdp(w.id) + '</div>').join('') : '';
+ $('#pw-lista').innerHTML = POW.length ? POW.map(x => '<button type="button" class="pw-poz' + (x.nowe ? ' nowe' : '') + '" data-sp="' + esc(x.sp || '') + '" data-pw-dzien="' + esc(x.dzien || '') + '"><b>' + esc(x.tytul) + '</b>' + (x.tresc ? '<small>' + esc(x.tresc) + '</small>' : '') + '<i>' + temu(x.t) + '</i></button>').join('') : '<div class="w-pusto">Brak powiadomień.</div>';
+}
+function otworzPanelPow(){
+ const p = $('#panel-pow'); if (!p.hidden) { zamknijPanelPow(); return; }
+ rysujPanelPow(); p.hidden = false;
+ if (POW.some(x => x.nowe)) { POW.forEach(x => { x.nowe = false; }); zapiszPow(); const l = $('#dzwon-licz'); l.hidden = true; }
+}
+function zamknijPanelPow(){ $('#panel-pow').hidden = true; document.querySelectorAll('#pw-lista .nowe').forEach(x => x.classList.remove('nowe')); }
+$('#dzwon').addEventListener('click', e => { e.stopPropagation(); otworzPanelPow(); });
+$('#pw-wyczysc').addEventListener('click', () => { POW = []; zapiszPow(); rysujPanelPow(); rysujDzwon(); });
+document.addEventListener('click', e => {
+ const p = $('#panel-pow'); if (p.hidden) return;
+ const d = e.target.closest('[data-pw-dzien]'); if (d && d.dataset.pwDzien) { zamknijPanelPow(); pokazDzien(d.dataset.pwDzien); return; }
+ if (!e.target.closest('#panel-pow')) zamknijPanelPow();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#panel-pow').hidden) { zamknijPanelPow(); e.stopImmediatePropagation(); } }, true);
+
 function pokazDzien(dzien){ if (!ODBLOKOWANE) return; WYB = dzien; const d = zStr(dzien); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); otworzOrg('kal'); }
 document.addEventListener('click', e => {
  const z = e.target.closest('[data-przyp-zamknij]'); if (z) { z.closest('.przyp').remove(); return; }
