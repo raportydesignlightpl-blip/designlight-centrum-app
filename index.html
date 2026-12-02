@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 12:14')) return;
+ if (!h || !v || !(v > '2026-12-02 12:18')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -209,7 +209,7 @@ h2{font-size:22px;margin:0;font-weight:600}
 .offline-pas{background:#FFFFFF;border-color:var(--grafit);border-left:6px solid var(--grafit)}
 .dymek{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--grafit-noc);color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:90;width:max-content;max-width:min(92vw,460px);box-shadow:0 10px 28px rgba(0,0,0,.25);text-align:center}
 /* konto, ustawienia, kalendarz */
-.pasek-in #org-otworz{margin-left:auto}
+.pasek-in #org-otworz{margin-left:0}
 .pasek-in .ja{gap:8px;padding-left:6px}
 .ja .awatar,.uz .awatar{width:28px;height:28px;border-radius:50%;background:var(--zolty);color:var(--grafit-noc);display:grid;place-items:center;font-weight:700;font-size:13.5px;flex:none}
 .ja svg{width:16px;height:16px;opacity:.7}
@@ -320,6 +320,23 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
 #w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+/* wyszukiwarka w nagłówku + niski pasek powitania */
+.logo{margin-right:0}
+.szukaj-pasek{flex:1;max-width:440px;margin:0 auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:none;padding:2px 6px 2px 16px;min-width:0}
+.szukaj-pasek:focus-within{background:#fff;border-color:#fff}
+.szukaj-pasek svg{color:#C9C9CC}.szukaj-pasek:focus-within svg{color:var(--cichy)}
+.szukaj-pasek input{min-height:40px;font-size:15px;color:#fff}.szukaj-pasek input::placeholder{color:#B9B9BD}
+.szukaj-pasek:focus-within input{color:var(--tekst)}
+.powitanie-in{padding:18px max(4vw,16px) 22px;grid-template-columns:minmax(0,1fr) auto;gap:20px}
+.powitanie h1{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.3px}
+.powitanie p{margin:4px 0 0;font-size:14.5px}
+.powitanie .matryca{display:none}
+.powitanie .licznik{margin:0;gap:10px;justify-content:flex-end}
+.powitanie .licznik>div{background:rgba(255,255,255,.07);border-radius:14px;padding:8px 14px;min-width:84px}
+.powitanie .licznik b{font-size:20px}.powitanie .licznik span{font-size:12px}
+@media(max-width:860px){.powitanie-in{grid-template-columns:minmax(0,1fr)}.powitanie .licznik{justify-content:flex-start}}
+@media(max-width:760px){.szukaj-pasek{order:10;flex-basis:100%;max-width:none;margin:2px 0 0}.pasek-in .logo{margin-right:auto}}
+@media(max-width:640px){.powitanie-in{padding:14px 16px 16px;gap:12px}.powitanie .licznik{display:flex;grid-template-columns:none;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.powitanie .licznik>div{padding:6px 10px;min-width:0;flex:none}.powitanie .licznik b{font-size:17px}.powitanie .licznik span{font-size:11.5px;margin:0;white-space:nowrap}.powitanie p{display:none}}
 .dzwon{position:relative}.dzwon svg{display:block}
 .dzwon-licz{position:absolute;top:-5px;right:-5px;background:#E0392B;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--grafit-ciemny);line-height:1}
 .dzwon.czeka::after{content:'';position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--zolty)}
@@ -406,7 +423,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .chip.firm{background:var(--grafit);color:#fff}
 .wiersz.firm{background:#FAFAF6;border-color:#D9D9D4}.wiersz .firm-ik{width:22px;text-align:center;flex:none;font-size:17px;line-height:1.3}
 .firm-zn{background:var(--grafit);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
-@media(max-width:480px){.pasek-in{flex-wrap:nowrap;gap:8px}.logo>span:last-child{display:none}.pasek-in #org-otworz{position:relative}.pasek-in #org-otworz .licz{position:absolute;top:-6px;right:-6px}}
+@media(max-width:480px){.pasek-in{gap:8px}.logo>span:last-child{display:none}.pasek-in #org-otworz{position:relative}.pasek-in #org-otworz .licz{position:absolute;top:-6px;right:-6px}}
 @media(max-width:640px){.org-zakl button{white-space:nowrap;font-size:14px;padding:9px 6px}}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
 </style>
@@ -415,6 +432,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <body>
 <header class="pasek"><div class="pasek-in">
  <a class="logo" href="#" aria-label="DesignLight – Centrum narzędzi"><span id="sygnet"></span><span><b>Design</b><i>Light</i><small>Centrum narzędzi</small></span></a>
+ <label class="szukaj szukaj-pasek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="szukaj" type="search" placeholder="Szukaj narzędzia, np. kalkulator, radar…" aria-label="Szukaj narzędzia"></label>
  <button class="btn btn-ciemny" id="org-otworz" type="button" title="Moja przestrzeń: kalendarz, zadania, notatki i spotkania" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t-dl">Moja przestrzeń</span><span class="licz" id="org-licz" hidden></span></button>
  <button class="btn btn-ciemny odswiez" id="odswiez" type="button" title="Sprawdź i pobierz nowe wersje narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span class="t-dl">Odśwież</span></button>
  <button class="btn btn-ciemny dzwon" id="dzwon" type="button" title="Powiadomienia" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><span class="dzwon-licz" id="dzwon-licz" hidden></span></button>
@@ -432,10 +450,9 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <section class="powitanie"><div class="powitanie-in">
  <div>
   <h1 id="witaj">Dzień dobry</h1>
-  <p id="witaj-opis">Wszystkie firmowe narzędzia DesignLight w jednym miejscu. Wybierz kafelek, żeby zacząć – narzędzia z kłódką wymagają hasła.</p>
-  <label class="szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="szukaj" type="search" placeholder="Szukaj narzędzia, np. kalkulator, radar…" aria-label="Szukaj narzędzia"></label>
-  <div class="licznik" id="licznik"></div>
+  <p id="witaj-opis">Firmowe narzędzia DesignLight w jednym miejscu. Narzędzia z kłódką wymagają hasła.</p>
  </div>
+ <div class="licznik" id="licznik"></div>
  <div class="matryca" id="matryca" aria-hidden="true"></div>
 </div></section>
 
@@ -938,7 +955,7 @@ function rysuj(){
   pas.hidden = false;
  } else pas.hidden = true;
  const g = new Date().getHours();
- $('#witaj').textContent = (g < 12 ? 'Dzień dobry' : g < 18 ? 'Miłej pracy' : 'Dobry wieczór') + ' w Centrum narzędzi DesignLight';
+ $('#witaj').textContent = (g < 12 ? 'Dzień dobry' : g < 18 ? 'Miłej pracy' : 'Dobry wieczór') + (KONTO && ODBLOKOWANE && KONTO.imie ? ', ' + KONTO.imie.split(' ')[0] : '') + '!';
  $('#wersja').textContent = MAN.wersja ? 'Lista narzędzi z ' + data(MAN.wersja) : '';
  const kategorie = ['Wszystkie', ...[...new Set(lista0.map(n => n.kategoria).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pl'))];
  if (!kategorie.includes(kat)) kat = 'Wszystkie';
@@ -1380,7 +1397,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 12:14';
+const WERSJA_APP = '2026-12-02 12:18';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1564,7 +1581,7 @@ async function startKonta(){
  else bramka('pin');
 }
 function pokazJa(){
- const j = $('#ja'); j.hidden = !KONTO || !ODBLOKOWANE; $('#org-otworz').hidden = j.hidden;
+ const j = $('#ja'); j.hidden = !KONTO || !ODBLOKOWANE; if (typeof rysuj === 'function' && j.hidden === false) rysuj(); $('#org-otworz').hidden = j.hidden;
  if (KONTO) { $('#ja-imie').textContent = (KONTO.imie || KONTO.email).split(' ')[0]; $('#ja-lit').textContent = (KONTO.imie || KONTO.email).trim().charAt(0).toUpperCase(); }
 }
 
