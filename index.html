@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 14:03')) return;
+ if (!h || !v || !(v > '2026-12-02 14:11')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -447,6 +447,28 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 .w-notatki button{border:0;border-left:5px solid #F2DD00;background:#FBFAF4;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .w-notatki button b{display:block;font-size:14.5px}.w-notatki button small{color:var(--cichy);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-pusto{color:var(--cichy);font-size:14px;padding:10px 4px}
+/* przypomnienia cykliczne */
+.kat-cyk{--kat:#16A085;--kat-t:#D3F2EC}html.ciemny .kat-cyk{--kat:#4CD1B4;--kat-t:#16352F}
+.w-not{grid-column:1/-1}.w-not .w-notatki{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cyk-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cyk-karta{background:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 2px 0 rgba(0,0,0,.03),0 8px 24px rgba(30,30,40,.06);border-left:6px solid var(--kat);cursor:pointer;text-align:left;font-family:inherit;color:inherit;border-top:0;border-right:0;border-bottom:0;width:100%}
+.cyk-karta:hover{box-shadow:0 2px 0 rgba(0,0,0,.03),0 12px 30px rgba(30,30,40,.12)}
+.cyk-karta.wyl{opacity:.55;border-left-color:#B8B8BC}
+.cyk-karta .ik{font-size:22px;line-height:1}
+.cyk-karta .t{flex:1;min-width:0}.cyk-karta .t b{display:block;font-size:16px;margin-bottom:3px}
+.cyk-karta .t .jak{display:inline-block;background:var(--kat-t);color:var(--kat);font-weight:700;font-size:12.5px;border-radius:8px;padding:2px 8px;margin-bottom:4px}
+.cyk-karta .t small{display:block;color:var(--cichy);font-size:13px}
+.cyk-karta .wl{flex:none;display:flex;align-items:center}
+.cyk-karta .wl input{width:40px;height:22px;accent-color:var(--kat);cursor:pointer}
+.cyk-wybor,.cyk-dni{display:flex;flex-wrap:wrap;gap:6px}
+.cyk-wybor button,.cyk-dni button{border:1.5px solid var(--linia);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;color:var(--tekst)}
+.cyk-dni button{width:46px;padding:7px 0}
+.cyk-wybor button.on,.cyk-dni button.on{background:var(--grafit-noc);color:#fff;border-color:var(--grafit-noc)}
+.rzad-pol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cyk-opis{margin:-4px 0 4px;color:#117A64;font-weight:600;font-size:14px}
+html.ciemny .cyk-karta,html.ciemny .cyk-wybor button,html.ciemny .cyk-dni button{background:var(--karta);color:var(--tekst)}html.ciemny .cyk-opis{color:#4CD1B4}
+html.ciemny .cyk-wybor button.on,html.ciemny .cyk-dni button.on{background:#ECECEF;color:#17171A}
+
 /* ---------- czat ---------- */
 .czat{position:fixed;inset:0;z-index:70;background:rgba(20,20,24,.35);display:flex;justify-content:flex-end;padding:16px}
 .czat[hidden]{display:none}
@@ -767,6 +789,12 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
      <div class="w-lista" id="start-zl"></div>
      <div class="w-stopka"><button type="button" class="btn btn-j" id="start-zlec">+ Zleć zadanie</button></div>
     </article>
+    <article class="widget w-cyk kat-cyk">
+     <header><span class="w-ik">🔁</span><h3>Przypomnienia</h3><span class="w-licz" id="start-cyk-l"></span><button type="button" class="link" data-zak="cyk">Wszystkie</button></header>
+     <p class="w-pod">Najbliższe powtarzające się przypomnienia</p>
+     <div class="w-lista" id="start-cyk"></div>
+     <div class="w-stopka"><button type="button" class="btn btn-j" id="start-cyk-dodaj">+ Nowe przypomnienie</button></div>
+    </article>
     <article class="widget w-not kat-not">
      <header><span class="w-ik">📝</span><h3>Notatki</h3><span class="w-licz" id="start-not-l"></span><button type="button" class="link" data-zak="not">Wszystkie</button></header>
      <div class="w-notatki" id="start-not"></div>
@@ -774,7 +802,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
     </article>
    </div>
   </section>
-  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal"><span class="zi">📅</span>Kalendarz</button><button type="button" data-zak="zad"><span class="zi">✅</span>Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="prz"><span class="zi">📌</span>Zadania <span class="lc" id="org-lprz"></span></button><button type="button" data-zak="not"><span class="zi">📝</span>Notatki</button></div>
+  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal"><span class="zi">📅</span>Kalendarz</button><button type="button" data-zak="zad"><span class="zi">✅</span>Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="prz"><span class="zi">📌</span>Zadania <span class="lc" id="org-lprz"></span></button><button type="button" data-zak="cyk"><span class="zi">🔁</span>Przypomnienia <span class="lc" id="org-lcyk"></span></button><button type="button" data-zak="not"><span class="zi">📝</span>Notatki</button></div>
 
   <section id="zk-kal" class="kal">
    <div class="karta">
@@ -787,6 +815,10 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
    </div>
   </section>
 
+  <section id="zk-cyk" hidden>
+   <div class="prz-gora"><p>Przypomnienia, które powtarzają się same – codziennie, w dni robocze, w wybrane dni tygodnia, co miesiąc albo co roku. Dostaniesz powiadomienie o ustawionej godzinie.</p><button type="button" class="btn btn-z" id="cyk-dodaj">+ Nowe przypomnienie</button></div>
+   <div class="cyk-lista" id="cyk-lista"></div>
+  </section>
   <section id="zk-zad" hidden>
    <div class="zad-gora">
     <form id="zad-szybko" class="szybko"><input id="zad-szybko-t" maxlength="140" placeholder="Szybko dodaj zadanie i naciśnij Enter…" aria-label="Nowe zadanie"><button class="btn btn-z" type="submit">Dodaj</button></form>
@@ -850,6 +882,23 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
 </div></div>
 
 <!-- notatka -->
+<div class="tlo-okna staly" id="okno-cyk" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="c-tytul-okna">
+ <h3 id="c-tytul-okna">Nowe przypomnienie</h3>
+ <form id="c-form" novalidate>
+  <div class="pole"><label for="c-tytul">O czym przypomnieć?</label><input id="c-tytul" maxlength="140" placeholder="np. Wysłać raport sprzedaży"></div>
+  <div class="pole"><label>Jak często?</label><div class="cyk-wybor" id="c-cykl"><button type="button" data-cykl="dzien">Codziennie</button><button type="button" data-cykl="robocze">Dni robocze</button><button type="button" data-cykl="tydzien">Co tydzień</button><button type="button" data-cykl="miesiac">Co miesiąc</button><button type="button" data-cykl="rok">Co roku</button><button type="button" data-cykl="raz">Jednorazowo</button></div></div>
+  <div class="pole" id="c-dni-pole" hidden><label>W które dni?</label><div class="cyk-dni" id="c-dni"><button type="button" data-dzien="1">Pn</button><button type="button" data-dzien="2">Wt</button><button type="button" data-dzien="3">Śr</button><button type="button" data-dzien="4">Cz</button><button type="button" data-dzien="5">Pt</button><button type="button" data-dzien="6">Sb</button><button type="button" data-dzien="7">Nd</button></div></div>
+  <div class="rzad-pol">
+   <div class="pole"><label for="c-godz">O godzinie</label><input id="c-godz" type="time" value="09:00"></div>
+   <div class="pole"><label for="c-data" id="c-data-et">Od dnia</label><input id="c-data" type="date"></div>
+  </div>
+  <p class="cyk-opis" id="c-opis-cyklu"></p>
+  <div class="pole"><label for="c-uwagi">Uwagi (opcjonalnie)</label><textarea id="c-uwagi" rows="2" maxlength="1000" placeholder="np. link, numer telefonu, szczegóły"></textarea></div>
+  <label class="przelacznik" id="c-akt-pole"><input type="checkbox" id="c-akt" checked><span><b>Przypomnienie włączone</b><br><span style="color:var(--cichy);font-size:13px">Wyłącz, żeby wstrzymać bez usuwania.</span></span></label>
+  <div class="komunikat" id="c-kom" hidden></div>
+  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="c-usun" hidden>Usuń</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="c-zapisz">Zapisz</button></div>
+ </form>
+</div></div>
 <div class="tlo-okna staly" id="okno-not" hidden><div class="okno szerokie" role="dialog" aria-modal="true" aria-label="Notatka">
  <div class="pole"><input id="n-tytul-not" class="n-tytul" maxlength="140" placeholder="Tytuł notatki" aria-label="Tytuł notatki"></div>
  <div class="pole"><textarea id="n-tresc" class="not-tresc" maxlength="50000" placeholder="Pisz tutaj… (zapisuje się samo)" aria-label="Treść notatki"></textarea></div>
@@ -1222,7 +1271,7 @@ function okno(n, tryb){
  $('#h-kom').textContent = ''; $('#h-kom').className = 'komunikat'; $('#h-haslo').value = '';
  $('#okno-haslo').hidden = false; if (tryb === 'haslo') setTimeout(() => $('#h-haslo').focus(), 30);
 }
-function zamknijOkna(){ if (!$('#okno-not').hidden) zapiszNotatke(); ['#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not'].forEach(x => $(x).hidden = true); $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; $('#okno-pow').hidden = true; biezace = null; }
+function zamknijOkna(){ if (!$('#okno-not').hidden) zapiszNotatke(); ['#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk'].forEach(x => $(x).hidden = true); $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; $('#okno-pow').hidden = true; biezace = null; }
 let proby = 0, blokadaDo = 0;
 $('#h-form').addEventListener('submit', async e => {
  e.preventDefault(); const n = biezace; if (!n) return; const kom = $('#h-kom');
@@ -1587,7 +1636,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 14:03';
+const WERSJA_APP = '2026-12-02 14:11';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1905,7 +1954,7 @@ $('#adm-uz').addEventListener('click', oknoUzytkownikow);
    Ostatnia zmiana wygrywa (pole zmieniono). Usunięte wpisy zostają jako „usuniete”, żeby zniknęły też na innych urządzeniach. */
 const WPISY = new Map();
 const kluczW = (uid, id) => 'w:' + uid + ':' + id;
-const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'autor', 'zmieniono', 'usuniete'];
+const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'autor', 'zmieniono', 'usuniete', 'cykl', 'dni', 'aktywne'];
 /* wydarzenia firmowe: kolekcja firmowe/{id} – czyta każdy zalogowany, zapisuje tylko administrator */
 const FIRMOWE = new Map();
 const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
@@ -2134,13 +2183,14 @@ function rysujOrg(){
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
- $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz';
+ $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz'; $('#zk-cyk').hidden = ZAK !== 'cyk';
  const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
  $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
- $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania'}[ZAK];
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania', cyk: 'Przypomnienia'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
  const lprz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').length; $('#org-lprz').textContent = lprz || '';
- if (start) rysujStart(); else if (ZAK === 'prz') { rysujPrz(); rysujZl(); } else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
+ $('#org-lcyk').textContent = przypomnienia().filter(w => w.aktywne !== false).length || '';
+ if (start) rysujStart(); else if (ZAK === 'prz') { rysujPrz(); rysujZl(); } else if (ZAK === 'cyk') rysujCyk(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
@@ -2220,6 +2270,10 @@ function rysujStart(){
  const zz = zlAkt.sort((a, b) => a.data.localeCompare(b.data)).concat(zlGot);
  $('#start-zl-l').textContent = zlAkt.length || '';
  $('#start-zl').innerHTML = zz.length ? zz.slice(0, 5).map(pozZl).join('') + wiecej(zz.length - 5, 'zl') : '<div class="w-pusto">Nie zlecasz teraz żadnych zadań.</div>';
+ /* przypomnienia */
+ const cyk = przypomnienia().map(w => ({w, n: nastepneCyk(w)})).filter(x => x.n).sort((a, b) => a.n - b.n);
+ $('#start-cyk-l').textContent = cyk.length || '';
+ $('#start-cyk').innerHTML = cyk.length ? cyk.slice(0, 5).map(({w, n}) => '<button type="button" class="w-poz" data-cyk="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(dStr(n))) + '</b>' + esc(w.od || '') + '</span><span class="co"><b>' + esc(w.tytul) + '</b><small>' + esc(opisCyklu(w)) + '</small></span></button>').join('') : '<div class="w-pusto">Brak przypomnień. Ustaw np. „Raport” w każdy piątek o 14:00.</div>';
  /* notatki */
  const notAll = aktywne().filter(w => w.typ === 'notatka'), not = notAll.sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
  $('#start-not-l').textContent = notAll.length || '';
@@ -2361,7 +2415,7 @@ function ustawTyp(t, cicho){
  $('#w-cale-pole').querySelector('b').textContent = t === 'zlecenie' ? 'Bez konkretnej godziny' : 'Cały dzień';
  const od = document.querySelector('label[for="w-od"]'); if (od) od.textContent = t === 'zlecenie' ? 'Do godziny' : 'Od godziny';
  if (!cicho && !EDW.spot && !EDW.firm) $('#w-tytul-okna').textContent = t === 'zlecenie' ? 'Zleć zadanie' : t === 'spotkanie' ? 'Nowe spotkanie' : (WPISY.has(EDW.id) ? 'Edytuj zadanie' : 'Nowe zadanie');
- if (!cicho && t !== 'moje') setTimeout(() => $('#w-ucz-in').focus(), 30);
+ if (!cicho && t !== 'moje') setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a.closest('#w-typ')) ($('#w-tytul').value.trim() ? $('#w-ucz-in') : $('#w-tytul')).focus(); }, 30);
 }
 document.addEventListener('click', e => { const b = e.target.closest('#w-typ [data-typ]'); if (b && !b.disabled) ustawTyp(b.dataset.typ); });
 $('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
@@ -2501,6 +2555,105 @@ function opisPrzyp(w){
 }
 const kluczPrzyp = w => w.id + '|' + w.data + '|' + (w.od || '') + '|' + (w.przyp || '');
 function wyslane(){ try { return JSON.parse(pam.czytaj('dl_przyp_' + KONTO.uid) || '[]'); } catch(e) { return []; } }
+
+/* ---------- przypomnienia cykliczne (typ: 'przypomnienie' w prywatnych wpisach) ---------- */
+const przypomnienia = () => aktywne().filter(w => w.typ === 'przypomnienie');
+const DNI_KR = ['', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'];
+const dzienTyg = d => (d.getDay() + 6) % 7 + 1;
+function pasujeDzien(w, d){
+ const ds = dStr(d); if (!w.data || ds < w.data) return false;
+ const z = zStr(w.data);
+ switch (w.cykl) {
+  case 'dzien': return true;
+  case 'robocze': return dzienTyg(d) <= 5;
+  case 'tydzien': return (w.dni || []).map(Number).includes(dzienTyg(d));
+  case 'miesiac': { const ost = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === Math.min(z.getDate(), ost); }
+  case 'rok': return d.getMonth() === z.getMonth() && (d.getDate() === z.getDate() || (z.getMonth() === 1 && z.getDate() === 29 && d.getDate() === 28 && new Date(d.getFullYear(), 1, 29).getMonth() !== 1));
+  default: return ds === w.data;
+ }
+}
+function czasCyk(w, d){ const [g, m] = String(w.od || '09:00').split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), g || 0, m || 0); }
+function nastepneCyk(w, po){
+ po = po || new Date(); if (w.aktywne === false) return null;
+ for (let i = 0; i < 800; i++) { const d = new Date(po.getFullYear(), po.getMonth(), po.getDate() + i); if (pasujeDzien(w, d)) { const t = czasCyk(w, d); if (t > po) return t; } }
+ return null;
+}
+function opisCyklu(w){
+ const g = 'o ' + (w.od || '09:00'), z = w.data ? zStr(w.data) : new Date();
+ switch (w.cykl) {
+  case 'dzien': return 'Codziennie ' + g;
+  case 'robocze': return 'W dni robocze (pn–pt) ' + g;
+  case 'tydzien': { const d = (w.dni || []).map(Number).sort(); return d.length ? (d.length === 7 ? 'Codziennie ' : 'Co tydzień: ' + d.map(x => DNI_KR[x]).join(', ') + ' ') + g : 'Co tydzień – wybierz dni'; }
+  case 'miesiac': return 'Co miesiąc, ' + z.getDate() + '. dnia ' + g;
+  case 'rok': return 'Co roku ' + z.toLocaleDateString('pl-PL', {day: 'numeric', month: 'long'}) + ' ' + g;
+  default: return 'Jednorazowo ' + ladnaData(w.data || DZIS()) + ' ' + g;
+ }
+}
+function kiedyCyk(t){ if (!t) return ''; const ds = dStr(t); return kiedyDzien(ds) + ', ' + t.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'}); }
+function rysujCyk(){
+ const l = przypomnienia().map(w => ({w, n: nastepneCyk(w)})).sort((a, b) => (a.w.aktywne === false) - (b.w.aktywne === false) || (a.n ? a.n.getTime() : 9e15) - (b.n ? b.n.getTime() : 9e15));
+ $('#cyk-lista').innerHTML = l.length ? l.map(({w, n}) => '<div class="cyk-karta kat-cyk' + (w.aktywne === false ? ' wyl' : '') + '" role="button" tabindex="0" data-cyk="' + esc(w.id) + '"><span class="ik">' + (w.aktywne === false ? '⏸️' : '🔁') + '</span><span class="t"><b>' + esc(w.tytul) + '</b><span class="jak">' + esc(opisCyklu(w)) + '</span><small>' + (w.aktywne === false ? 'Wstrzymane' : n ? 'Następne: ' + esc(kiedyCyk(n)) : 'Już się odbyło') + '</small>' + (w.opis ? '<small>' + esc(w.opis.slice(0, 120)) + '</small>' : '') + '</span><label class="wl" title="Włączone / wstrzymane"><input type="checkbox" data-cyk-wl="' + esc(w.id) + '"' + (w.aktywne === false ? '' : ' checked') + ' aria-label="Przypomnienie włączone"></label></div>').join('')
+  : '<div class="pusto">Nie masz jeszcze przypomnień. Kliknij „+ Nowe przypomnienie” – np. „Wysłać raport” w każdy piątek o 14:00.</div>';
+}
+let EDC = null, C_CYKL = 'dzien', C_DNI = new Set();
+function oknoCyk(w){
+ EDC = w ? Object.assign({}, w) : {id: nowyId(), typ: 'przypomnienie', nowy: true};
+ $('#c-tytul-okna').textContent = w ? 'Przypomnienie' : 'Nowe przypomnienie';
+ $('#c-tytul').value = w ? w.tytul || '' : ''; $('#c-uwagi').value = w ? w.opis || '' : '';
+ $('#c-godz').value = w ? w.od || '09:00' : '09:00'; $('#c-data').value = w ? w.data || DZIS() : DZIS();
+ $('#c-akt').checked = !w || w.aktywne !== false; $('#c-akt-pole').hidden = !w;
+ C_DNI = new Set(((w && w.dni) || [dzienTyg(new Date())]).map(Number)); ustawCykl(w ? w.cykl || 'dzien' : 'dzien');
+ $('#c-usun').hidden = !w; $('#c-usun').textContent = 'Usuń'; $('#c-kom').hidden = true;
+ $('#okno-cyk').hidden = false; setTimeout(() => { if (!$('#okno-cyk').contains(document.activeElement)) $('#c-tytul').focus(); }, 30);
+}
+function ustawCykl(c){
+ C_CYKL = c;
+ document.querySelectorAll('#c-cykl button').forEach(b => b.classList.toggle('on', b.dataset.cykl === c));
+ document.querySelectorAll('#c-dni button').forEach(b => b.classList.toggle('on', C_DNI.has(+b.dataset.dzien)));
+ $('#c-dni-pole').hidden = c !== 'tydzien';
+ $('#c-data-et').textContent = c === 'raz' ? 'Dnia' : c === 'miesiac' ? 'Od dnia (ten dzień miesiąca)' : c === 'rok' ? 'Data (dzień i miesiąc)' : 'Od dnia';
+ opisC();
+}
+function opisC(){
+ const w = {cykl: C_CYKL, dni: [...C_DNI], od: $('#c-godz').value, data: $('#c-data').value}, n = nastepneCyk(w);
+ $('#c-opis-cyklu').textContent = '🔁 ' + opisCyklu(w) + (n ? ' · najbliższe: ' + kiedyCyk(n) : '');
+}
+$('#c-cykl').addEventListener('click', e => { const b = e.target.closest('[data-cykl]'); if (b) ustawCykl(b.dataset.cykl); });
+$('#c-dni').addEventListener('click', e => { const b = e.target.closest('[data-dzien]'); if (!b) return; const d = +b.dataset.dzien; if (C_DNI.has(d)) C_DNI.delete(d); else C_DNI.add(d); ustawCykl('tydzien'); });
+['#c-godz', '#c-data'].forEach(x => $(x).addEventListener('input', opisC));
+$('#c-form').addEventListener('submit', async e => {
+ e.preventDefault(); const kom = $('#c-kom'), bl = t => { kom.hidden = false; kom.className = 'komunikat blad'; kom.textContent = t; };
+ const t = $('#c-tytul').value.trim(); if (!t) { bl('Wpisz, o czym przypomnieć.'); $('#c-tytul').focus(); return; }
+ if (!$('#c-godz').value) return bl('Ustaw godzinę.');
+ if (C_CYKL === 'tydzien' && !C_DNI.size) return bl('Wybierz co najmniej jeden dzień tygodnia.');
+ const w = WPISY.get(EDC.id) || {id: EDC.id, typ: 'przypomnienie'};
+ Object.assign(w, {tytul: t, opis: $('#c-uwagi').value.trim(), od: $('#c-godz').value, data: $('#c-data').value || DZIS(), cykl: C_CYKL, dni: C_CYKL === 'tydzien' ? [...C_DNI].sort() : [], aktywne: $('#c-akt-pole').hidden ? true : $('#c-akt').checked});
+ await zapiszWpis(w); $('#okno-cyk').hidden = true; sprawdzPrzypomnienia();
+ const n = nastepneCyk(w); dymek(n ? 'Zapisano. Najbliższe przypomnienie: ' + kiedyCyk(n) : 'Zapisano przypomnienie.');
+});
+$('#c-usun').addEventListener('click', async () => {
+ const b = $('#c-usun'); if (b.textContent === 'Usuń') { b.textContent = 'Na pewno usunąć?'; return; }
+ const w = WPISY.get(EDC.id); if (w) { w.usuniete = true; await zapiszWpis(w); } $('#okno-cyk').hidden = true; dymek('Usunięto przypomnienie.');
+});
+document.addEventListener('click', async e => {
+ if (!e.target.closest('#org')) return;
+ const wl = e.target.closest('[data-cyk-wl]');
+ if (wl) { e.stopPropagation(); const w = WPISY.get(wl.dataset.cykWl); if (w) { w.aktywne = wl.checked; await zapiszWpis(w); dymek(wl.checked ? 'Włączono: ' + w.tytul : 'Wstrzymano: ' + w.tytul); } return; }
+ if (e.target.closest('.wl')) return;
+ const k = e.target.closest('[data-cyk]'); if (k) { oknoCyk(WPISY.get(k.dataset.cyk)); return; }
+ if (e.target.closest('#cyk-dodaj, #start-cyk-dodaj')) oknoCyk(null);
+});
+function sprawdzCykliczne(teraz, byly, nowe){
+ for (const w of przypomnienia()) {
+  if (w.aktywne === false || !pasujeDzien(w, teraz)) continue;
+  const t = czasCyk(w, teraz); if (t > teraz) continue;
+  const k = 'cyk|' + w.id + '|' + dStr(teraz) + '|' + (w.od || ''); if (byly.includes(k) || nowe.includes(k)) continue;
+  nowe.push(k);
+  if (w.zmieniono && w.zmieniono > t.getTime() + 60000) continue;   /* utworzone / zmienione, gdy dzisiejsza godzina już minęła – zaczynamy od następnego razu */
+  powiadom('🔁 ' + w.tytul, [opisCyklu(w), w.opis].filter(Boolean).join('\n'), dStr(teraz), 'cyk-' + w.id);
+ }
+}
+
 function sprawdzPrzypomnienia(){
  if (!KONTO || !ODBLOKOWANE) return;
  const teraz = new Date(), byly = wyslane(), nowe = [], rano = [];
@@ -2520,7 +2673,8 @@ function sprawdzPrzypomnienia(){
   if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
   if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
  }
- if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-400)));
+ sprawdzCykliczne(teraz, byly, nowe);
+ if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-600)));
 }
 function powiadomZadanie(w){
  const r = Math.round((zStr(w.data).setHours(...w.od.split(':').map(Number)) - Date.now()) / 60000);
@@ -2619,7 +2773,11 @@ function zastosuj(drzewo, ev, d){
  let o = drzewo; const ile = ev === 'put' ? cz.length - 1 : cz.length;
  for (let i = 0; i < ile; i++) o = o[cz[i]] = o[cz[i]] && typeof o[cz[i]] === 'object' ? o[cz[i]] : {};
  if (ev === 'put') { const k = cz[cz.length - 1]; if (d.data === null) delete o[k]; else o[k] = d.data; }
- else for (const [k, v] of Object.entries(d.data || {})) { if (v === null) delete o[k]; else o[k] = v; }
+ else for (const [k, v] of Object.entries(d.data || {})) {   /* klucze „patch” mogą być ścieżkami, np. „rozmowa/t” */
+  const kk = k.split('/').filter(Boolean); let x = o;
+  for (let i = 0; i < kk.length - 1; i++) x = x[kk[i]] = x[kk[i]] && typeof x[kk[i]] === 'object' ? x[kk[i]] : {};
+  const ost = kk[kk.length - 1]; if (v === null) delete x[ost]; else x[ost] = v;
+ }
  return drzewo;
 }
 /* strumień zdarzeń Realtime Database (fetch + text/event-stream) – sam się wznawia po zerwaniu i po wygaśnięciu tokenu */
@@ -2654,10 +2812,11 @@ function strumien(sciezka, zapytanie, zdarzenie){
 }
 async function startCzat(){
  stopCzat(); if (!KONTO) return;
- const z = await IDB.get('czs:' + KONTO.uid); CZ_SKR = (z && z.skr) || {}; CZ_ZNANE = (z && z.znane) || {}; rysujCzatLicz();
+ const z = await IDB.get('czs:' + KONTO.uid); CZ_SKR = Object.fromEntries(Object.entries((z && z.skr) || {}).filter(([id, x]) => !id.includes('/') && x && typeof x === 'object' && x.l)); CZ_ZNANE = (z && z.znane) || {}; rysujCzatLicz();
  const ja = KONTO.email;
  CZ_S_SKR = strumien('uzyt/' + kluczE(ja) + '/c', '', (ev, d) => {
   CZ_SKR = zastosuj(CZ_SKR, ev, d);
+  for (const id of Object.keys(CZ_SKR)) if (!CZ_SKR[id] || typeof CZ_SKR[id] !== 'object') delete CZ_SKR[id];
   const nowe = Object.entries(CZ_SKR).filter(([id, x]) => x && x.a !== ja && (x.t || 0) > (x.r || 0) && (x.t || 0) > (CZ_ZNANE[id] || 0));
   for (const [id, x] of nowe.slice(-3)) if (!(CZ_OTW === id && czatWidoczny())) powiadomCzat(id, x);
   for (const [id, x] of Object.entries(CZ_SKR)) if (x) CZ_ZNANE[id] = Math.max(CZ_ZNANE[id] || 0, x.t || 0);
@@ -2697,7 +2856,7 @@ function rysujCzatListe(){
    : '<div class="w-pusto">' + (navigator.onLine || OSOBY.length ? 'Brak osób' + (q ? ' pasujących do wyszukiwania' : ' z kontem w Centrum') + '.' : 'Lista osób wymaga internetu.') + '</div>';
   return;
  }
- const l = Object.entries(CZ_SKR).filter(([id, x]) => x && (!q || (nazwaCzatu(id, x) + ' ' + czlonkowie(x).join(' ')).toLowerCase().includes(q))).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+ const l = Object.entries(CZ_SKR).filter(([id, x]) => x && x.l && (!q || (nazwaCzatu(id, x) + ' ' + czlonkowie(x).join(' ')).toLowerCase().includes(q))).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
  $('#czat-lista').innerHTML = l.length ? l.map(([id, x]) => { const nw = x.a !== KONTO.email && (x.t || 0) > (x.r || 0);
   return '<button type="button" class="czat-poz' + (id === CZ_OTW ? ' on' : '') + (nw ? ' nowe' : '') + '" data-czat="' + esc(id) + '">' + awatar(id, x) + '<span class="t"><b><span>' + esc(nazwaCzatu(id, x)) + '</span><time>' + esc(godzCzat(x.t)) + '</time></b><small>' + (x.a === KONTO.email ? 'Ty: ' : x.g === 'gr' ? esc((x.i || x.a || '').split(' ')[0]) + ': ' : '') + esc(x.x || '') + '</small></span>' + (nw ? '<i class="kr" aria-label="nowa wiadomość"></i>' : '') + '</button>'; }).join('')
   : '<div class="w-pusto">' + (q ? 'Brak rozmów pasujących do wyszukiwania.' : 'Nie masz jeszcze rozmów. Kliknij „+ Nowa rozmowa”.') + '</div>';
