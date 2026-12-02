@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 14:11')) return;
+ if (!h || !v || !(v > '2026-12-02 15:13')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -354,6 +354,15 @@ html.ciemny :is(.bramka-karta,.btn-j,.dodaj .ikona,.dodaj:hover,.edytuj,.filtr,.
 html.ciemny :is(.dzien,.mini-kal button,.pw-poz,.w-poz,.przelacznik,.firm-info,.okno code,.plik-wybor,.uz.zabl,.w-notatki button,.wiersz.firm,.zakl,.chip,.z-siec,.z-ukryte,.z-wkrotce,.z-pobierz,.z-link,.komentarze,.ucz){background:#2C2C31;color:var(--tekst)}
 html.ciemny :is(.mini-kal button:hover,.pw-poz:hover,.w-poz:hover,.dzien.weekend,.ucz-podp button:hover,.ucz-podp button.akt){background:#34343A}
 html.ciemny :is(.firm-pole,.rsvp,.pw-poz.nowe,.pw-poz.czeka,.ucz.ucz-org,.kom.moj,.nowosci){background:#37331A;color:var(--tekst)}
+/* tryb ciemny: wpisy w kratkach kalendarza – jasny tekst na przyciemnionym kolorze */
+html.ciemny .dzien .chip{background:#38383F;color:#E8E8EC}
+html.ciemny .dzien .chip.k-z{background:#4A4214;color:#F7E77E}html.ciemny .dzien .chip.k-g{background:#3E3E45;color:#E0E0E4}
+html.ciemny .dzien .chip.k-n,html.ciemny .dzien .chip.spot{background:#1F3556;color:#A9CBF5}html.ciemny .dzien .chip.k-o{background:#173A26;color:#8EDDB0}
+html.ciemny .dzien .chip.k-c{background:#4C2622;color:#F5AFA4}html.ciemny .dzien .chip.zlec{background:#3A2446;color:#DDB2F0}
+html.ciemny .dzien .chip.firm{background:#5A5A62;color:#fff}
+html.ciemny .dzien .chip.jutro{background:#4E3510;color:#FFBE63}html.ciemny .dzien .chip.termin{background:#55221D;color:#FF9C8F}
+html.ciemny .dzien .nr{color:#ECECEF}html.ciemny .dzien.inny .nr{color:#6E6E75}html.ciemny .dzien.dzis .nr{color:#1D1D1F}
+html.ciemny .dzien .kropki i.kol-z{background:#F2DD00}
 html.ciemny :is(.wiersz.termin,.w-poz.termin){background:#3A2220;border-color:#7A3A33}
 html.ciemny :is(.wiersz.jutro,.w-poz.jutro){background:#3A2C14;border-color:#7A5A22}html.ciemny .wiersz.jutro b{color:#F5B358}html.ciemny .chip.jutro{background:#4A3612;color:#F5B358}
 html.ciemny .chip:is(.k-z,.k-g,.k-n,.k-o,.k-c,.spot,.zlec,.termin){color:#1E1E21}
@@ -1636,7 +1645,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 14:11';
+const WERSJA_APP = '2026-12-02 15:13';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1861,7 +1870,7 @@ async function wczytajOsoby(){
  try {
   const l = []; let str = '';
   do { const d = await fs('GET', '/osoby?pageSize=300' + (str ? '&pageToken=' + encodeURIComponent(str) : '')); for (const x of d.documents || []) { const o = zFs(x.fields); if (o.email) l.push({email: String(o.email).toLowerCase(), imie: o.imie || ''}); } str = d.nextPageToken; } while (str);
-  l.sort((a, b) => (a.imie || a.email).localeCompare(b.imie || b.email, 'pl')); OSOBY = l; await IDB.set('osoby', {t: Date.now(), lista: l});
+  l.sort((a, b) => (a.imie || a.email).localeCompare(b.imie || b.email, 'pl')); OSOBY = l; await IDB.set('osoby', {t: Date.now(), lista: l}); wczytajOsoby.ost = Date.now();
  } catch(e) { console.warn('osoby:', e.message); }
 }
 const imieOsoby = e => { const o = OSOBY.find(x => x.email === e) || (KONTO && KONTO.email === e ? {imie: KONTO.imie} : null); return o && o.imie ? o.imie : ''; };
@@ -2404,6 +2413,10 @@ $('#w-od').addEventListener('input', () => opcjePrzyp($('#w-przyp').value, true)
 $('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane = '1'; });
 /* rodzaj wpisu: moje zadanie / spotkanie / zlecenie zadania innym */
 let TYP = 'moje';
+function etykietyFirm(){   /* wydarzenie firmowe: własne etykiety zamiast „zadania” */
+ if (!$('#w-firm').checked || TYP !== 'moje') return;
+ $('#w-tytul-et').textContent = 'Nazwa wydarzenia'; $('#w-data-et').textContent = 'Data wydarzenia'; $('#w-opis-et').textContent = 'Opis dla pracowników';
+}
 function ustawTyp(t, cicho){
  TYP = t; const f = $('#w-form');
  document.querySelectorAll('#w-typ button').forEach(b => b.classList.toggle('on', b.dataset.typ === t));
@@ -2414,11 +2427,12 @@ function ustawTyp(t, cicho){
  $('#w-ucz-et').textContent = t === 'zlecenie' ? '📌 Komu zlecasz (1–2 osoby)' : '👥 Uczestnicy spotkania';
  $('#w-cale-pole').querySelector('b').textContent = t === 'zlecenie' ? 'Bez konkretnej godziny' : 'Cały dzień';
  const od = document.querySelector('label[for="w-od"]'); if (od) od.textContent = t === 'zlecenie' ? 'Do godziny' : 'Od godziny';
+ etykietyFirm();
  if (!cicho && !EDW.spot && !EDW.firm) $('#w-tytul-okna').textContent = t === 'zlecenie' ? 'Zleć zadanie' : t === 'spotkanie' ? 'Nowe spotkanie' : (WPISY.has(EDW.id) ? 'Edytuj zadanie' : 'Nowe zadanie');
  if (!cicho && t !== 'moje') setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a.closest('#w-typ')) ($('#w-tytul').value.trim() ? $('#w-ucz-in') : $('#w-tytul')).focus(); }, 30);
 }
 document.addEventListener('click', e => { const b = e.target.closest('#w-typ [data-typ]'); if (b && !b.disabled) ustawTyp(b.dataset.typ); });
-$('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
+$('#w-firm').addEventListener('change', () => { if (!$('#w-firm').checked) ustawTyp(TYP, true); else etykietyFirm(); $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
 /* uczestnicy spotkania: lista zarejestrowanych osób + dowolny adres e-mail */
 let UCZ = [], PODP = [], PODP_I = 0;
@@ -2863,6 +2877,7 @@ function rysujCzatListe(){
 }
 function otworzCzat(id){
  if (!ODBLOKOWANE) return;
+ if (!wczytajOsoby.ost || Date.now() - wczytajOsoby.ost > 180000) wczytajOsoby.wymus = true;   /* nowe konta widać w czacie po najwyżej 3 min */
  $('#czat').hidden = false; zamknijPanelPow(); if (!Object.keys(CZ_SKR).length) CZ_ZAK = 'os'; rysujCzatListe(); wczytajOsoby().then(() => { if (!$('#czat').hidden) rysujCzatListe(); });
  if (id) otworzRozmowe(id); else if (!CZ_OTW) pokazRozmowe(false);
  if (!navigator.onLine) $('#czat-off').hidden = false;
@@ -3044,8 +3059,8 @@ function stanPowiadomien(){
  const el = $('#u-przyp-stan'), b = $('#u-przyp-wlacz'); if (!el) return;
  $('#u-pow-wl').checked = powWlaczone(); $('.u-przyp').hidden = !powWlaczone();
  const brak = !('Notification' in window), p = brak ? 'brak' : Notification.permission;
- el.innerHTML = p === 'granted' ? '<b>Włączone.</b> Przypomnienia z kalendarza pojawią się na pasku powiadomień, gdy Centrum jest uruchomione (może być zminimalizowane).'
-  : p === 'denied' ? '<b>Zablokowane w przeglądarce.</b> Przypomnienia pokażą się tylko w okienku w Centrum. Żeby je odblokować, kliknij ikonę kłódki/strony obok adresu i zezwól na powiadomienia.'
+ el.innerHTML = p === 'granted' ? '<b>Włączone.</b> Przypomnienia, zaproszenia, zadania i wiadomości z czatu wyskakują w prawym dolnym rogu ekranu Windows, także gdy Centrum jest zminimalizowane. Nic nie widać po „Wyślij próbne”? Sprawdź w Windows: Ustawienia → System → Powiadomienia → <b>Microsoft Edge</b> włączone, a tryb „Nie przeszkadzać” wyłączony.'
+  : p === 'denied' ? '<b>Zablokowane.</b> Teraz powiadomienia pokazują się tylko w okienku w Centrum. Żeby wyskakiwały w rogu ekranu Windows: w oknie Centrum kliknij <b>⋯</b> (prawy górny róg) → <b>Informacje o aplikacji / Uprawnienia witryny</b> → <b>Powiadomienia: Zezwalaj</b>, a potem uruchom Centrum ponownie.'
   : brak ? 'To urządzenie nie pozwala na powiadomienia systemowe z Centrum – przypomnienia pojawią się w okienku w Centrum, gdy jest otwarte.'
   : 'Wyłączone. Kliknij „Włącz powiadomienia”, żeby przypomnienia z kalendarza pojawiały się na pasku powiadomień.';
  b.hidden = p !== 'default';
