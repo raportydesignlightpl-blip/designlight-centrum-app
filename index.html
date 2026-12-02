@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 09:00')) return;
+ if (!h || !v || !(v > '2026-12-02 10:28')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -319,7 +319,17 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp b{display:flex;align-items:center;gap:8px;font-size:15px}.przyp p{margin:0;color:var(--cichy);font-size:14px;white-space:pre-line}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
-#w-form.firm .tylko-moje{display:none}
+#w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+.ucz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ucz-chips:empty{display:none}
+.ucz{display:inline-flex;align-items:center;gap:6px;background:#E9EFF7;color:var(--tekst);border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;max-width:100%}
+.ucz small{color:var(--cichy)}.ucz.ucz-org{background:#FFF4A0}.ucz.ucz-nowy small{color:#7A5410}
+.ucz button{border:0;background:rgba(0,0,0,.08);border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1;flex:none}
+.ucz-szukaj{position:relative;display:flex;gap:8px}.ucz-szukaj input{flex:1;min-width:0}
+.ucz-podp{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:5;max-height:240px;overflow-y:auto;padding:6px}
+.ucz-podp button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14.5px}
+.ucz-podp button:hover,.ucz-podp button.akt{background:#F2F2EE}.ucz-podp small{color:var(--cichy);display:block;font-size:12.5px}
+.chip.spot{background:#D9E7F6;font-weight:600}.wiersz.spot{border-color:#C9D9EC}
+.spot-zn{background:#2F6FB0;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
 .aktualizacja{background:var(--grafit-ciemny);color:#fff;border:0;border-left:6px solid var(--zolty);align-items:center}
 .aktualizacja .ak-t{flex:1;min-width:0}.aktualizacja b{display:block;font-size:16px}.aktualizacja small{color:#D6D6D8;font-size:13.5px;white-space:pre-line}
 .aktualizacja .akcje{margin:0;gap:8px;flex-wrap:wrap}.aktualizacja .btn{min-height:40px;padding:6px 16px}
@@ -533,6 +543,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <div class="tlo-okna staly" id="okno-wpis" hidden><div class="okno szerokie" role="dialog" aria-modal="true" aria-labelledby="w-tytul-okna">
  <h3 id="w-tytul-okna">Nowe zadanie</h3>
  <form id="w-form" novalidate>
+  <p class="firm-info" id="w-spot-info" hidden></p>
   <p class="firm-info" id="w-firm-info" hidden>🏢 Wydarzenie firmowe – dodane przez administratora, widoczne u wszystkich.</p>
   <label class="przelacznik firm-pole" id="w-firm-pole" hidden><input type="checkbox" id="w-firm"><span><b>🏢 Wydarzenie firmowe</b><br><span style="color:var(--cichy);font-size:13px">Zobaczą je wszyscy pracownicy w swoich kalendarzach (np. inwentaryzacja, Wigilia firmowa).</span></span></label>
   <div class="pole"><label for="w-tytul">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
@@ -546,6 +557,11 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
    <div class="pole"><label for="w-do">Do godziny <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-do" type="time"></div>
   </div>
   <div class="pole"><label for="w-przyp">Przypomnienie</label><select id="w-przyp"></select><span class="uw" id="w-przyp-uw"></span></div>
+  <div class="pole ucz-pole" id="w-ucz-pole"><label for="w-ucz-in">👥 Uczestnicy <span style="color:var(--cichy);font-weight:400">(opcjonalnie – zaproś osoby na spotkanie)</span></label>
+   <div class="ucz-chips" id="w-ucz-lista"></div>
+   <div class="ucz-szukaj" id="w-ucz-szukaj"><input id="w-ucz-in" placeholder="Wpisz imię, nazwisko lub e-mail…" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="btn btn-j" id="w-ucz-dodaj">Dodaj</button><div class="ucz-podp" id="w-ucz-podp" hidden></div></div>
+   <span class="uw" id="w-ucz-uw">Wybierz z listy osób, które mają konto w Centrum, albo wpisz adres e-mail i naciśnij Enter. Zaproszeni dostaną powiadomienie, a spotkanie zapisze się w ich kalendarzu.</span>
+  </div>
   <div class="pole"><label for="w-miejsce">Miejsce <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-miejsce" maxlength="120" placeholder="np. magazyn KJ, u klienta, Teams"></div>
   <div class="pole"><label for="w-opis">Notatki do zadania</label><textarea id="w-opis" maxlength="4000" placeholder="Szczegóły, numery zamówień, osoby do kontaktu…"></textarea></div>
   <div class="dwa">
@@ -1265,7 +1281,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 09:00';
+const WERSJA_APP = '2026-12-02 10:28';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1290,9 +1306,10 @@ async function token(){
  ustawTokeny(d); return TOK;
 }
 /* Firestore przez REST */
-const fsW = v => typeof v === 'boolean' ? {booleanValue: v} : typeof v === 'number' ? {integerValue: String(Math.round(v))} : v == null ? {nullValue: null} : {stringValue: String(v)};
+const fsW = v => Array.isArray(v) ? {arrayValue: {values: v.map(fsW)}} : typeof v === 'boolean' ? {booleanValue: v} : typeof v === 'number' ? {integerValue: String(Math.round(v))} : v == null ? {nullValue: null} : {stringValue: String(v)};
 const doFs = o => { const f = {}; for (const [k, v] of Object.entries(o)) f[k] = fsW(v); return f; };
-const zFs = f => { const o = {}; for (const [k, v] of Object.entries(f || {})) o[k] = 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? parseInt(v.integerValue, 10) : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? v.timestampValue : null; return o; };
+const zW = v => 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? parseInt(v.integerValue, 10) : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? v.timestampValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(zW) : null;
+const zFs = f => { const o = {}; for (const [k, v] of Object.entries(f || {})) o[k] = zW(v); return o; };
 async function fs(metoda, sciezka, cialo){ const t = await token(); return fbJson(FS + sciezka, {method: metoda, headers: Object.assign({Authorization: 'Bearer ' + t}, cialo ? {'Content-Type': 'application/json'} : {}), body: cialo ? JSON.stringify(cialo) : undefined}); }
 const maska = pola => Object.keys(pola).map(k => 'updateMask.fieldPaths=' + k).join('&');
 
@@ -1331,20 +1348,20 @@ function bramka(tryb, kom, typ){
    + (nowe ? '' : '<div class="linki"><button type="button" class="link" id="b-reset">Nie pamiętam hasła</button></div>')
    + '<p class="b-drobne">Nie pamiętasz, jakiego e-maila użyłeś? Zapytaj administratora Centrum – widzi listę kont.</p></form>';
   const em = $('#b-email'); em.value = (KONTO && KONTO.email) || pam.czytaj('dl_centrum_ost_email') || '';
-  setTimeout(() => (nowe ? $('#b-imie') : em.value ? $('#b-haslo') : em).focus(), 30);
+  setTimeout(() => document.querySelector('.bramka-karta').contains(document.activeElement) || (nowe ? $('#b-imie') : em.value ? $('#b-haslo') : em).focus(), 30);
  } else if (tryb === 'nowy-pin') {
   w.innerHTML = '<h2 class="b-tytul">Ustaw PIN</h2><p class="pod">Przy kolejnych uruchomieniach wpiszesz tylko PIN (4–6 cyfr). Działa też bez internetu.</p>'
    + '<form id="b-form" novalidate><div class="pole pin"><label for="b-pin">PIN</label><input id="b-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>'
    + '<div class="pole pin"><label for="b-pin2">Powtórz PIN</label><input id="b-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>'
    + '<div class="komunikat" id="b-kom" role="status"></div><button class="btn btn-z b-pelny" id="b-ok" type="submit">Zapisz PIN</button></form>';
-  setTimeout(() => $('#b-pin').focus(), 30);
+  setTimeout(() => document.querySelector('.bramka-karta').contains(document.activeElement) || $('#b-pin').focus(), 30);
  } else {
   w.innerHTML = '<h2 class="b-tytul">Cześć, ' + esc((KONTO.imie || '').split(' ')[0] || KONTO.email) + '!</h2><p class="pod">Wpisz swój PIN.</p>'
    + '<form id="b-form" novalidate><div class="pole pin"><label for="b-pin" class="ukryj">PIN</label><input id="b-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="PIN"></div>'
    + '<div class="komunikat" id="b-kom" role="status"></div><button class="btn btn-z b-pelny" id="b-ok" type="submit">Wejdź</button>'
    + '<div class="linki"><button type="button" class="link" id="b-zapomnialem">Nie pamiętam PIN-u</button><button type="button" class="link" id="b-inne">To nie moje konto</button></div>'
    + '<p class="b-drobne">' + esc(KONTO.email) + '</p></form>';
-  setTimeout(() => $('#b-pin').focus(), 30);
+  setTimeout(() => document.querySelector('.bramka-karta').contains(document.activeElement) || $('#b-pin').focus(), 30);
  }
  if (kom) { const k = $('#b-kom'); k.className = 'komunikat ' + (typ || 'zle'); k.textContent = kom; }
 }
@@ -1431,13 +1448,13 @@ document.addEventListener('submit', async e => {
 });
 async function odblokuj(){
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
- pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); rysujOrg();
+ pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); rysujOrg(); wczytajOsoby();
  if (!KLUCZ_ODCZYT) oknoKlucza();
- zglosUzytkownika().then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
+ zglosUzytkownika().then(() => zglosOsobe()).then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
  sprawdzPrzypomnienia();
 }
 function wylogujKonto(kom){
- KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); zapiszKonto();
+ KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); zapiszKonto();
  zamknijOkna(); zamknijOrg(); pokazJa(); bZakl = 'mam'; bramka('logowanie', kom);
 }
 async function startKonta(){
@@ -1475,11 +1492,28 @@ async function czyAdmin(){   /* administrator może dodawać wydarzenia firmowe 
  try { await fs('GET', '/admin/github'); KONTO.admin = true; } catch(e) { if (e.status === 403 || e.status === 404) KONTO.admin = e.status === 404; else return; }
  zapiszKonto();
 }
+async function zglosOsobe(){   /* katalog osób do zapraszania na spotkania: imię + e-mail */
+ if (!KONTO || !navigator.onLine || KONTO.osobaWyslana === KONTO.imie) return;
+ try { const pola = {email: KONTO.email, imie: KONTO.imie}; await fs('PATCH', '/osoby/' + KONTO.uid + '?' + maska(pola), {fields: doFs(pola)}); KONTO.osobaWyslana = KONTO.imie; zapiszKonto(); }
+ catch(e) { console.warn('katalog osób:', e.message); }
+}
+let OSOBY = [];
+async function wczytajOsoby(){
+ const z = await IDB.get('osoby'); if (z && Array.isArray(z.lista)) OSOBY = z.lista;
+ if (!navigator.onLine || (z && Date.now() - z.t < 3600000)) return;
+ try {
+  const l = []; let str = '';
+  do { const d = await fs('GET', '/osoby?pageSize=300' + (str ? '&pageToken=' + encodeURIComponent(str) : '')); for (const x of d.documents || []) { const o = zFs(x.fields); if (o.email) l.push({email: String(o.email).toLowerCase(), imie: o.imie || ''}); } str = d.nextPageToken; } while (str);
+  l.sort((a, b) => (a.imie || a.email).localeCompare(b.imie || b.email, 'pl')); OSOBY = l; await IDB.set('osoby', {t: Date.now(), lista: l});
+ } catch(e) { console.warn('osoby:', e.message); }
+}
+const imieOsoby = e => { const o = OSOBY.find(x => x.email === e) || (KONTO && KONTO.email === e ? {imie: KONTO.imie} : null); return o && o.imie ? o.imie : ''; };
 async function wyslijImie(){
  if (!KONTO || !KONTO.imieDoWyslania || !navigator.onLine) return;
  try {
   await fbPost(AUTH + 'update?key=' + FB.klucz, {idToken: await token(), displayName: KONTO.imie, returnSecureToken: false});
   const pola = {imie: KONTO.imie, email: KONTO.email}; await fs('PATCH', '/uzytkownicy/' + KONTO.uid + '?' + maska(pola), {fields: doFs(pola)});
+  await zglosOsobe();
   KONTO.imieDoWyslania = false; zapiszKonto();
  } catch(e) { console.warn('imię:', e.message); }
 }
@@ -1567,7 +1601,62 @@ const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'mi
 /* wydarzenia firmowe: kolekcja firmowe/{id} – czyta każdy zalogowany, zapisuje tylko administrator */
 const FIRMOWE = new Map();
 const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
-const doKal = () => zadania().concat(firmowe());
+const SPOTKANIA = new Map();
+const POLA_S = ['tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce', 'kolor', 'przyp', 'organizator', 'organizatorImie', 'uczestnicy', 'wszyscy', 'zmieniono', 'usuniete'];
+const mojeSpotkanie = w => !w.usuniete && w.data && KONTO && (w.uczestnicy || []).includes(KONTO.email);
+const spotkania = () => [...SPOTKANIA.values()].filter(mojeSpotkanie);
+const doKal = () => zadania().concat(firmowe(), spotkania());
+async function wczytajSpotkania(){ SPOTKANIA.clear(); if (!KONTO) return; for (const w of await IDB.zakres('s:' + KONTO.uid + ':')) if (w && w.id) SPOTKANIA.set(w.id, Object.assign(w, {spot: true})); }
+async function zapiszSpotkanie(w){
+ w.spot = true; w.typ = 'spotkanie'; w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
+ SPOTKANIA.set(w.id, w); await IDB.set('s:' + KONTO.uid + ':' + w.id, w); rysujOrg(); stanSync(); planujSync();
+}
+const doChmuryS = w => { const o = {}; for (const k of POLA_S) if (w[k] !== undefined) o[k] = w[k]; return o; };
+function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(), spot: true}; for (const k of POLA_S) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; return w; }
+let BEZ_INDEKSU = false;
+async function synchronizujSpotkania(uid){
+ const ja = KONTO.email, fb = [...SPOTKANIA.values()].filter(w => w.brudny && w.organizator === ja).map(w => Object.assign({}, w));
+ if (fb.length) {
+  await fs('POST', ':commit', {writes: fb.map(w => ({update: {name: FS_NAZWA + '/spotkania/' + w.id, fields: doFs(doChmuryS(w))}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}))});
+  for (const w of fb) { const t = SPOTKANIA.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set('s:' + uid + ':' + t.id, t); } }
+ }
+ const kursor = 'ss:' + uid; let od = ((await IDB.get(kursor)) || {}).od || '1970-01-01T00:00:00Z', zmiany = 0, nowe = [];
+ const mam = {fieldFilter: {field: {fieldPath: 'wszyscy'}, op: 'ARRAY_CONTAINS', value: {stringValue: ja}}};
+ for (;;) {
+  let r;
+  if (!BEZ_INDEKSU) {
+   try { r = await fs('POST', ':runQuery', {structuredQuery: {from: [{collectionId: 'spotkania'}], where: {compositeFilter: {op: 'AND', filters: [mam, {fieldFilter: {field: {fieldPath: 'zapisano'}, op: 'GREATER_THAN', value: {timestampValue: od}}}]}}, orderBy: [{field: {fieldPath: 'zapisano'}, direction: 'ASCENDING'}], limit: 300}}); }
+   catch(e) { if (e.status === 400 && /index/i.test(e.message)) { BEZ_INDEKSU = true; console.warn('spotkania: brak indeksu w Firestore – czytam wszystkie'); } else throw e; }
+  }
+  if (BEZ_INDEKSU) r = await fs('POST', ':runQuery', {structuredQuery: {from: [{collectionId: 'spotkania'}], where: mam}});
+  const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
+  for (const d of docs) {
+   const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
+   const w = zChmuryS(d), lok = SPOTKANIA.get(w.id);
+   if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
+   nowe.push([lok, w]); SPOTKANIA.set(w.id, w); await IDB.set('s:' + uid + ':' + w.id, w); zmiany++;
+  }
+  if (BEZ_INDEKSU || docs.length < 300) break;
+ }
+ await IDB.set(kursor, {od});
+ powiadomOSpotkaniach(nowe);
+ return zmiany;
+}
+/* powiadomienia o zaproszeniach, zmianach terminu i odwołaniu (tylko dla zaproszonych, nie dla organizatora) */
+function powiadomOSpotkaniach(lista){
+ const ja = KONTO.email, dzis = DZIS(), zapr = [];
+ for (const [stare, w] of lista) {
+  if (w.organizator === ja || !w.data || w.data < dzis) continue;
+  const kto = w.organizatorImie || w.organizator, kiedy = kiedyDzien(w.data) + (w.od && !w.cale ? ' o ' + w.od : '');
+  const bylem = stare && mojeSpotkanie(stare), jestem = mojeSpotkanie(w);
+  if (!stare && jestem) zapr.push(w);
+  else if (bylem && !jestem) powiadom((w.usuniete ? 'Odwołano spotkanie: ' : 'Usunięto Cię ze spotkania: ') + w.tytul, kto + ' · ' + kiedy, w.data, 'sp-' + w.id);
+  else if (stare && !bylem && jestem) zapr.push(w);
+  else if (jestem && (stare.data !== w.data || stare.od !== w.od || stare.miejsce !== w.miejsce)) powiadom('Zmiana w spotkaniu: ' + w.tytul, 'Nowy termin: ' + kiedy + (w.miejsce ? ' · ' + w.miejsce : '') + '\nOrganizator: ' + kto, w.data, 'sp-' + w.id);
+ }
+ if (zapr.length > 3) powiadom('Masz ' + zapr.length + ' nowe zaproszenia na spotkania', zapr.slice(0, 5).map(w => '• ' + kiedyDzien(w.data) + ' – ' + w.tytul).join('\n'), zapr[0].data, 'sp-wiele');
+ else for (const w of zapr) powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id);
+}
 async function wczytajFirmowe(){ FIRMOWE.clear(); for (const w of await IDB.zakres('f:')) if (w && w.id) FIRMOWE.set(w.id, Object.assign(w, {firm: true})); }
 async function zapiszFirmowe(w){
  w.firm = true; w.typ = 'firmowe'; w.autor = w.autor || (KONTO && KONTO.email) || ''; w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
@@ -1598,12 +1687,13 @@ async function zapiszWpis(w){
 }
 
 /* ---------- synchronizacja ---------- */
-let SYNC_TRWA = false, SYNC_T = 0, SYNC_STAN = '', SYNC_KIEDY = null;
+let SYNC_PONOW = false, SYNC_TRWA = false, SYNC_T = 0, SYNC_STAN = '', SYNC_KIEDY = null;
 function planujSync(ms){ clearTimeout(SYNC_T); SYNC_T = setTimeout(synchronizuj, ms == null ? 1500 : ms); }
 const doChmury = w => { const o = {}; for (const k of POLA_W) if (w[k] !== undefined) o[k] = w[k]; return o; };
 function zChmury(d){ const o = zFs(d.fields); const w = {id: d.name.split('/').pop()}; for (const k of POLA_W) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; return w; }
 async function synchronizuj(){
- if (!KONTO || !ODBLOKOWANE || SYNC_TRWA) return;
+ if (SYNC_TRWA) { SYNC_PONOW = true; return; }   /* trwa – powtórzymy zaraz po niej */
+ if (!KONTO || !ODBLOKOWANE) return;
  if (!navigator.onLine) { SYNC_STAN = 'offline'; stanSync(); return; }
  SYNC_TRWA = true; const uid = KONTO.uid; let zmiany = 0; SYNC_STAN = 'trwa'; stanSync();
  try {
@@ -1650,16 +1740,17 @@ async function synchronizuj(){
    }
    await IDB.set('fs:od', {od: fod});
   } catch(e) { console.warn('wydarzenia firmowe:', e.message); }
+  try { zmiany += await synchronizujSpotkania(uid); } catch(e) { console.warn('spotkania:', e.message); }
   SYNC_STAN = 'ok'; SYNC_KIEDY = new Date();
  } catch(e) { SYNC_STAN = e.siec ? 'offline' : 'blad'; console.warn('synchronizacja:', e.message); }
  finally {
   SYNC_TRWA = false; if (zmiany) rysujOrg(); stanSync();
-  if (SYNC_STAN === 'ok' && [...WPISY.values()].some(w => w.brudny)) planujSync(800);
+  if (SYNC_PONOW || (SYNC_STAN === 'ok' && [...WPISY.values()].some(w => w.brudny))) { SYNC_PONOW = false; planujSync(800); }
  }
 }
 function stanSync(){
  const el = $('#org-sync'); if (!el) return;
- const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length;
+ const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length + [...SPOTKANIA.values()].filter(w => w.brudny).length;
  let t, k = '';
  if (SYNC_STAN === 'trwa') { t = 'Zapisuję na koncie…'; k = 'praca'; }
  else if (n && (SYNC_STAN === 'offline' || !navigator.onLine)) { t = 'Bez internetu – zapisano na tym urządzeniu, wyślę na konto po połączeniu (' + n + ')'; k = 'uwaga'; }
@@ -1686,7 +1777,7 @@ $('#org-otworz').addEventListener('click', () => otworzOrg());
 $('#org-zamknij').addEventListener('click', zamknijOrg);
 
 function rysujOrg(){
- const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length;
+ const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length + spotkania().filter(w => w.data === DZIS()).length;
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
@@ -1698,6 +1789,11 @@ function rysujOrg(){
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
 function godziny(w){ return w.cale || !w.od ? 'Cały dzień' : w.od + (w.do ? '–' + w.do : ''); }
 function wierszZad(w, zData){
+ if (w.spot) {
+  const org = w.organizator === KONTO.email, n = (w.uczestnicy || []).length;
+  const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
+  return '<div class="wiersz spot" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'n') + '"></span><span class="firm-ik" aria-hidden="true">👥</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="spot-zn">Spotkanie</span> ' + info + '</small><small>' + (org ? 'Organizujesz · ' : 'Organizator: ' + esc(w.organizatorImie || w.organizator) + ' · ') + n + ' ' + (n === 1 ? 'osoba' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'osoby' : 'osób') + '</small></div></div>';
+ }
  if (w.firm) {
   const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
   return '<div class="wiersz firm" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-g"></span><span class="firm-ik" aria-hidden="true">🏢</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="firm-zn">Firmowe</span> ' + info + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
@@ -1718,7 +1814,7 @@ function rysujKal(){
   if (i === 35 && d.getMonth() !== mi) break;
   const l = (naDzien[s] || []).sort(porzadek);
   h += '<button type="button" class="dzien' + (d.getMonth() !== mi ? ' inny' : '') + (s === dzis ? ' dzis' : '') + (s === WYB ? ' wyb' : '') + ((d.getDay() + 6) % 7 > 4 ? ' weekend' : '') + '" data-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '"><span class="nr">' + d.getDate() + '</span>'
-   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + '">' + (w.firm ? '🏢 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
+   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + (w.spot ? ' spot' : '') + '">' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
    + (l.length > 3 ? '<span class="wiecej">+' + (l.length - 3) + '</span>' : '')
    + (l.length ? '<span class="kropki">' + l.slice(0, 4).map(w => '<i class="kol-' + esc(w.kolor || 'z') + '"></i>').join('') + '</span>' : '') + '</button>';
  }
@@ -1761,10 +1857,17 @@ function oknoWpisu(w, data){
  $('#w-od').value = EDW.od || ''; $('#w-do').value = EDW.do || ''; $('#w-miejsce').value = EDW.miejsce || ''; $('#w-prio').value = EDW.priorytet || 's';
  $('#w-opis').value = EDW.opis || ''; $('#w-zrob').checked = !!EDW.zrobione; wybierzKolor('w-kolory', EDW.kolor || 'z');
  $('#w-usun').hidden = !w; $('#w-usun').dataset.krok = ''; $('#w-usun').textContent = 'Usuń';
- const firm = !!(w && w.firm), adm = !!(KONTO && KONTO.admin), tylkoOdczyt = firm && !adm;
+ const firm = !!(w && w.firm), adm = !!(KONTO && KONTO.admin), spot = !!(w && w.spot), mojeSp = spot && w.organizator === KONTO.email;
+ const tylkoOdczyt = (firm && !adm) || (spot && !mojeSp);
+ UCZ = spot ? (w.uczestnicy || []).filter(e => e !== w.organizator) : []; $('#w-form').classList.toggle('spot', spot);
+ $('#w-ucz-szukaj').hidden = tylkoOdczyt; $('#w-ucz-uw').hidden = tylkoOdczyt; $('#w-ucz-pole').hidden = firm || (!w ? false : !spot && !!w.firm); $('#w-ucz-podp').hidden = true; $('#w-ucz-in').value = '';
  document.querySelectorAll('#w-form input, #w-form select, #w-form textarea, #w-kolory button').forEach(x => x.disabled = tylkoOdczyt);
  $('#w-firm').checked = firm; $('#w-firm').disabled = !!w; $('#w-firm-pole').hidden = !adm || (w && !firm);
- $('#w-firm-info').hidden = !tylkoOdczyt; $('#w-form').classList.toggle('firm', firm);
+ $('#w-firm-info').hidden = !(firm && tylkoOdczyt); $('#w-form').classList.toggle('firm', firm);
+ $('#w-spot-info').hidden = !(spot && !mojeSp); if (spot && !mojeSp) $('#w-spot-info').textContent = '👥 Spotkanie organizuje ' + (w.organizatorImie || w.organizator) + '. Zmiany może wprowadzać tylko organizator.';
+ rysujUcz(tylkoOdczyt, spot ? w.organizator : KONTO.email);
+ if (mojeSp) { $('#w-usun').textContent = 'Odwołaj spotkanie'; $('#w-tytul-okna').textContent = 'Edytuj spotkanie'; }
+ if (spot && !mojeSp) $('#w-tytul-okna').textContent = 'Spotkanie';
  $('#w-zapisz').hidden = tylkoOdczyt; if (tylkoOdczyt) $('#w-usun').hidden = true;
  if (firm) $('#w-tytul-okna').textContent = tylkoOdczyt ? 'Wydarzenie firmowe' : 'Edytuj wydarzenie firmowe';
  $('#w-przyp').dataset.wybrane = w && w.przyp ? '1' : ''; $('#w-kom').textContent = ''; pokazGodziny(); opcjePrzyp(EDW.przyp); if (tylkoOdczyt) $('#w-przyp').disabled = true; $('#okno-wpis').hidden = false; setTimeout(() => { if (!$('#okno-wpis').contains(document.activeElement)) $('#w-tytul').focus(); }, 30);
@@ -1783,9 +1886,48 @@ function opcjePrzyp(wart, zmiana){
 }
 $('#w-od').addEventListener('input', () => opcjePrzyp($('#w-przyp').value, true));
 $('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane = '1'; });
-$('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
+$('#w-firm').addEventListener('change', () => { $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
-$('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (o && (!d.value || d.value <= o)) { const [g, m] = o.split(':').map(Number); d.value = pad(Math.min(23, g + 1)) + ':' + pad(m); } });
+/* uczestnicy spotkania: lista zarejestrowanych osób + dowolny adres e-mail */
+let UCZ = [], PODP = [], PODP_I = 0;
+const poprawnyEmail = e => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]{2,}$/.test(e);
+function rysujUcz(tylkoOdczyt, org){
+ const chip = (e, o) => { const im = imieOsoby(e), zarej = OSOBY.some(x => x.email === e) || e === KONTO.email;
+  return '<span class="ucz' + (o ? ' ucz-org' : '') + (!zarej ? ' ucz-nowy' : '') + '" title="' + esc(e) + '">' + (im ? esc(im) + ' <small>' + esc(e) + '</small>' : esc(e)) + (o ? ' <small>· organizator</small>' : !zarej ? ' <small>· bez konta w Centrum</small>' : '') + (tylkoOdczyt || o ? '' : '<button type="button" data-ucz-usun="' + esc(e) + '" aria-label="Usuń ' + esc(e) + '">×</button>') + '</span>'; };
+ const lista = UCZ.length ? [chip(org || KONTO.email, true)].concat(UCZ.map(e => chip(e, false))) : [];
+ $('#w-ucz-lista').innerHTML = lista.join('');
+ const sp = UCZ.length > 0; $('#w-form').classList.toggle('spot', sp || $('#w-form').classList.contains('spot') && tylkoOdczyt);
+ if (!tylkoOdczyt && !EDW.spot && !EDW.firm) $('#w-tytul-okna').textContent = sp ? 'Nowe spotkanie' : (WPISY.has(EDW.id) ? 'Edytuj zadanie' : 'Nowe zadanie');
+}
+function dodajUcz(e){
+ e = String(e || '').trim().toLowerCase();
+ if (!poprawnyEmail(e)) { $('#w-kom').className = 'komunikat zle'; $('#w-kom').textContent = 'To nie wygląda na adres e-mail: ' + e; return false; }
+ if (e === KONTO.email) { $('#w-kom').className = 'komunikat'; $('#w-kom').textContent = 'Jako organizator jesteś na spotkaniu automatycznie.'; return false; }
+ if (!UCZ.includes(e)) UCZ.push(e);
+ $('#w-kom').textContent = ''; $('#w-ucz-in').value = ''; $('#w-ucz-podp').hidden = true; rysujUcz(false); return true;
+}
+function podpowiedzi(){
+ const q = $('#w-ucz-in').value.trim().toLowerCase(), el = $('#w-ucz-podp');
+ PODP = OSOBY.filter(o => o.email !== KONTO.email && !UCZ.includes(o.email) && (!q || (o.imie + ' ' + o.email).toLowerCase().includes(q))).slice(0, 8); PODP_I = 0;
+ if (!PODP.length && !(q && poprawnyEmail(q))) { el.hidden = true; return; }
+ el.innerHTML = PODP.map((o, i) => '<button type="button" class="' + (i === 0 ? 'akt' : '') + '" data-ucz-wybierz="' + esc(o.email) + '">' + esc(o.imie || o.email) + '<small>' + esc(o.email) + '</small></button>').join('')
+  + (q && poprawnyEmail(q) && !PODP.some(o => o.email === q) ? '<button type="button" data-ucz-wybierz="' + esc(q) + '">Dodaj adres: <b>' + esc(q) + '</b><small>osoba bez konta zobaczy spotkanie po założeniu konta tym adresem</small></button>' : '');
+ el.hidden = false;
+}
+$('#w-ucz-in').addEventListener('input', podpowiedzi);
+$('#w-ucz-in').addEventListener('focus', () => { wczytajOsoby().then(podpowiedzi); });
+$('#w-ucz-in').addEventListener('keydown', e => {
+ if (e.key === 'Enter' || e.key === ',' || e.key === ';') { e.preventDefault(); const q = $('#w-ucz-in').value.trim(); if (!q) return; const p = PODP[PODP_I]; dodajUcz(p && !poprawnyEmail(q.toLowerCase()) ? p.email : (poprawnyEmail(q.toLowerCase()) ? q : (p ? p.email : q))); }
+ else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!PODP.length) return; PODP_I = (PODP_I + (e.key === 'ArrowDown' ? 1 : PODP.length - 1)) % PODP.length; document.querySelectorAll('#w-ucz-podp button').forEach((b, i) => b.classList.toggle('akt', i === PODP_I)); }
+ else if (e.key === 'Escape') { $('#w-ucz-podp').hidden = true; e.stopPropagation(); }
+});
+$('#w-ucz-dodaj').addEventListener('click', () => { const q = $('#w-ucz-in').value.trim(); if (q) dodajUcz(poprawnyEmail(q.toLowerCase()) ? q : (PODP[0] ? PODP[0].email : q)); else { $('#w-ucz-in').focus(); } });
+document.addEventListener('click', e => {
+ const w = e.target.closest('[data-ucz-wybierz]'); if (w) { dodajUcz(w.dataset.uczWybierz); $('#w-ucz-in').focus(); return; }
+ const u = e.target.closest('[data-ucz-usun]'); if (u) { UCZ = UCZ.filter(x => x !== u.dataset.uczUsun); rysujUcz(false); return; }
+ if (!e.target.closest('#w-ucz-szukaj')) $('#w-ucz-podp').hidden = true;
+});
+$('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (o && (!d.value || d.value <= o)) { const [g, m] = o.split(':').map(Number); d.value = g >= 23 ? '23:59' : pad(g + 1) + ':' + pad(m); } });
 $('#w-bez').addEventListener('click', () => { $('#w-data').value = ''; pokazGodziny(); });
 $('#w-form').addEventListener('submit', async e => {
  e.preventDefault(); const kom = $('#w-kom');
@@ -1793,20 +1935,36 @@ $('#w-form').addEventListener('submit', async e => {
  const data = $('#w-data').value, cale = !data || $('#w-cale').checked, od = cale ? '' : $('#w-od').value, dd = cale ? '' : $('#w-do').value;
  const firm = EDW.firm || $('#w-firm').checked;
  if (firm && !(KONTO && KONTO.admin)) return;
+ if (EDW.spot && EDW.organizator !== KONTO.email) return;
+ const wpisany = $('#w-ucz-in').value.trim(); if (wpisany && !dodajUcz(poprawnyEmail(wpisany.toLowerCase()) ? wpisany : (PODP[0] ? PODP[0].email : wpisany))) return;
+ const spot = !firm && (EDW.spot || UCZ.length > 0);
+ if (spot && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Spotkanie musi mieć datę.'; return; }
  if (firm && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Wydarzenie firmowe musi mieć datę.'; return; }
  if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
  if (od && dd && dd < od) { kom.className = 'komunikat zle'; kom.textContent = 'Godzina zakończenia jest wcześniejsza niż rozpoczęcia.'; return; }
  Object.assign(EDW, {przyp: data ? $('#w-przyp').value : '', tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
  if (data && EDW.przyp !== 'brak') zapytajOPowiadomienia();
- if (firm) { delete EDW.zrobione; EDW.priorytet = 's'; await zapiszFirmowe(EDW); } else await zapiszWpis(EDW);
+ if (firm) { delete EDW.zrobione; EDW.priorytet = 's'; await zapiszFirmowe(EDW); }
+ else if (spot) {
+  const stareWszyscy = EDW.spot ? (SPOTKANIA.get(EDW.id) || {}).wszyscy || [] : [];
+  const sp = Object.assign({}, EDW, {organizator: KONTO.email, organizatorImie: KONTO.imie, uczestnicy: [KONTO.email].concat(UCZ.filter(e => e !== KONTO.email))});
+  sp.wszyscy = [...new Set(stareWszyscy.concat(sp.uczestnicy))];
+  if (!EDW.spot) {   /* zwykłe zadanie zamienione w spotkanie – przenosimy */
+   const st = WPISY.get(EDW.id); if (st) { st.usuniete = true; await zapiszWpis(st); }
+   sp.id = nowyId();
+  }
+  delete sp.zrobione; delete sp.priorytet; delete sp.typ; await zapiszSpotkanie(sp);
+ }
+ else await zapiszWpis(EDW);
  sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
- $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
+ $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : spot ? 'Zapisano spotkanie – zaproszeni (' + UCZ.length + ') dostaną powiadomienie' + (navigator.onLine ? '' : ' po połączeniu z internetem') : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
 });
 $('#w-usun').addEventListener('click', async () => {
  const b = $('#w-usun'); if (b.dataset.krok !== '1') { b.dataset.krok = '1'; b.textContent = 'Na pewno usunąć?'; return; }
  if (EDW.firm) { const f = FIRMOWE.get(EDW.id); if (f && KONTO.admin) { f.usuniete = true; await zapiszFirmowe(f); } }
+ else if (EDW.spot) { const f = SPOTKANIA.get(EDW.id); if (f && f.organizator === KONTO.email) { f.usuniete = true; await zapiszSpotkanie(f); } }
  else { const w = WPISY.get(EDW.id); if (w) { w.usuniete = true; await zapiszWpis(w); } }
- $('#okno-wpis').hidden = true; dymek(EDW.firm ? 'Usunięto wydarzenie firmowe (zniknie też u pracowników).' : 'Usunięto zadanie.');
+ $('#okno-wpis').hidden = true; dymek(EDW.firm ? 'Usunięto wydarzenie firmowe (zniknie też u pracowników).' : EDW.spot ? 'Odwołano spotkanie – uczestnicy dostaną powiadomienie.' : 'Usunięto zadanie.');
 });
 
 /* ---------- edycja notatki (zapis automatyczny) ---------- */
@@ -1869,8 +2027,8 @@ function sprawdzPrzypomnienia(){
  }
  if (rano.length) {
   const dzis = rano.filter(w => w.data === DZIS()).sort(porzadek), jutro = rano.filter(w => w.data !== DZIS()).sort(porzadek);
-  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
-  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
+  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
+  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
  }
  if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-400)));
 }
@@ -1918,7 +2076,7 @@ document.addEventListener('click', async e => {
  const f = e.target.closest('[data-fzad]'); if (f) { FILTR_ZAD = f.dataset.fzad; rysujZad(); return; }
  const ch = e.target.closest('[data-zrob]'); if (ch) { const w = WPISY.get(ch.dataset.zrob); if (w) { w.zrobione = ch.checked; await zapiszWpis(w); if (w.zrobione) dymek('Zrobione: ' + w.tytul); } return; }
  const d = e.target.closest('[data-dzien]'); if (d) { WYB = d.dataset.dzien; const x = zStr(WYB); if (x.getMonth() !== MIES_WID.getMonth()) MIES_WID = new Date(x.getFullYear(), x.getMonth(), 1); rysujKal(); if (window.innerWidth < 900) $('#kal-panel').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
- const w = e.target.closest('[data-wpis]'); if (w) { oknoWpisu(WPISY.get(w.dataset.wpis) || FIRMOWE.get(w.dataset.wpis)); return; }
+ const w = e.target.closest('[data-wpis]'); if (w) { oknoWpisu(WPISY.get(w.dataset.wpis) || FIRMOWE.get(w.dataset.wpis) || SPOTKANIA.get(w.dataset.wpis)); return; }
  const n = e.target.closest('[data-notatka]'); if (n) { oknoNotatki(WPISY.get(n.dataset.notatka)); return; }
  if (e.target.closest('#kal-pop')) { MIES_WID = new Date(MIES_WID.getFullYear(), MIES_WID.getMonth() - 1, 1); rysujKal(); return; }
  if (e.target.closest('#kal-nast')) { MIES_WID = new Date(MIES_WID.getFullYear(), MIES_WID.getMonth() + 1, 1); rysujKal(); return; }
