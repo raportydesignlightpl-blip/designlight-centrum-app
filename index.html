@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 10:50')) return;
+ if (!h || !v || !(v > '2026-12-02 12:08')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -320,6 +320,50 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
 #w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+.narzedzie-pasek .wstecz{order:-1;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);gap:4px;padding:6px 14px 6px 8px;min-height:40px}
+.narzedzie-pasek .wstecz:hover{background:rgba(255,255,255,.18)}.narzedzie-pasek .wstecz svg{width:20px;height:20px}
+.narzedzie-pasek .wstecz + b{flex:1}
+.org-pasek .org-sync{margin-left:auto}
+/* Moja przestrzeń – inny charakter niż lista narzędzi */
+.org.na-starcie{background:#E9ECF1}
+.org.na-starcie .org-pasek{background:#26262A}
+.start-hero{background:linear-gradient(135deg,#2E2E32 0%,#45454A 60%,#58585A 100%);color:#fff;border-radius:28px;padding:28px 30px;margin-bottom:20px;position:relative;overflow:hidden}
+.start-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(252,234,13,.35),rgba(252,234,13,0) 70%)}
+.start-hero h2{margin:4px 0 14px;font-size:30px;font-weight:700;letter-spacing:-.01em}
+.start-data{margin:0;color:#D6D6D8;font-size:15px}
+.start-chipy{display:flex;flex-wrap:wrap;gap:8px}
+.start-chipy button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.start-chipy button b{color:var(--zolty);margin-right:4px}
+.start-chipy button:hover{background:rgba(255,255,255,.2)}
+.widgety{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.widget{background:#fff;border-radius:24px;padding:18px 18px 16px;box-shadow:0 2px 0 rgba(0,0,0,.03),0 10px 30px rgba(30,30,40,.07);display:flex;flex-direction:column;min-width:0}
+.widget header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.widget h3{margin:0;font-size:17px;font-weight:700;margin-right:auto}
+.widget header .link{font-size:13.5px}
+.w-ik{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+.ik-kal{background:#FFF4A0}.ik-nad{background:#D9E7F6}.ik-zad{background:#D6EFE1}.ik-not{background:#F3E3F7}
+.w-kal{grid-column:span 2;grid-row:span 2}
+.w-stopka{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.mini-mies{font-size:14.5px;min-width:130px;text-align:center}
+.mini-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mini-kal .dn{font-size:11.5px;color:var(--cichy);text-align:center;font-weight:700;padding-bottom:2px}
+.mini-kal button{aspect-ratio:1/0.82;border:0;border-radius:12px;background:#F5F6F8;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--tekst);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.mini-kal button:hover{background:#ECEEF2}.mini-kal button.inny{opacity:.35}
+.mini-kal button.dzis{background:var(--zolty)}
+.mini-kal .kr{display:flex;gap:2px;height:6px}.mini-kal .kr i{width:6px;height:6px;border-radius:50%}
+.w-lista{display:grid;gap:6px;min-width:0}
+.w-poz{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:14px;background:#F7F8FA;cursor:pointer;border:0;text-align:left;font-family:inherit;color:inherit;width:100%}
+.w-poz:hover{background:#EEF0F4}
+.w-poz .kiedy{flex:none;width:58px;font-size:12.5px;color:var(--cichy);line-height:1.3}.w-poz .kiedy b{display:block;color:var(--tekst);font-size:13.5px}
+.w-poz .co{min-width:0;flex:1}.w-poz .co b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.w-poz .co small{color:var(--cichy);font-size:12.5px}
+.w-poz input{width:20px;height:20px;accent-color:var(--ok);margin:1px 0 0;flex:none}
+.w-poz.ok .co b{text-decoration:line-through;color:var(--cichy)}
+.w-szybko{min-width:0;margin-bottom:10px;flex:none}.w-szybko input{min-height:42px;font-size:15px}
+.w-notatki{display:grid;gap:8px}
+.w-notatki button{border:0;border-left:5px solid #F2DD00;background:#FBFAF4;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+.w-notatki button b{display:block;font-size:14.5px}.w-notatki button small{color:var(--cichy);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-pusto{color:var(--cichy);font-size:14px;padding:10px 4px}
+@media(max-width:1000px){.widgety{grid-template-columns:repeat(2,minmax(0,1fr))}.w-kal{grid-column:span 2;grid-row:auto}}
+@media(max-width:640px){.widgety{grid-template-columns:minmax(0,1fr)}.w-kal{grid-column:auto}.start-hero{padding:22px 20px;border-radius:22px}.start-hero h2{font-size:24px}.narzedzie-pasek .wstecz span{display:none}.narzedzie-pasek .wstecz{padding:6px 8px}}
 .czasy{display:flex;flex-wrap:wrap;gap:6px}.czasy .filtr{min-height:36px;padding:5px 12px;font-size:13.5px}
 .ucz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ucz-chips:empty{display:none}
 .ucz{display:inline-flex;align-items:center;gap:6px;background:#E9EFF7;color:var(--tekst);border-radius:999px;padding:4px 6px 4px 12px;font-size:13.5px;max-width:100%}
@@ -349,7 +393,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <body>
 <header class="pasek"><div class="pasek-in">
  <a class="logo" href="#" aria-label="DesignLight – Centrum narzędzi"><span id="sygnet"></span><span><b>Design</b><i>Light</i><small>Centrum narzędzi</small></span></a>
- <button class="btn btn-ciemny" id="org-otworz" type="button" title="Mój kalendarz, zadania i notatki" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="t-dl">Mój kalendarz</span><span class="licz" id="org-licz" hidden></span></button>
+ <button class="btn btn-ciemny" id="org-otworz" type="button" title="Moja przestrzeń: kalendarz, zadania, notatki i spotkania" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="t-dl">Moja przestrzeń</span><span class="licz" id="org-licz" hidden></span></button>
  <button class="btn btn-ciemny odswiez" id="odswiez" type="button" title="Sprawdź i pobierz nowe wersje narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span class="t-dl">Odśwież</span></button>
  <button class="btn btn-ciemny ja" id="ja" type="button" title="Ustawienia konta" hidden><span class="awatar" id="ja-lit"></span><span class="t-dl" id="ja-imie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
@@ -509,9 +553,33 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 
 <!-- mój kalendarz -->
 <div class="org" id="org" hidden>
- <div class="narzedzie-pasek org-pasek"><b>Mój kalendarz</b><span class="org-sync stan" id="org-sync"></span><button class="btn btn-z" id="org-zamknij" type="button"><span class="ik" aria-hidden="true">←</span><span class="t-dl">Wróć do Centrum</span><span class="t-kr">Centrum</span></button></div>
+ <div class="narzedzie-pasek org-pasek"><button class="btn wstecz" id="org-zamknij" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="org-wstecz-t">Centrum</span></button><b id="org-tytul">Moja przestrzeń</b><span class="org-sync stan" id="org-sync"></span></div>
  <div class="org-tresc"><div class="org-in">
-  <div class="zakl org-zakl" role="tablist"><button type="button" data-zak="kal">Kalendarz</button><button type="button" data-zak="zad">Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="not">Notatki</button></div>
+  <section id="zk-start" class="start">
+   <div class="start-hero"><div><p class="start-data" id="start-data"></p><h2 id="start-witaj"></h2><div class="start-chipy" id="start-chipy"></div></div></div>
+   <div class="widgety">
+    <article class="widget w-kal">
+     <header><span class="w-ik ik-kal">📅</span><h3>Kalendarz</h3><button type="button" class="ikb" id="mini-pop" aria-label="Poprzedni miesiąc">‹</button><b class="mini-mies" id="mini-mies"></b><button type="button" class="ikb" id="mini-nast" aria-label="Następny miesiąc">›</button></header>
+     <div class="mini-kal" id="mini-kal"></div>
+     <div class="w-stopka"><button type="button" class="btn btn-z" id="start-kal">Otwórz kalendarz</button><button type="button" class="btn btn-j" id="start-dodaj">+ Dodaj wpis</button></div>
+    </article>
+    <article class="widget w-nad">
+     <header><span class="w-ik ik-nad">⏰</span><h3>Najbliższe 7 dni</h3></header>
+     <div class="w-lista" id="start-nad"></div>
+    </article>
+    <article class="widget w-zad">
+     <header><span class="w-ik ik-zad">✅</span><h3>Do zrobienia</h3><button type="button" class="link" data-zak="zad">Wszystkie</button></header>
+     <form class="szybko w-szybko" id="start-szybko"><input id="start-szybko-t" maxlength="140" placeholder="Dodaj zadanie i naciśnij Enter…" aria-label="Nowe zadanie"><button class="btn btn-z" type="submit">Dodaj</button></form>
+     <div class="w-lista" id="start-zad"></div>
+    </article>
+    <article class="widget w-not">
+     <header><span class="w-ik ik-not">📝</span><h3>Notatki</h3><button type="button" class="link" data-zak="not">Wszystkie</button></header>
+     <div class="w-notatki" id="start-not"></div>
+     <div class="w-stopka"><button type="button" class="btn btn-j" id="start-not-dodaj">+ Nowa notatka</button></div>
+    </article>
+   </div>
+  </section>
+  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal">Kalendarz</button><button type="button" data-zak="zad">Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="not">Notatki</button></div>
 
   <section id="zk-kal" class="kal">
    <div class="karta">
@@ -587,7 +655,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 <div class="dymek" id="dymek" role="status" hidden></div>
 
 <div class="narzedzie-okno" id="okno-narzedzie" hidden>
- <div class="narzedzie-pasek"><b id="n-tytul"></b><button class="btn btn-ciemny odswiez" id="n-odswiez" type="button" title="Pobierz najnowszą wersję tego narzędzia i otwórz je od nowa"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></span><span class="t-dl">Odśwież</span></button><a class="btn btn-ciemny" id="n-osobne" target="_blank" rel="noopener" hidden title="Otwórz w osobnym oknie"><span class="ik" aria-hidden="true">↗</span><span class="t-dl">Otwórz w osobnym oknie</span></a><button class="btn btn-z" data-zamknij-narz title="Wróć do Centrum"><span class="ik" aria-hidden="true">←</span><span class="t-dl">Wróć do Centrum</span><span class="t-kr">Centrum</span></button></div>
+ <div class="narzedzie-pasek"><button class="btn wstecz" data-zamknij-narz type="button" title="Wróć do Centrum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Centrum</span></button><b id="n-tytul"></b><button class="btn btn-ciemny odswiez" id="n-odswiez" type="button" title="Pobierz najnowszą wersję tego narzędzia i otwórz je od nowa"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></span><span class="t-dl">Odśwież</span></button><a class="btn btn-ciemny" id="n-osobne" target="_blank" rel="noopener" hidden title="Otwórz w osobnym oknie"><span class="ik" aria-hidden="true">↗</span><span class="t-dl">Otwórz w osobnym oknie</span></a></div>
  <iframe id="n-ramka" title="Narzędzie" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
  <div class="laduje" id="n-laduje" hidden>Wczytuję narzędzie…</div>
 </div>
@@ -1251,7 +1319,7 @@ document.addEventListener('click', e => {
  if (e.target.classList.contains('tlo-okna') && !e.target.classList.contains('staly')) zamknijOkna();
 });
 document.addEventListener('keydown', e => {
- if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); else if (!$('#org').hidden) zamknijOrg(); }
+ if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); else if (!$('#org').hidden) wsteczOrg(); }
  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.kafel[data-narz]')) { e.preventDefault(); e.target.click(); }
 });
 $('#szukaj').addEventListener('input', rysuj);
@@ -1283,7 +1351,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 10:50';
+const WERSJA_APP = '2026-12-02 12:08';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1770,15 +1838,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) plan
 window.addEventListener('focus', () => planujSync(300));   /* przełączenie na okno Centrum – sprawdź nowe zaproszenia */
 
 /* ---------- widok ---------- */
-let ZAK = 'kal', MIES_WID = null, WYB = null, FILTR_ZAD = 'otwarte';
+let ZAK = 'start', MIES_WID = null, MIES_MINI = null, WYB = null, FILTR_ZAD = 'otwarte';
 function otworzOrg(zak){
  if (!ODBLOKOWANE) return;
- if (zak) ZAK = zak; if (!MIES_WID) { const d = new Date(); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); } if (!WYB) WYB = DZIS();
+ ZAK = zak || 'start'; if (!MIES_WID) { const d = new Date(); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); } if (!WYB) WYB = DZIS();
  $('#org').hidden = false; document.body.classList.add('org-otwarty'); rysujOrg(); planujSync(200);
 }
 function zamknijOrg(){ $('#org').hidden = true; document.body.classList.remove('org-otwarty'); }
 $('#org-otworz').addEventListener('click', () => otworzOrg());
-$('#org-zamknij').addEventListener('click', zamknijOrg);
+function wsteczOrg(){ if (ZAK !== 'start') { ZAK = 'start'; rysujOrg(); $('.org-tresc').scrollTop = 0; } else zamknijOrg(); }
+$('#org-zamknij').addEventListener('click', wsteczOrg);
 
 function rysujOrg(){
  const dzis = zadania().filter(w => !w.zrobione && w.data && w.data <= DZIS()).length + firmowe().filter(w => w.data === DZIS()).length + spotkania().filter(w => w.data === DZIS()).length;
@@ -1786,8 +1855,11 @@ function rysujOrg(){
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
  $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not';
+ const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
+ $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
- if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
+ if (start) rysujStart(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
@@ -1808,6 +1880,51 @@ function wierszZad(w, zData){
  const info = [zData && w.data ? '<span class="' + (zal ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (zal ? ' · po terminie' : '') + '</span>' : '', w.data ? esc(godziny(w)) : '', w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.priorytet === 'w' ? '<span class="prio-w">● wysoki priorytet</span>' : '', w.data && !w.zrobione && w.przyp !== 'brak' ? '<span class="dzwonek" title="Przypomnienie: ' + esc(opisPrzyp(w)) + '">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
  return '<div class="wiersz' + (w.zrobione ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><input type="checkbox" class="ch" data-zrob="' + esc(w.id) + '"' + (w.zrobione ? ' checked' : '') + ' aria-label="Zrobione"><div class="t"><b>' + esc(w.tytul) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
 }
+/* ---------- Moja przestrzeń: widgety ---------- */
+function rysujStart(){
+ const t = new Date(), g = t.getHours(), dzis = DZIS(), imie = ((KONTO && KONTO.imie) || '').split(' ')[0];
+ const dt = t.toLocaleDateString('pl-PL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); $('#start-data').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+ $('#start-witaj').textContent = (g < 5 || g >= 18 ? 'Dobry wieczór' : 'Dzień dobry') + (imie ? ', ' + imie : '') + '!';
+ const kal = doKal(), naDzis = kal.filter(w => w.data === dzis && !w.zrobione), zal = zadania().filter(w => !w.zrobione && w.data && w.data < dzis);
+ const tydz = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7)), spTydz = spotkania().filter(w => w.data >= dzis && w.data <= tydz);
+ const otw = zadania().filter(w => !w.zrobione).length;
+ $('#start-chipy').innerHTML = '<button type="button" data-start-dzien="' + dzis + '"><b>' + naDzis.length + '</b>na dziś</button>' + (zal.length ? '<button type="button" data-zak="zad"><b>' + zal.length + '</b>po terminie</button>' : '') + '<button type="button" data-zak="zad"><b>' + otw + '</b>do zrobienia</button>' + (spTydz.length ? '<button type="button" data-start-dzien="' + spTydz.sort((a, b) => a.data.localeCompare(b.data))[0].data + '"><b>' + spTydz.length + '</b>' + (spTydz.length === 1 ? 'spotkanie' : 'spotkania') + ' w tym tygodniu</button>' : '');
+ /* mini kalendarz */
+ if (!MIES_MINI) MIES_MINI = new Date(t.getFullYear(), t.getMonth(), 1);
+ const m = MIES_MINI, mi = m.getMonth(), st = new Date(m.getFullYear(), mi, 1 - ((m.getDay() + 6) % 7));
+ $('#mini-mies').textContent = MIES[mi] + ' ' + m.getFullYear();
+ const naD = {}; for (const w of kal) if (w.data) (naD[w.data] = naD[w.data] || []).push(w);
+ let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
+ for (let i = 0; i < 42; i++) {
+  const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), s = dStr(d); if (i === 35 && d.getMonth() !== mi) break;
+  const l = naD[s] || [];
+  h += '<button type="button" class="' + (d.getMonth() !== mi ? 'inny ' : '') + (s === dzis ? 'dzis' : '') + '" data-start-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '">' + d.getDate() + '<span class="kr">' + l.slice(0, 3).map(w => '<i class="kol-' + esc(w.firm ? 'g' : w.spot ? 'n' : (w.kolor || 'z')) + '"></i>').join('') + '</span></button>';
+ }
+ $('#mini-kal').innerHTML = h;
+ /* najbliższe 7 dni */
+ const nad = kal.filter(w => w.data >= dzis && w.data <= tydz && !w.zrobione).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b)).slice(0, 7);
+ $('#start-nad').innerHTML = nad.length ? nad.map(w => '<button type="button" class="w-poz" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? esc(w.od) : 'cały dzień') + '</span><span class="co"><b>' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + esc(w.tytul) + '</b>' + (w.miejsce ? '<small>📍 ' + esc(w.miejsce) + '</small>' : '') + '</span></button>').join('') : '<div class="w-pusto">Nic w najbliższym tygodniu.</div>';
+ /* do zrobienia */
+ const zad = zadania().filter(w => !w.zrobione).sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || porzadek(a, b)).slice(0, 6);
+ $('#start-zad').innerHTML = zad.length ? zad.map(w => '<div class="w-poz" data-wpis="' + esc(w.id) + '"><input type="checkbox" data-zrob="' + esc(w.id) + '" aria-label="Zrobione"><span class="co"><b>' + esc(w.tytul) + '</b>' + (w.data ? '<small class="' + (w.data < dzis ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + '</small>' : '') + '</span></div>').join('') : '<div class="w-pusto">Wszystko zrobione 🎉</div>';
+ /* notatki */
+ const not = aktywne().filter(w => w.typ === 'notatka').sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
+ $('#start-not').innerHTML = not.length ? not.map(w => '<button type="button" class="kol-b-' + esc(w.kolor || 'z') + '" data-notatka="' + esc(w.id) + '"><b>' + (w.przypiete ? '📌 ' : '') + esc(w.tytul || 'Bez tytułu') + '</b><small>' + esc((w.tresc || '').replace(/\s+/g, ' ').slice(0, 90)) + '</small></button>').join('') : '<div class="w-pusto">Brak notatek.</div>';
+}
+document.addEventListener('click', e => {
+ if (!e.target.closest('#zk-start')) return;
+ const d = e.target.closest('[data-start-dzien]'); if (d) { pokazDzien(d.dataset.startDzien); return; }
+ if (e.target.closest('#mini-pop')) { MIES_MINI = new Date(MIES_MINI.getFullYear(), MIES_MINI.getMonth() - 1, 1); rysujStart(); }
+ else if (e.target.closest('#mini-nast')) { MIES_MINI = new Date(MIES_MINI.getFullYear(), MIES_MINI.getMonth() + 1, 1); rysujStart(); }
+ else if (e.target.closest('#start-kal')) { ZAK = 'kal'; rysujOrg(); }
+ else if (e.target.closest('#start-dodaj')) oknoWpisu(null, DZIS());
+ else if (e.target.closest('#start-not-dodaj')) oknoNotatki(null);
+});
+$('#start-szybko').addEventListener('submit', async e => {
+ e.preventDefault(); const i = $('#start-szybko-t'), t = i.value.trim(); if (!t) return;
+ await zapiszWpis({id: nowyId(), typ: 'zadanie', tytul: t, data: '', cale: true, od: '', do: '', miejsce: '', priorytet: 's', kolor: 'z', opis: '', zrobione: false});
+ i.value = ''; i.focus();
+});
 function rysujKal(){
  const m = MIES_WID, rok = m.getFullYear(), mi = m.getMonth();
  $('#kal-tytul').textContent = MIES[mi] + ' ' + rok;
