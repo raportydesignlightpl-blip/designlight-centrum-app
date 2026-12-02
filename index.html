@@ -10,7 +10,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 10:39')) return;
+ if (!h || !v || !(v > '2026-12-02 10:50')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1283,7 +1283,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 10:39';
+const WERSJA_APP = '2026-12-02 10:50';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1502,7 +1502,8 @@ async function zglosOsobe(){   /* katalog osób do zapraszania na spotkania: imi
 let OSOBY = [];
 async function wczytajOsoby(){
  const z = await IDB.get('osoby'); if (z && Array.isArray(z.lista)) OSOBY = z.lista;
- if (!navigator.onLine || (z && Date.now() - z.t < 3600000)) return;
+ if (!navigator.onLine || (z && Date.now() - z.t < 10 * 60000 && !wczytajOsoby.wymus)) return;
+ wczytajOsoby.wymus = false;
  try {
   const l = []; let str = '';
   do { const d = await fs('GET', '/osoby?pageSize=300' + (str ? '&pageToken=' + encodeURIComponent(str) : '')); for (const x of d.documents || []) { const o = zFs(x.fields); if (o.email) l.push({email: String(o.email).toLowerCase(), imie: o.imie || ''}); } str = d.nextPageToken; } while (str);
@@ -1689,7 +1690,7 @@ async function zapiszWpis(w){
 }
 
 /* ---------- synchronizacja ---------- */
-let SYNC_PONOW = false, SYNC_TRWA = false, SYNC_T = 0, SYNC_STAN = '', SYNC_KIEDY = null;
+let SYNC_BLAD_SP = false, SYNC_PONOW = false, SYNC_TRWA = false, SYNC_T = 0, SYNC_STAN = '', SYNC_KIEDY = null;
 function planujSync(ms){ clearTimeout(SYNC_T); SYNC_T = setTimeout(synchronizuj, ms == null ? 1500 : ms); }
 const doChmury = w => { const o = {}; for (const k of POLA_W) if (w[k] !== undefined) o[k] = w[k]; return o; };
 function zChmury(d){ const o = zFs(d.fields); const w = {id: d.name.split('/').pop()}; for (const k of POLA_W) if (o[k] !== undefined && o[k] !== null) w[k] = o[k]; return w; }
@@ -1742,8 +1743,8 @@ async function synchronizuj(){
    }
    await IDB.set('fs:od', {od: fod});
   } catch(e) { console.warn('wydarzenia firmowe:', e.message); }
-  try { zmiany += await synchronizujSpotkania(uid); } catch(e) { console.warn('spotkania:', e.message); }
-  SYNC_STAN = 'ok'; SYNC_KIEDY = new Date();
+  try { zmiany += await synchronizujSpotkania(uid); } catch(e) { console.warn('spotkania:', e.message); if (!e.siec) SYNC_BLAD_SP = true; }
+  SYNC_STAN = SYNC_BLAD_SP ? 'blad' : 'ok'; SYNC_BLAD_SP = false; SYNC_KIEDY = new Date();
  } catch(e) { SYNC_STAN = e.siec ? 'offline' : 'blad'; console.warn('synchronizacja:', e.message); }
  finally {
   SYNC_TRWA = false; if (zmiany) rysujOrg(); stanSync();
@@ -1766,6 +1767,7 @@ window.addEventListener('online', () => planujSync(300));
 window.addEventListener('offline', () => { if (SYNC_STAN !== 'trwa') SYNC_STAN = 'offline'; stanSync(); });
 setInterval(() => synchronizuj(), 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) planujSync(300); });
+window.addEventListener('focus', () => planujSync(300));   /* przełączenie na okno Centrum – sprawdź nowe zaproszenia */
 
 /* ---------- widok ---------- */
 let ZAK = 'kal', MIES_WID = null, WYB = null, FILTR_ZAD = 'otwarte';
@@ -1908,6 +1910,7 @@ function dodajUcz(e){
  if (!poprawnyEmail(e)) { $('#w-kom').className = 'komunikat zle'; $('#w-kom').textContent = 'To nie wygląda na adres e-mail: ' + e; return false; }
  if (e === KONTO.email) { $('#w-kom').className = 'komunikat'; $('#w-kom').textContent = 'Jako organizator jesteś na spotkaniu automatycznie.'; return false; }
  if (!UCZ.includes(e)) UCZ.push(e);
+ if (!OSOBY.some(o => o.email === e)) { wczytajOsoby.wymus = true; wczytajOsoby().then(() => rysujUcz(false)); }   /* może założył konto przed chwilą */
  $('#w-kom').textContent = ''; $('#w-ucz-in').value = ''; $('#w-ucz-podp').hidden = true; rysujUcz(false); return true;
 }
 function podpowiedzi(){
