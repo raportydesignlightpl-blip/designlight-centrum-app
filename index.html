@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 15:13')) return;
+ if (!h || !v || !(v > '2026-12-02 16:01')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1645,12 +1645,12 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 15:13';
+const WERSJA_APP = '2026-12-02 16:01';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
 const FS_NAZWA = 'projects/' + FB.projekt + '/databases/(default)/documents';
-const BLEDY = {EMAIL_EXISTS: 'Konto z tym adresem już istnieje – zaloguj się w zakładce „Mam konto”.', INVALID_LOGIN_CREDENTIALS: 'Zły e-mail albo hasło.', INVALID_PASSWORD: 'Zły e-mail albo hasło.', EMAIL_NOT_FOUND: 'Nie ma konta z tym adresem.', INVALID_EMAIL: 'Niepoprawny adres e-mail.', USER_DISABLED: 'To konto jest wyłączone. Skontaktuj się z administratorem.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Zbyt wiele prób. Spróbuj za kilka minut.', WEAK_PASSWORD: 'Hasło musi mieć co najmniej 6 znaków.', OPERATION_NOT_ALLOWED: 'Zakładanie kont jest wyłączone w Firebase – daj znać administratorowi.', ADMIN_ONLY_OPERATION: 'Zakładanie kont jest wyłączone w Firebase – daj znać administratorowi.', CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Zaloguj się ponownie i spróbuj jeszcze raz.', TOKEN_EXPIRED: 'Sesja wygasła – zaloguj się ponownie.', INVALID_REFRESH_TOKEN: 'Sesja wygasła – zaloguj się ponownie.', USER_NOT_FOUND: 'To konto zostało usunięte.'};
+const BLEDY = {TOO_MANY_ATTEMPTS_TRY_LATER: 'Za dużo prób – spróbuj ponownie za kilka minut.', EMAIL_EXISTS: 'Konto z tym adresem już istnieje – zaloguj się w zakładce „Mam konto”.', INVALID_LOGIN_CREDENTIALS: 'Zły e-mail albo hasło.', INVALID_PASSWORD: 'Zły e-mail albo hasło.', EMAIL_NOT_FOUND: 'Nie ma konta z tym adresem.', INVALID_EMAIL: 'Niepoprawny adres e-mail.', USER_DISABLED: 'To konto jest wyłączone. Skontaktuj się z administratorem.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Zbyt wiele prób. Spróbuj za kilka minut.', WEAK_PASSWORD: 'Hasło musi mieć co najmniej 6 znaków.', OPERATION_NOT_ALLOWED: 'Zakładanie kont jest wyłączone w Firebase – daj znać administratorowi.', ADMIN_ONLY_OPERATION: 'Zakładanie kont jest wyłączone w Firebase – daj znać administratorowi.', CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Zaloguj się ponownie i spróbuj jeszcze raz.', TOKEN_EXPIRED: 'Sesja wygasła – zaloguj się ponownie.', INVALID_REFRESH_TOKEN: 'Sesja wygasła – zaloguj się ponownie.', USER_NOT_FOUND: 'To konto zostało usunięte.'};
 function opisBledu(e){ if (e.siec) return 'Brak połączenia z internetem.'; const k = Object.keys(BLEDY).find(x => String(e.message).includes(x)); return k ? BLEDY[k] : 'Nie udało się (' + e.message + ').'; }
 const fbPost = (url, cialo) => fbJson(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cialo)});
 
@@ -1696,7 +1696,7 @@ async function skrotPinu(pin, sol){ const k = await crypto.subtle.importKey('raw
 const PROBY_PIN = 5;
 let bTryb = 'logowanie', bZakl = 'mam';
 function bramka(tryb, kom, typ){
- bTryb = tryb; ODBLOKOWANE = false; $('#bramka').hidden = false; document.body.classList.add('zablokowane');
+ bTryb = tryb; ODBLOKOWANE = false; $('#bramka').hidden = false; document.body.classList.add('zablokowane'); delete $('#bramka').dataset.weryf;
  const w = $('#b-widok'), off = !navigator.onLine;
  if (tryb === 'logowanie') {
   const nowe = bZakl === 'nowe';
@@ -1710,9 +1710,15 @@ function bramka(tryb, kom, typ){
    + (off ? '<p class="b-uwaga">Brak internetu. Pierwsze logowanie na tym urządzeniu wymaga połączenia – potem Centrum działa też offline.</p>' : '')
    + '<button class="btn btn-z b-pelny" id="b-ok" type="submit">' + (nowe ? 'Załóż konto' : 'Zaloguj się') + '</button>'
    + (nowe ? '' : '<div class="linki"><button type="button" class="link" id="b-reset">Nie pamiętam hasła</button></div>')
-   + '<p class="b-drobne">Nie pamiętasz, jakiego e-maila użyłeś? Zapytaj administratora Centrum – widzi listę kont.</p></form>';
+   + '<p class="b-drobne">' + (nowe ? 'Konto może założyć tylko pracownik z adresem ' + FIRMA + '. ' : '') + 'Nie pamiętasz, jakiego e-maila użyłeś? Zapytaj administratora Centrum – widzi listę kont.</p></form>';
   const em = $('#b-email'); em.value = (KONTO && KONTO.email) || pam.czytaj('dl_centrum_ost_email') || '';
   setTimeout(() => document.querySelector('.bramka-karta').contains(document.activeElement) || (nowe ? $('#b-imie') : em.value ? $('#b-haslo') : em).focus(), 30);
+ } else if (tryb === 'weryfikacja') {
+  w.innerHTML = '<h2 class="b-tytul">Potwierdź swój e-mail</h2><p class="pod">Na adres <b>' + esc(KONTO.email) + '</b> wysłaliśmy link. Otwórz go w poczcie (sprawdź też SPAM), a potem wróć tutaj i kliknij przycisk poniżej. To jednorazowe – dzięki temu do Centrum wchodzą tylko pracownicy firmy.</p>'
+   + '<form id="b-form" novalidate><div class="komunikat" id="b-kom" role="status"></div><button class="btn btn-z b-pelny" id="b-ok" type="submit">Potwierdziłem – dalej</button>'
+   + '<div class="linki"><button type="button" class="link" id="b-link-znow">Wyślij link ponownie</button><button type="button" class="link" id="b-inne">To nie moje konto</button></div></form>';
+  $('#bramka').dataset.weryf = '1';
+  setTimeout(() => document.querySelector('.bramka-karta').contains(document.activeElement) || $('#b-ok').focus(), 30);
  } else if (tryb === 'nowy-pin') {
   w.innerHTML = '<h2 class="b-tytul">Ustaw PIN</h2><p class="pod">Przy kolejnych uruchomieniach wpiszesz tylko PIN (4–6 cyfr). Działa też bez internetu.</p>'
    + '<form id="b-form" novalidate><div class="pole pin"><label for="b-pin">PIN</label><input id="b-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>'
@@ -1729,12 +1735,31 @@ function bramka(tryb, kom, typ){
  }
  if (kom) { const k = $('#b-kom'); k.className = 'komunikat ' + (typ || 'zle'); k.textContent = kom; }
 }
+/* ---------- tylko pracownicy firmy: adres @designlight.pl potwierdzony linkiem z poczty ---------- */
+const FIRMA = '@designlight.pl', firmowy = e => String(e || '').toLowerCase().endsWith(FIRMA);
+let PO_WERYF = 'logowanie';
+async function czyZweryfikowany(){ const t = await token(); const d = await fbPost(AUTH + 'lookup?key=' + FB.klucz, {idToken: t}); return !!(d.users && d.users[0] && d.users[0].emailVerified); }
+async function wyslijLinkWeryfikacji(wymus){
+ if (!wymus && KONTO.linkT && Date.now() - KONTO.linkT < 10 * 60000) return;
+ const t = await token(); await fbPost(AUTH + 'sendOobCode?key=' + FB.klucz, {requestType: 'VERIFY_EMAIL', idToken: t}); KONTO.linkT = Date.now(); zapiszKonto();
+}
+/* zwraca true, gdy można iść dalej; false = pokazano ekran potwierdzania e-maila */
+async function wymagajWeryfikacji(po){
+ if (KONTO.zweryfikowany) return true;
+ if (await czyZweryfikowany()) { KONTO.zweryfikowany = true; TOK = null; zapiszKonto(); return true; }
+ PO_WERYF = po; try { await wyslijLinkWeryfikacji(false); } catch(e) { console.warn('link:', e.message); }
+ bramka('weryfikacja'); return false;
+}
 function bKom(t, typ){ const k = $('#b-kom'); if (k) { k.className = 'komunikat ' + (typ || 'zle'); k.textContent = t; } }
 async function poZalogowaniu(d, imie){
+ if (!firmowy(d.email || '')) throw new Error('Centrum jest tylko dla pracowników z adresem ' + FIRMA + '.');
  const stare = KONTO && KONTO.uid === d.localId ? KONTO : (wczytajKonto() || {});
  KONTO = {uid: d.localId, email: (d.email || '').toLowerCase(), imie: imie || d.displayName || (stare.uid === d.localId && stare.imie) || d.email.split('@')[0], odswiez: d.refreshToken, zgloszone: stare.uid === d.localId ? !!stare.zgloszone : false};
  ustawTokeny(d); zapiszKonto(); pam.zapisz('dl_centrum_ost_email', KONTO.email);
- /* PIN jest przypisany do konta (skrót w prywatnej części konta) – po ponownym zalogowaniu nie trzeba go ustawiać,
+ if (!(await wymagajWeryfikacji('logowanie'))) return;
+ await dokonczLogowanie();
+}
+async function dokonczLogowanie(){ /* PIN jest przypisany do konta (skrót w prywatnej części konta) – po ponownym zalogowaniu nie trzeba go ustawiać,
     chyba że ktoś właśnie zgłosił „Nie pamiętam PIN-u” albo pomylił PIN 5 razy */
  if (!NOWY_PIN) {
   bKom('Wczytuję PIN konta…', '');
@@ -1760,6 +1785,7 @@ document.addEventListener('click', async e => {
  const z = e.target.closest('[data-bzakl]'); if (z) { bZakl = z.dataset.bzakl; bramka('logowanie'); return; }
  if (e.target.closest('#b-zapomnialem')) { NOWY_PIN = true; bZakl = 'mam'; bramka('logowanie', 'Zaloguj się hasłem – potem ustawisz nowy PIN.', 'dobrze'); return; }
  if (e.target.closest('#b-inne')) { wylogujKonto(); return; }
+ if (e.target.closest('#b-link-znow')) { bKom('Wysyłam…', ''); try { await wyslijLinkWeryfikacji(true); bKom('Wysłano nowy link na ' + KONTO.email + '. Sprawdź też SPAM.', 'dobrze'); } catch(err) { bKom(opisBledu(err)); } return; }
  if (e.target.closest('#b-reset')) {
   const em = $('#b-email').value.trim();
   if (!em) { bKom('Wpisz swój e-mail, a wyślę na niego link do ustawienia nowego hasła.'); $('#b-email').focus(); return; }
@@ -1775,6 +1801,7 @@ document.addEventListener('submit', async e => {
   if (bTryb === 'logowanie') {
    const email = $('#b-email').value.trim().toLowerCase(), haslo = $('#b-haslo').value, nowe = bZakl === 'nowe';
    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bKom('Podaj poprawny adres e-mail.');
+   if (!firmowy(email)) return bKom('Centrum jest tylko dla pracowników firmy – użyj adresu ' + FIRMA + '.');
    if (nowe) {
     const imie = $('#b-imie').value.trim().replace(/\s+/g, ' ');
     if (imie.length < 2) return bKom('Podaj imię i nazwisko – administrator zobaczy je na liście kont.');
@@ -1789,6 +1816,11 @@ document.addEventListener('submit', async e => {
     bKom('Loguję…', '');
     await poZalogowaniu(await fbPost(AUTH + 'signInWithPassword?key=' + FB.klucz, {email, password: haslo, returnSecureToken: true}));
    }
+  } else if (bTryb === 'weryfikacja') {
+   bKom('Sprawdzam…', '');
+   if (!(await czyZweryfikowany())) return bKom('Jeszcze nie widzę potwierdzenia. Kliknij link w mailu (sprawdź też SPAM), a potem ten przycisk.');
+   KONTO.zweryfikowany = true; TOK = null; zapiszKonto();
+   if (PO_WERYF === 'odblokuj') await odblokuj(); else await dokonczLogowanie();
   } else if (bTryb === 'nowy-pin') {
    const p1 = $('#b-pin').value, p2 = $('#b-pin2').value;
    if (!/^\d{4,6}$/.test(p1)) return bKom('PIN to 4–6 cyfr.');
@@ -1811,6 +1843,10 @@ document.addEventListener('submit', async e => {
  finally { if (ok.isConnected) ok.disabled = false; }
 });
 async function odblokuj(){
+ if (KONTO && !KONTO.zweryfikowany && navigator.onLine) {
+  try { if (!firmowy(KONTO.email)) { wylogujKonto('Centrum jest tylko dla pracowników z adresem ' + FIRMA + '.'); return; } if (!(await wymagajWeryfikacji('odblokuj'))) return; }
+  catch(e) { console.warn('weryfikacja:', e.message); }   /* bez połączenia – sprawdzimy przy następnym uruchomieniu */
+ }
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
  pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
  if (!KLUCZ_ODCZYT) oknoKlucza();
