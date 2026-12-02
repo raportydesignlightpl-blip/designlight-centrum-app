@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 13:19')) return;
+ if (!h || !v || !(v > '2026-12-02 13:36')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -426,12 +426,12 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 .widget header .link{font-size:13.5px}
 .w-ik{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
 .ik-kal{background:#FFF4A0}.ik-nad{background:#D9E7F6}.ik-zad{background:#D6EFE1}.ik-not{background:#F3E3F7}
-.w-kal{grid-column:span 2;grid-row:span 2}
+.w-kal{grid-column:auto}
 .w-stopka{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
 .mini-mies{font-size:14.5px;min-width:130px;text-align:center}
 .mini-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .mini-kal .dn{font-size:11.5px;color:var(--cichy);text-align:center;font-weight:700;padding-bottom:2px}
-.mini-kal button{aspect-ratio:1/0.82;border:0;border-radius:12px;background:#F5F6F8;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--tekst);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.mini-kal button{aspect-ratio:1/0.9;border:0;border-radius:12px;background:#F5F6F8;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--tekst);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
 .mini-kal button:hover{background:#ECEEF2}.mini-kal button.inny{opacity:.35}
 .mini-kal button.dzis{background:var(--zolty)}
 .mini-kal .kr{display:flex;gap:2px;height:6px}.mini-kal .kr i{width:6px;height:6px;border-radius:50%}
@@ -447,7 +447,48 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 .w-notatki button{border:0;border-left:5px solid #F2DD00;background:#FBFAF4;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .w-notatki button b{display:block;font-size:14.5px}.w-notatki button small{color:var(--cichy);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-pusto{color:var(--cichy);font-size:14px;padding:10px 4px}
-@media(max-width:1000px){.widgety{grid-template-columns:repeat(2,minmax(0,1fr))}.w-kal{grid-column:span 2;grid-row:auto}}
+/* kategorie wpisów (kolory sekcji i widgetów) */
+.kat-kal{--kat:#C9A800;--kat-t:#FFF4A0}.kat-wyd{--kat:#3D6FB6;--kat-t:#DCE8F7}.kat-mi{--kat:#8E44AD;--kat-t:#EFE0F6}.kat-zl{--kat:#D9822B;--kat-t:#FCE8D2}.kat-moje{--kat:#2F8F5B;--kat-t:#D6EFE1}.kat-not{--kat:#7A7A80;--kat-t:#ECECEC}
+.widget,.kol-zad{position:relative;overflow:hidden}.widget::before,.kol-zad::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--kat,#ddd)}
+.widget .w-ik{background:var(--kat-t,#eee)}
+.w-licz{background:var(--kat);color:#fff;border-radius:999px;font-size:12.5px;font-weight:700;padding:1px 9px;margin-left:-4px}.w-licz:empty{display:none}
+.widget header h3{margin-right:0}.widget header .link,.widget header .ikb:first-of-type{margin-left:auto}
+.w-kal header h3{white-space:nowrap}.w-kal .mini-mies{min-width:0;font-size:13.5px;white-space:nowrap}.w-kal header .ikb{width:32px;height:32px;flex:none}
+.w-pod{margin:-6px 0 10px;color:var(--cichy);font-size:13px}
+.w-legenda{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--cichy)}.w-legenda span{display:inline-flex;align-items:center;gap:5px}.w-legenda i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kol-f{background:#8E44AD}
+.w-poz .st{flex:none;align-self:center;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st.czeka{background:#FFF1B8;color:#7A5B00}.st.trakcie{background:#DCE8F7;color:#24528F}.st.zrobione{background:#D6EFE1;color:#1E6B42}.st.po{background:var(--blad);color:#fff}.st.jut{background:#F0960E;color:#fff}
+.w-wiecej{border:0;background:none;color:var(--cichy);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px;text-align:left}
+.start-hero{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.start-powit{min-width:0;position:relative;z-index:1}.start-hero h2{margin-bottom:10px}
+.start-staty{display:grid;grid-template-columns:repeat(4,minmax(108px,1fr));gap:10px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;color:#fff;padding:12px 14px;text-align:left;cursor:pointer;font-family:inherit;display:grid;gap:2px;min-width:0}
+.stat:hover{background:rgba(255,255,255,.18)}.stat b{font-size:26px;line-height:1.1;color:var(--zolty)}.stat span{font-size:13.5px;font-weight:600}.stat small{font-size:12px;opacity:.75}
+.stat.alarm{background:rgba(192,57,43,.35);border-color:rgba(255,140,120,.5)}.stat.alarm b{color:#fff}
+.sekcja-w{margin-bottom:14px}.sekcja-w:last-child{margin-bottom:0}
+.sekcja-w h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--kat)}
+.sekcja-w h4::before{content:'';width:10px;height:10px;border-radius:3px;background:var(--kat)}
+.sekcja-w h4 span{background:var(--kat-t);color:var(--kat);border-radius:999px;padding:0 7px;font-size:12px;letter-spacing:0}
+.sekcja-w .lista-w{display:grid;gap:8px}
+.nad-filtry{margin:0 0 12px;flex-wrap:wrap}.nad-filtry .filtr{min-height:32px;padding:4px 11px;font-size:13px}
+.prz-gora{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}.prz-gora p{margin:0;color:var(--cichy);font-size:14.5px;max-width:640px}
+.org-zakl{max-width:none}.org-zakl button{flex:0 1 auto;white-space:nowrap}.zakl .zi{font-size:15px}
+.prz h4{color:var(--kat,var(--cichy))}
+.zad-kol:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.kol-zad{background:#fff;border-radius:24px;padding:20px 18px 18px;box-shadow:0 2px 0 rgba(0,0,0,.03),0 10px 30px rgba(30,30,40,.07);min-width:0}
+.kol-nag{display:flex;align-items:center;gap:12px;margin-bottom:14px}.kol-nag .w-ik{background:var(--kat-t)}.kol-nag h3{margin:0;font-size:18px}.kol-nag p{margin:2px 0 0;color:var(--cichy);font-size:13px}.kol-nag .w-licz{margin-left:0}.kol-nag .btn{margin-left:auto}
+.kol-zad .prz h4{margin-top:4px}
+.wiersz .t b{font-size:16px}.wiersz .t small{line-height:1.5}
+html.ciemny .kol-zad{background:var(--karta)}
+@media(max-width:900px){.zad-kol:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+html.ciemny .stat{background:rgba(255,255,255,.06)}
+html.ciemny .st.czeka{background:#4A3E12;color:#F5D66B}html.ciemny .st.trakcie{background:#1E3352;color:#9CC1F0}html.ciemny .st.zrobione{background:#15301F;color:#7FD3A2}
+html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:#6E9BDB}html.ciemny .kat-mi{--kat-t:#33213D;--kat:#C17BE0}html.ciemny .kat-zl{--kat-t:#3D2B17;--kat:#EFA45A}html.ciemny .kat-moje{--kat-t:#15301F;--kat:#5CC48A}html.ciemny .kat-not{--kat-t:#2C2C31;--kat:#A3A3A9}
+@media(max-width:1000px){.start-staty{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}
+@media(max-width:640px){.org-zakl{overflow-x:auto;justify-content:flex-start}.org-zakl button{flex:none}.zakl .zi{display:none}}
+
+@media(max-width:1000px){.widgety{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.widgety{grid-template-columns:minmax(0,1fr)}.w-kal{grid-column:auto}.start-hero{padding:22px 20px;border-radius:22px}.start-hero h2{font-size:24px}.narzedzie-pasek .wstecz span{display:none}.narzedzie-pasek .wstecz{padding:6px 8px}}
 .czasy{display:flex;flex-wrap:wrap;gap:6px}.czasy .filtr{min-height:36px;padding:5px 12px;font-size:13.5px}
 .ucz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ucz-chips:empty{display:none}
@@ -644,34 +685,46 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
  <div class="narzedzie-pasek org-pasek"><button class="btn wstecz" id="org-zamknij" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="org-wstecz-t">Centrum</span></button><b id="org-tytul">Moja przestrzeń</b><span class="org-sync stan" id="org-sync"></span></div>
  <div class="org-tresc"><div class="org-in">
   <section id="zk-start" class="start">
-   <div class="start-hero"><div><p class="start-data" id="start-data"></p><h2 id="start-witaj"></h2><div class="start-chipy" id="start-chipy"></div></div></div>
+   <div class="start-hero">
+    <div class="start-powit"><p class="start-data" id="start-data"></p><h2 id="start-witaj"></h2><div class="start-chipy" id="start-chipy"></div></div>
+    <div class="start-staty" id="start-staty"></div>
+   </div>
    <div class="widgety">
-    <article class="widget w-kal">
-     <header><span class="w-ik ik-kal">📅</span><h3>Kalendarz</h3><button type="button" class="ikb" id="mini-pop" aria-label="Poprzedni miesiąc">‹</button><b class="mini-mies" id="mini-mies"></b><button type="button" class="ikb" id="mini-nast" aria-label="Następny miesiąc">›</button></header>
+    <article class="widget w-kal kat-kal">
+     <header><span class="w-ik">📅</span><h3>Kalendarz</h3><button type="button" class="ikb" id="mini-pop" aria-label="Poprzedni miesiąc">‹</button><b class="mini-mies" id="mini-mies"></b><button type="button" class="ikb" id="mini-nast" aria-label="Następny miesiąc">›</button></header>
      <div class="mini-kal" id="mini-kal"></div>
+     <div class="w-legenda"><span><i class="kol-n"></i>spotkania</span><span><i class="kol-g"></i>firmowe</span><span><i class="kol-f"></i>zlecone</span><span><i class="kol-z"></i>moje</span></div>
      <div class="w-stopka"><button type="button" class="btn btn-z" id="start-kal">Otwórz kalendarz</button><button type="button" class="btn btn-j" id="start-dodaj">+ Dodaj wpis</button></div>
     </article>
-    <article class="widget w-nad">
-     <header><span class="w-ik ik-nad">⏰</span><h3>Najbliższe 7 dni</h3></header>
+    <article class="widget w-nad kat-wyd">
+     <header><span class="w-ik">👥</span><h3>Spotkania i wydarzenia</h3><span class="w-licz" id="start-nad-l"></span></header>
+     <p class="w-pod">Najbliższe 14 dni</p>
      <div class="w-lista" id="start-nad"></div>
     </article>
-    <article class="widget w-zad">
-     <header><span class="w-ik ik-zad">✅</span><h3>Do zrobienia</h3><button type="button" class="link" data-zak="zad">Wszystkie</button></header>
+    <article class="widget w-zad kat-moje">
+     <header><span class="w-ik">✅</span><h3>Do zrobienia</h3><span class="w-licz" id="start-zad-l"></span><button type="button" class="link" data-zak="zad">Wszystkie</button></header>
      <form class="szybko w-szybko" id="start-szybko"><input id="start-szybko-t" maxlength="140" placeholder="Dodaj zadanie i naciśnij Enter…" aria-label="Nowe zadanie"><button class="btn btn-z" type="submit">Dodaj</button></form>
      <div class="w-lista" id="start-zad"></div>
     </article>
-    <article class="widget w-prz">
-     <header><span class="w-ik ik-prz">📌</span><h3>Przypisane do mnie</h3><button type="button" class="link" data-zak="prz">Wszystkie</button></header>
+    <article class="widget w-prz kat-mi">
+     <header><span class="w-ik">📥</span><h3>Zlecone mi</h3><span class="w-licz" id="start-prz-l"></span><button type="button" class="link" data-zak="prz">Wszystkie</button></header>
+     <p class="w-pod">Zadania od innych osób</p>
      <div class="w-lista" id="start-prz"></div>
     </article>
-    <article class="widget w-not">
-     <header><span class="w-ik ik-not">📝</span><h3>Notatki</h3><button type="button" class="link" data-zak="not">Wszystkie</button></header>
+    <article class="widget w-zl kat-zl">
+     <header><span class="w-ik">📤</span><h3>Zlecone przeze mnie</h3><span class="w-licz" id="start-zl-l"></span><button type="button" class="link" data-zak="prz">Wszystkie</button></header>
+     <p class="w-pod">Zadania, które dałeś innym</p>
+     <div class="w-lista" id="start-zl"></div>
+     <div class="w-stopka"><button type="button" class="btn btn-j" id="start-zlec">+ Zleć zadanie</button></div>
+    </article>
+    <article class="widget w-not kat-not">
+     <header><span class="w-ik">📝</span><h3>Notatki</h3><span class="w-licz" id="start-not-l"></span><button type="button" class="link" data-zak="not">Wszystkie</button></header>
      <div class="w-notatki" id="start-not"></div>
      <div class="w-stopka"><button type="button" class="btn btn-j" id="start-not-dodaj">+ Nowa notatka</button></div>
     </article>
    </div>
   </section>
-  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal">Kalendarz</button><button type="button" data-zak="zad">Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="not">Notatki</button><button type="button" data-zak="prz">📌 Przypisane <span class="lc" id="org-lprz"></span></button></div>
+  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal"><span class="zi">📅</span>Kalendarz</button><button type="button" data-zak="zad"><span class="zi">✅</span>Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="prz"><span class="zi">📌</span>Zadania <span class="lc" id="org-lprz"></span></button><button type="button" data-zak="not"><span class="zi">📝</span>Notatki</button></div>
 
   <section id="zk-kal" class="kal">
    <div class="karta">
@@ -679,8 +732,8 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
     <div class="siatka-kal" id="kal-siatka"></div>
    </div>
    <div class="kal-boczny">
-    <div class="karta" id="kal-panel"><div class="mies"><h3 id="kal-dzien-tytul"></h3><button type="button" class="btn btn-z" id="kal-dodaj">+ Dodaj</button></div><div class="lista-w" id="kal-dzien"></div></div>
-    <div class="karta"><h3 class="kal-h">Najbliższe</h3><div class="lista-w" id="kal-nad"></div></div>
+    <div class="karta" id="kal-panel"><div class="mies"><h3 id="kal-dzien-tytul"></h3><button type="button" class="btn btn-z" id="kal-dodaj">+ Dodaj</button></div><div id="kal-dzien"></div></div>
+    <div class="karta"><div class="mies"><h3 class="kal-h">Najbliższe</h3></div><div class="filtry nad-filtry" id="nad-filtry"><button type="button" class="filtr" data-fnad="wsz">Wszystko</button><button type="button" class="filtr" data-fnad="wyd">👥 Spotkania</button><button type="button" class="filtr" data-fnad="mi">📥 Zlecone mi</button><button type="button" class="filtr" data-fnad="zl">📤 Zlecone komuś</button><button type="button" class="filtr" data-fnad="moje">✅ Moje</button></div><div id="kal-nad"></div></div>
    </div>
   </section>
 
@@ -693,7 +746,10 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
    <div id="zad-lista"></div>
   </section>
 
-  <section id="zk-prz" hidden><div id="prz-lista" class="prz"></div></section>
+  <section id="zk-prz" class="zad-kol" hidden>
+   <div class="kol-zad kat-mi"><div class="kol-nag"><span class="w-ik">📥</span><div><h3>Do wykonania</h3><p>Zadania zlecone Tobie</p></div><span class="w-licz" id="prz-l"></span></div><div id="prz-lista" class="prz"></div></div>
+   <div class="kol-zad kat-zl"><div class="kol-nag"><span class="w-ik">📤</span><div><h3>Zlecone przeze mnie</h3><p>Zadania, które dałeś innym</p></div><span class="w-licz" id="zl-l"></span><button type="button" class="btn btn-z" id="zl-dodaj">+ Zleć zadanie</button></div><div id="zl-lista" class="prz"></div></div>
+  </section>
   <section id="zk-not" hidden>
    <div class="zad-gora"><label class="szukaj not-szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="not-szukaj" type="search" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach"></label><button type="button" class="btn btn-z" id="not-dodaj">+ Nowa notatka</button></div>
    <div class="notatki" id="not-lista"></div>
@@ -1456,7 +1512,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 13:19';
+const WERSJA_APP = '2026-12-02 13:36';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1792,6 +1848,17 @@ function zChmuryS(d){ const o = zFs(d.fields), w = {id: d.name.split('/').pop(),
 const zlec = w => !!(w && w.spot && w.rodzaj === 'zadanie');
 const przypisaneMi = () => spotkania().filter(w => zlec(w) && w.organizator !== KONTO.email);
 const zleconePrzezeMnie = () => spotkania().filter(w => zlec(w) && w.organizator === KONTO.email);
+/* kategoria wpisu: wyd = spotkanie/firmowe, mi = zlecone mi, zl = zlecone przeze mnie, moje = własne zadanie */
+const katWpisu = w => w.firm || (w.spot && !zlec(w)) ? 'wyd' : zlec(w) ? (w.organizator === KONTO.email ? 'zl' : 'mi') : 'moje';
+const KATY = [['wyd', 'Spotkania i wydarzenia'], ['mi', 'Zlecone mi'], ['zl', 'Zlecone przeze mnie'], ['moje', 'Moje zadania']];
+/* stan zlecenia: czeka (na przyjęcie) / trakcie / zrobione */
+function stanZlec(w){
+ const odp = w.odpowiedzi || {};
+ if (w.organizator !== KONTO.email) return odp[KONTO.email] === 'zrobione' ? 'zrobione' : odp[KONTO.email] === 'przyjete' ? 'trakcie' : 'czeka';
+ const wyk = (w.uczestnicy || []).filter(e => e !== w.organizator);
+ return wyk.length && wyk.every(e => odp[e] === 'zrobione') ? 'zrobione' : wyk.some(e => odp[e] !== 'przyjete' && odp[e] !== 'zrobione') ? 'czeka' : 'trakcie';
+}
+const ETYK_STAN = {czeka: 'do przyjęcia', trakcie: 'w trakcie', zrobione: 'wykonane'};
 const poleFs = e => '`' + String(e).replace(/[\\`]/g, m => '\\' + m) + '`';   /* e-mail jako nazwa pola mapy */
 const mojaOdp = w => ((w && w.odpowiedzi) || {})[KONTO && KONTO.email];
 const czekaNaOdp = w => w && w.spot && !w.usuniete && (!zlec(w) || true) && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS();
@@ -1994,10 +2061,10 @@ function rysujOrg(){
  $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz';
  const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
  $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
- $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Przypisane do mnie'}[ZAK];
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
  const lprz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').length; $('#org-lprz').textContent = lprz || '';
- if (start) rysujStart(); else if (ZAK === 'prz') rysujPrz(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
+ if (start) rysujStart(); else if (ZAK === 'prz') { rysujPrz(); rysujZl(); } else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
@@ -2036,31 +2103,50 @@ function rysujStart(){
  const kal = doKal(), naDzis = kal.filter(w => w.data === dzis && !w.zrobione), zal = zadania().filter(w => !w.zrobione && w.data && w.data < dzis);
  const tydz = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7)), spTydz = spotkania().filter(w => w.data >= dzis && w.data <= tydz);
  const otw = zadania().filter(w => !w.zrobione).length;
- const czeka = spotkania().filter(czekaNaOdp).sort((a, b) => a.data.localeCompare(b.data));
- $('#start-chipy').innerHTML = (czeka.length ? '<button type="button" class="chip-czeka" data-start-dzien="' + czeka[0].data + '"><b>' + czeka.length + '</b>' + (czeka.length === 1 ? 'zaproszenie czeka' : 'zaproszenia czekają') + ' na odpowiedź</button>' : '') + '<button type="button" data-start-dzien="' + dzis + '"><b>' + naDzis.length + '</b>na dziś</button>' + (zal.length ? '<button type="button" data-zak="zad"><b>' + zal.length + '</b>po terminie</button>' : '') + '<button type="button" data-zak="zad"><b>' + otw + '</b>do zrobienia</button>' + (spTydz.length ? '<button type="button" data-start-dzien="' + spTydz.sort((a, b) => a.data.localeCompare(b.data))[0].data + '"><b>' + spTydz.length + '</b>' + (spTydz.length === 1 ? 'spotkanie' : 'spotkania') + ' w tym tygodniu</button>' : '');
+ const czeka = spotkania().filter(w => czekaNaOdp(w) && !zlec(w)).sort((a, b) => a.data.localeCompare(b.data));
+ const mi = przypisaneMi(), miAkt = mi.filter(w => stanZlec(w) !== 'zrobione'), miCzeka = miAkt.filter(w => stanZlec(w) === 'czeka');
+ const zl = zleconePrzezeMnie(), zlAkt = zl.filter(w => stanZlec(w) !== 'zrobione'), zlGot = zl.filter(w => stanZlec(w) === 'zrobione' && w.data >= dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7)));
+ const poT = zal.length + miAkt.filter(w => w.data < dzis).length;
+ $('#start-chipy').innerHTML = czeka.length ? '<button type="button" class="chip-czeka" data-start-dzien="' + czeka[0].data + '"><b>' + czeka.length + '</b>' + (czeka.length === 1 ? 'zaproszenie czeka' : 'zaproszenia czekają') + ' na odpowiedź</button>' : '';
+ $('#start-staty').innerHTML = '<button type="button" class="stat" data-start-dzien="' + dzis + '"><b>' + naDzis.length + '</b><span>na dziś</span><small>w kalendarzu</small></button>'
+  + '<button type="button" class="stat" data-zak="prz"><b>' + miAkt.length + '</b><span>zlecone mi</span><small>' + (miCzeka.length ? miCzeka.length + ' do przyjęcia' : 'aktywne') + '</small></button>'
+  + '<button type="button" class="stat" data-zak="prz"><b>' + zlAkt.length + '</b><span>zlecone przeze mnie</span><small>w toku</small></button>'
+  + '<button type="button" class="stat' + (poT ? ' alarm' : '') + '" data-zak="' + (zal.length || !poT ? 'zad' : 'prz') + '"><b>' + poT + '</b><span>po terminie</span><small>' + (poT ? 'do nadrobienia' : 'wszystko na czas') + '</small></button>';
  /* mini kalendarz */
  if (!MIES_MINI) MIES_MINI = new Date(t.getFullYear(), t.getMonth(), 1);
- const m = MIES_MINI, mi = m.getMonth(), st = new Date(m.getFullYear(), mi, 1 - ((m.getDay() + 6) % 7));
- $('#mini-mies').textContent = MIES[mi] + ' ' + m.getFullYear();
+ const m = MIES_MINI, mi_ = m.getMonth(), st = new Date(m.getFullYear(), mi_, 1 - ((m.getDay() + 6) % 7));
+ $('#mini-mies').textContent = MIES[mi_] + ' ' + m.getFullYear();
  const naD = {}; for (const w of kal) if (w.data) (naD[w.data] = naD[w.data] || []).push(w);
  let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
  for (let i = 0; i < 42; i++) {
-  const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), s = dStr(d); if (i === 35 && d.getMonth() !== mi) break;
+  const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), s = dStr(d); if (i === 35 && d.getMonth() !== mi_) break;
   const l = naD[s] || [];
-  h += '<button type="button" class="' + (d.getMonth() !== mi ? 'inny ' : '') + (s === dzis ? 'dzis' : '') + '" data-start-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '">' + d.getDate() + '<span class="kr">' + l.slice(0, 3).map(w => '<i class="kol-' + esc(w.firm ? 'g' : w.spot ? 'n' : (w.kolor || 'z')) + '"></i>').join('') + '</span></button>';
+  h += '<button type="button" class="' + (d.getMonth() !== mi_ ? 'inny ' : '') + (s === dzis ? 'dzis' : '') + '" data-start-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '">' + d.getDate() + '<span class="kr">' + l.slice(0, 3).map(w => '<i class="kol-' + esc(w.firm ? 'g' : zlec(w) ? 'f' : w.spot ? 'n' : 'z') + '"></i>').join('') + '</span></button>';
  }
  $('#mini-kal').innerHTML = h;
- /* najbliższe 7 dni */
- const nad = kal.filter(w => w.data >= dzis && w.data <= tydz && !w.zrobione).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b)).slice(0, 7);
- $('#start-nad').innerHTML = nad.length ? nad.map(w => '<button type="button" class="w-poz" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? esc(w.od) : 'cały dzień') + '</span><span class="co"><b>' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + esc(w.tytul) + '</b>' + (w.miejsce ? '<small>📍 ' + esc(w.miejsce) + '</small>' : '') + '</span></button>').join('') : '<div class="w-pusto">Nic w najbliższym tygodniu.</div>';
- /* do zrobienia */
- const zad = zadania().filter(w => !w.zrobione).sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || porzadek(a, b)).slice(0, 6);
- $('#start-zad').innerHTML = zad.length ? zad.map(w => '<div class="w-poz" data-wpis="' + esc(w.id) + '"><input type="checkbox" data-zrob="' + esc(w.id) + '" aria-label="Zrobione"><span class="co"><b>' + esc(w.tytul) + '</b>' + (w.data ? '<small class="' + (w.data < dzis ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + '</small>' : '') + '</span></div>').join('') : '<div class="w-pusto">Wszystko zrobione 🎉</div>';
- /* przypisane do mnie */
- const prz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
- $('#start-prz').innerHTML = prz.length ? prz.map(w => { const czer = w.data <= dzis; return '<button type="button" class="w-poz' + (czer ? ' termin' : w.data === JUTRO() ? ' jutro' : '') + '" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? 'do ' + esc(w.od) : '') + '</span><span class="co"><b>📌 ' + esc(w.tytul) + '</b><small>' + esc(w.organizatorImie || w.organizator) + ' · ' + (mojaOdp(w) ? ETYK_ODP[mojaOdp(w)] : 'czeka na przyjęcie') + '</small></span></button>'; }).join('') : '<div class="w-pusto">Brak zadań od innych osób.</div>';
+ const pozZl = w => { const st = stanZlec(w), poz = st !== 'zrobione' && w.data < dzis, jut = st !== 'zrobione' && (w.data === dzis || w.data === JUTRO());
+  return '<button type="button" class="w-poz' + (st !== 'zrobione' && w.data <= dzis ? ' termin' : st !== 'zrobione' && w.data === JUTRO() ? ' jutro' : '') + (st === 'zrobione' ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? 'do ' + esc(w.od) : '') + '</span><span class="co"><b>' + esc(w.tytul) + '</b><small>' + esc(w.organizator === KONTO.email ? '→ ' + (w.uczestnicy || []).filter(e => e !== w.organizator).map(e => (imieOsoby(e) || e).split(/[ @]/)[0]).join(', ') : 'od ' + (w.organizatorImie || w.organizator)) + ((w.komentarze || []).length ? ' · 💬 ' + w.komentarze.length : '') + '</small></span><span class="st ' + (poz ? 'po' : st) + '">' + (poz ? 'po terminie' : ETYK_STAN[st]) + '</span></button>'; };
+ const wiecej = (n, zak) => n > 0 ? '<button type="button" class="w-wiecej" data-zak="' + (zak === 'zl' ? 'prz' : zak) + '">i jeszcze ' + n + ' →</button>' : '';
+ /* spotkania i wydarzenia – 14 dni */
+ const d14 = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
+ const wyd = kal.filter(w => katWpisu(w) === 'wyd' && w.data >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
+ $('#start-nad-l').textContent = wyd.length || '';
+ $('#start-nad').innerHTML = wyd.length ? wyd.slice(0, 5).map(w => '<button type="button" class="w-poz" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? esc(w.od) : 'cały dzień') + '</span><span class="co"><b>' + (w.firm ? '🏢 ' : '') + esc(w.tytul) + '</b><small>' + (w.firm ? 'Firmowe' : w.organizator === KONTO.email ? 'Organizujesz' : esc(w.organizatorImie || w.organizator)) + (w.miejsce ? ' · 📍 ' + esc(w.miejsce) : '') + '</small></span>' + (czekaNaOdp(w) ? '<span class="st czeka">odpowiedz</span>' : '') + '</button>').join('') + (wyd.length > 5 ? '<button type="button" class="w-wiecej" data-start-dzien="' + wyd[5].data + '">i jeszcze ' + (wyd.length - 5) + ' →</button>' : '') : '<div class="w-pusto">Brak spotkań i wydarzeń w najbliższych dwóch tygodniach.</div>';
+ /* moje zadania */
+ const zadAll = zadania().filter(w => !w.zrobione).sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || porzadek(a, b)), zad = zadAll.slice(0, 5);
+ $('#start-zad-l').textContent = zadAll.length || '';
+ $('#start-zad').innerHTML = zad.length ? zad.map(w => '<div class="w-poz' + (w.data && w.data <= dzis ? ' termin' : w.data === JUTRO() ? ' jutro' : '') + '" data-wpis="' + esc(w.id) + '"><input type="checkbox" data-zrob="' + esc(w.id) + '" aria-label="Zrobione"><span class="co"><b>' + esc(w.tytul) + '</b>' + (w.data ? '<small class="' + (w.data < dzis ? 'po-terminie' : '') + '">' + esc(kiedyDzien(w.data)) + (w.od && !w.cale ? ', ' + esc(w.od) : '') + '</small>' : '<small>bez terminu</small>') + '</span>' + (w.data && w.data < dzis ? '<span class="st po">po terminie</span>' : w.data === dzis ? '<span class="st po">dziś</span>' : w.data === JUTRO() ? '<span class="st jut">jutro</span>' : '') + '</div>').join('') + wiecej(zadAll.length - 5, 'zad') : '<div class="w-pusto">Wszystko zrobione 🎉</div>';
+ /* zlecone mi */
+ const pr = miAkt.sort((a, b) => (stanZlec(a) === 'czeka' ? 0 : 1) - (stanZlec(b) === 'czeka' ? 0 : 1) || a.data.localeCompare(b.data));
+ $('#start-prz-l').textContent = pr.length || '';
+ $('#start-prz').innerHTML = pr.length ? pr.slice(0, 5).map(pozZl).join('') + wiecej(pr.length - 5, 'prz') : '<div class="w-pusto">Nikt nie zlecił Ci teraz żadnego zadania.</div>';
+ /* zlecone przeze mnie */
+ const zz = zlAkt.sort((a, b) => a.data.localeCompare(b.data)).concat(zlGot);
+ $('#start-zl-l').textContent = zlAkt.length || '';
+ $('#start-zl').innerHTML = zz.length ? zz.slice(0, 5).map(pozZl).join('') + wiecej(zz.length - 5, 'zl') : '<div class="w-pusto">Nie zlecasz teraz żadnych zadań.</div>';
  /* notatki */
- const not = aktywne().filter(w => w.typ === 'notatka').sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
+ const notAll = aktywne().filter(w => w.typ === 'notatka'), not = notAll.sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
+ $('#start-not-l').textContent = notAll.length || '';
  $('#start-not').innerHTML = not.length ? not.map(w => '<button type="button" class="kol-b-' + esc(w.kolor || 'z') + '" data-notatka="' + esc(w.id) + '"><b>' + (w.przypiete ? '📌 ' : '') + esc(w.tytul || 'Bez tytułu') + '</b><small>' + esc((w.tresc || '').replace(/\s+/g, ' ').slice(0, 90)) + '</small></button>').join('') : '<div class="w-pusto">Brak notatek.</div>';
 }
 document.addEventListener('click', e => {
@@ -2071,6 +2157,7 @@ document.addEventListener('click', e => {
  else if (e.target.closest('#start-kal')) { ZAK = 'kal'; rysujOrg(); }
  else if (e.target.closest('#start-dodaj')) oknoWpisu(null, DZIS());
  else if (e.target.closest('#start-not-dodaj')) oknoNotatki(null);
+ else if (e.target.closest('#start-zlec')) { oknoWpisu(null, DZIS()); ustawTyp('zlecenie'); }
 });
 $('#start-szybko').addEventListener('submit', async e => {
  e.preventDefault(); const i = $('#start-szybko-t'), t = i.value.trim(); if (!t) return;
@@ -2096,9 +2183,16 @@ function rysujKal(){
  $('#kal-siatka').innerHTML = h;
  const l = (naDzien[WYB] || []).sort(porzadek);
  $('#kal-dzien-tytul').textContent = WYB === dzis ? 'Dziś, ' + ladnaData(WYB) : ladnaData(WYB, true);
- $('#kal-dzien').innerHTML = l.length ? l.map(w => wierszZad(w, false)).join('') : '<div class="pusto maly">Nic nie zaplanowano. Kliknij „+ Dodaj”, żeby wpisać zadanie lub wydarzenie.</div>';
- const nad = doKal().filter(w => !w.zrobione && w.data && w.data > dzis).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b)).slice(0, 5);
- $('#kal-nad').innerHTML = nad.length ? nad.map(w => wierszZad(w, true)).join('') : '<div class="pusto maly">Brak zaplanowanych zadań.</div>';
+ $('#kal-dzien').innerHTML = l.length ? sekcjeKat(l, false, 99) : '<div class="pusto maly">Nic nie zaplanowano. Kliknij „+ Dodaj”, żeby wpisać zadanie, spotkanie albo zlecić zadanie.</div>';
+ document.querySelectorAll('[data-fnad]').forEach(x => x.classList.toggle('on', x.dataset.fnad === FILTR_NAD));
+ const d14 = dStr(new Date(zStr(dzis).getFullYear(), zStr(dzis).getMonth(), zStr(dzis).getDate() + 14));
+ const nad = doKal().filter(w => w.data && w.data > dzis && !w.zrobione && !(zlec(w) && stanZlec(w) === 'zrobione') && (FILTR_NAD === 'wsz' || katWpisu(w) === FILTR_NAD)).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
+ $('#kal-nad').innerHTML = nad.length ? sekcjeKat(nad, true, FILTR_NAD === 'wsz' ? 4 : 30) : '<div class="pusto maly">Nic zaplanowanego.</div>';
+}
+let FILTR_NAD = 'wsz';
+function sekcjeKat(l, zData, max){
+ return KATY.map(([k, t]) => { const x = l.filter(w => katWpisu(w) === k); if (!x.length) return '';
+  return '<div class="sekcja-w kat-' + k + '"><h4>' + t + ' <span>' + x.length + '</span></h4><div class="lista-w">' + x.slice(0, max).map(w => wierszZad(w, zData)).join('') + (x.length > max ? '<button type="button" class="w-wiecej" data-fnad="' + k + '">i jeszcze ' + (x.length - max) + ' →</button>' : '') + '</div></div>'; }).join('');
 }
 function rysujZad(){
  document.querySelectorAll('[data-fzad]').forEach(x => x.classList.toggle('on', x.dataset.fzad === FILTR_ZAD));
@@ -2114,12 +2208,20 @@ function rysujZad(){
  const h = grupy.filter(x => x[1].length).map(([t, x]) => (t ? '<h4 class="grupa">' + t + ' <span>' + x.length + '</span></h4>' : '') + '<div class="lista-w">' + x.map(w => wierszZad(w, true)).join('') + '</div>').join('');
  $('#zad-lista').innerHTML = h || '<div class="pusto">' + (zr ? 'Nie ma jeszcze zrobionych zadań.' : 'Wszystko zrobione! Dodaj nowe zadanie powyżej.') + '</div>';
 }
+function sekcjaPrz(t, k, l, pus){ return '<div class="sekcja-w kat-' + k + '"><h4>' + t + ' <span>' + l.length + '</span></h4><div class="lista-w">' + (l.length ? l.map(w => wierszZad(w, true)).join('') : '<div class="pusto maly">' + pus + '</div>') + '</div></div>'; }
 function rysujPrz(){
  const mi = przypisaneMi().sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
- const doZr = mi.filter(w => mojaOdp(w) !== 'zrobione'), zrob = mi.filter(w => mojaOdp(w) === 'zrobione').slice(-20).reverse();
- const zl = zleconePrzezeMnie().sort((a, b) => a.data.localeCompare(b.data));
- const sek = (t, l, pus) => '<h4>' + t + ' <span>' + l.length + '</span></h4><div class="lista-w">' + (l.length ? l.map(w => wierszZad(w, true)).join('') : '<div class="pusto maly">' + pus + '</div>') + '</div>';
- $('#prz-lista').innerHTML = sek('Do wykonania', doZr, 'Nikt nie zlecił Ci teraz żadnego zadania.') + sek('Zlecone przeze mnie', zl, 'Nie zlecasz teraz żadnych zadań. Zleć zadanie: „+ Dodaj” → „📌 Zleć zadanie”.') + (zrob.length ? sek('Wykonane', zrob, '') : '');
+ const cz = mi.filter(w => stanZlec(w) === 'czeka'), tr = mi.filter(w => stanZlec(w) === 'trakcie'), zr = mi.filter(w => stanZlec(w) === 'zrobione').slice(-20).reverse();
+ $('#prz-l').textContent = cz.length + tr.length || '';
+ $('#prz-lista').innerHTML = (mi.length ? '' : '<div class="pusto maly">Nikt nie zlecił Ci jeszcze żadnego zadania.</div>')
+  + (cz.length ? sekcjaPrz('Do przyjęcia', 'zl', cz, '') : '') + (mi.length ? sekcjaPrz('W trakcie', 'wyd', tr, 'Nic w trakcie. Przyjmij zadanie, żeby zacząć.') : '') + (zr.length ? sekcjaPrz('Wykonane', 'moje', zr, '') : '');
+}
+function rysujZl(){
+ const zl = zleconePrzezeMnie().sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
+ const cz = zl.filter(w => stanZlec(w) === 'czeka'), tr = zl.filter(w => stanZlec(w) === 'trakcie'), zr = zl.filter(w => stanZlec(w) === 'zrobione').slice(-20).reverse();
+ $('#zl-l').textContent = cz.length + tr.length || '';
+ $('#zl-lista').innerHTML = zl.length ? (cz.length ? sekcjaPrz('Czeka na przyjęcie', 'zl', cz, '') : '') + sekcjaPrz('W trakcie', 'wyd', tr, 'Nic w trakcie.') + (zr.length ? sekcjaPrz('Wykonane', 'moje', zr, '') : '')
+  : '<div class="pusto maly">Nie zlecasz jeszcze żadnych zadań. Kliknij „+ Zleć zadanie”, wybierz 1–2 osoby i termin.</div>';
 }
 function rysujNot(){
  const q = $('#not-szukaj').value.trim().toLowerCase();
@@ -2491,6 +2593,8 @@ document.addEventListener('click', async e => {
  const k = e.target.closest('#n-kolory button,#w-kolory button'); if (k) { wybierzKolor(k.parentElement.id, k.dataset.k); if (k.parentElement.id === 'n-kolory') zapiszNotatke(); return; }
  const z = e.target.closest('[data-zak]'); if (z) { ZAK = z.dataset.zak; rysujOrg(); return; }
  const f = e.target.closest('[data-fzad]'); if (f) { FILTR_ZAD = f.dataset.fzad; rysujZad(); return; }
+ const fn = e.target.closest('[data-fnad]'); if (fn) { FILTR_NAD = fn.dataset.fnad; rysujKal(); return; }
+ if (e.target.closest('#zl-dodaj')) { oknoWpisu(null, DZIS()); ustawTyp('zlecenie'); return; }
  const ch = e.target.closest('[data-zrob]'); if (ch) { const w = WPISY.get(ch.dataset.zrob); if (w) { w.zrobione = ch.checked; await zapiszWpis(w); if (w.zrobione) dymek('Zrobione: ' + w.tytul); } return; }
  const d = e.target.closest('[data-dzien]'); if (d) { WYB = d.dataset.dzien; const x = zStr(WYB); if (x.getMonth() !== MIES_WID.getMonth()) MIES_WID = new Date(x.getFullYear(), x.getMonth(), 1); rysujKal(); if (window.innerWidth < 900) $('#kal-panel').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
  const w = e.target.closest('[data-wpis]'); if (w) { oknoWpisu(WPISY.get(w.dataset.wpis) || FIRMOWE.get(w.dataset.wpis) || SPOTKANIA.get(w.dataset.wpis)); return; }
