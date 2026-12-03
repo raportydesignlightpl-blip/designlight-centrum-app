@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-03 14:27')) return;
+ if (!h || !v || !(v > '2026-12-03 14:42')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1754,7 +1754,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-03 14:27';
+const WERSJA_APP = '2026-12-03 14:42';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -2351,7 +2351,7 @@ function rysujOrg(){
  $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz'; $('#zk-cyk').hidden = ZAK !== 'cyk'; if (ZAK === 'zes' && !mojZespol()) ZAK = 'start'; $('#zk-zes').hidden = ZAK !== 'zes'; rysujZesZakl();
  const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
  $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
- $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania', cyk: 'Przypomnienia', zes: mojZespol() ? mojZespol().n : 'Zespół'}[ZAK];
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania', cyk: 'Przypomnienia', zes: mojZespol() ? (mojZespol().adm ? 'Handlowcy' : mojZespol().n) : 'Zespół'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
  const lprz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').length; $('#org-lprz').textContent = lprz || '';
  $('#org-lcyk').textContent = przypomnienia().filter(w => w.aktywne !== false).length || '';
@@ -2657,6 +2657,7 @@ function rysujDzialy(){
    Wspólny kalendarz zespołu w bazie: zespoly/{wschod|zachod}/wpisy. Widzą go tylko osoby z zespołu (pilnują tego reguły bazy),
    wschód nie widzi zachodu i odwrotnie. Wpis zmienia jego autor albo dyrektor zespołu. */
 const ZESPOLY = {wschod: {dyr: 'bpelc' + FIRMA}, zachod: {dyr: 'lwasylewicz' + FIRMA}};
+const ZES_NADZOR = ['ksykula' + FIRMA];   /* szef: w kalendarzach handlowców te same uprawnienia co administrator */
 const ZR = {wyjazd: ['🚗', 'Wyjazd'], wizyta: ['🤝', 'Wizyta u klienta'], spotkanie: ['👥', 'Spotkanie'], inne: ['📌', 'Inne']};
 const POLA_Z = ['tytul', 'rodzaj', 'status', 'data', 'dataDo', 'cale', 'od', 'do', 'miejsce', 'opis', 'osoba', 'autor', 'zmieniono', 'usuniete'];
 const ZES = new Map();
@@ -2667,7 +2668,7 @@ function ustawStatZes(v){ ZES_STAT = v; document.querySelectorAll('#z-status but
 function zespolyDost(){   /* członek: jego zespół; administrator spoza zespołów: oba, z pełnymi uprawnieniami (jak dyrektor) */
  if (!KONTO) return []; const e = String(KONTO.email).toLowerCase(), wsz = Object.keys(ZESPOLY).map(k => { const d = dzial(k); return d && Object.assign({k, n: d.n, kol: d.kol, os: d.os}, ZESPOLY[k]); }).filter(Boolean);
  const moj = wsz.filter(z => z.os.includes(e)); if (moj.length) return moj;
- return KONTO.admin ? wsz.map(z => Object.assign(z, {adm: true})) : [];
+ return KONTO.admin || ZES_NADZOR.includes(e) ? wsz.map(z => Object.assign(z, {adm: true})) : [];
 }
 function mojZespol(){ const l = zespolyDost(); return l.find(z => z.k === ZES_K) || l[0] || null; }
 const tylkoPodglad = () => { const z = mojZespol(); return !!(z && z.podglad); };
@@ -2715,12 +2716,12 @@ async function synchronizujZespol(uid){
  }
  return zmiany;
 }
-function rysujZesZakl(){ const z = mojZespol(), b = $('#org-zes-b'); if (!b) return; b.hidden = !z; if (z) $('#org-zes-n').textContent = z.adm ? 'Handlowcy (admin)' : z.n; }
-function wierszZes(w, zData){
+function rysujZesZakl(){ const z = mojZespol(), b = $('#org-zes-b'); if (!b) return; b.hidden = !z; if (z) $('#org-zes-n').textContent = z.adm ? 'Handlowcy' : z.n; }
+function wierszZes(w, zData, zesp){
  const r = ZR[w.rodzaj] || ZR.inne, wiel = w.dataDo && w.dataDo > w.data;
  const kiedy = wiel ? ladnaData(w.data) + ' – ' + ladnaData(w.dataDo) : zData ? kiedyDzien(w.data) : '';
  const info = [kiedy, w.cale || !w.od ? (wiel ? '' : 'cały dzień') : w.od + (w.do ? '–' + w.do : ''), w.miejsce ? '📍 ' + w.miejsce : ''].filter(Boolean).map(esc).join(' · ');
- return '<button type="button" class="zes-wpis zr-' + esc(w.rodzaj || 'inne') + (potw(w) ? '' : ' plan') + '" data-zes="' + esc(w.id) + '">' + awZ(w.osoba || w.autor) + '<span class="t"><span class="zes-rodz">' + r[0] + ' ' + esc(r[1]) + ' · ' + esc(imieLubLogin(w.osoba || w.autor).split(' ')[0]) + '</span><b>' + esc(w.tytul) + ' ' + odznStat(w) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small>' + esc(w.opis.length > 120 ? w.opis.slice(0, 120) + '…' : w.opis) + '</small>' : '') + '</span></button>';
+ return '<button type="button" class="zes-wpis zr-' + esc(w.rodzaj || 'inne') + (potw(w) ? '' : ' plan') + '" data-zes="' + esc(w.id) + '">' + awZ(w.osoba || w.autor) + '<span class="t"><span class="zes-rodz">' + r[0] + ' ' + esc(r[1]) + ' · ' + esc(imieLubLogin(w.osoba || w.autor).split(' ')[0]) + (zesp ? ' · ' + (w._z === 'zachod' ? 'zachód' : 'wschód') : '') + '</span><b>' + esc(w.tytul) + ' ' + odznStat(w) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small>' + esc(w.opis.length > 120 ? w.opis.slice(0, 120) + '…' : w.opis) + '</small>' : '') + '</span></button>';
 }
 function rysujZes(){
  const z = mojZespol(); if (!z) return;
@@ -2728,7 +2729,7 @@ function rysujZes(){
  $('#zes-nazwa').textContent = '🧭 ' + z.n + (z.adm ? ' – administrator' : '');
  const dost = zespolyDost();
  $('#zes-przel').hidden = dost.length < 2; $('#zes-przel').innerHTML = dost.map(x => '<button type="button" data-zes-k="' + esc(x.k) + '"' + (x.k === z.k ? ' class="on"' : '') + '>🧭 ' + esc(x.n) + '</button>').join('');
- $('#zes-op').textContent = z.adm ? 'Jako administrator masz w tym kalendarzu te same uprawnienia co dyrektor zespołu: dodajesz, zmieniasz i usuwasz wpisy. Handlowcy widzą Twoje wpisy.' : 'Wspólny kalendarz zespołu: wyjazdy, wizyty u klientów i spotkania. Widzą go tylko osoby z zespołu.';
+ $('#zes-op').textContent = z.adm ? (KONTO.admin ? 'Jako administrator' : 'Jako szef') + ' masz w tym kalendarzu te same uprawnienia co dyrektor zespołu: dodajesz, zmieniasz i usuwasz wpisy. Handlowcy widzą Twoje wpisy.' : 'Wspólny kalendarz zespołu: wyjazdy, wizyty u klientów i spotkania. Widzą go tylko osoby z zespołu.';
  for (const id of ['#zes-dodaj', '#zes-dodaj2']) $(id).hidden = z.podglad;
  $('#zes-osoby').innerHTML = '<button type="button" data-zes-os=""' + (!ZES_FILTR ? ' class="on"' : '') + '><span class="zes-aw" style="background:' + esc(z.kol) + '">👥</span>Cały zespół</button>'
   + z.os.map(e => '<button type="button" data-zes-os="' + esc(e) + '"' + (ZES_FILTR === e ? ' class="on"' : '') + (zarejestrowany(e) ? '' : ' style="opacity:.55" title="Jeszcze nie ma konta w Centrum"') + '>' + awZ(e) + esc(imieLubLogin(e)) + (e === z.dyr ? ' <small style="color:var(--cichy)">dyrektor</small>' : '') + '</button>').join('');
@@ -2755,11 +2756,13 @@ function rysujZes(){
 }
 function rysujStartZes(){
  const z = mojZespol(), el = $('#start-zes-w'); if (!el) return; el.hidden = !z; if (!z) return;
- $('#start-zes-t').textContent = z.n + (z.adm ? ' (admin)' : ''); $('#start-zes-dodaj').hidden = z.podglad;
+ $('#start-zes-t').textContent = z.adm ? 'Handlowcy' : z.n;
+ $('#start-zes-w .w-pod').textContent = z.adm ? 'Wschód i zachód – wyjazdy, wizyty i spotkania, najbliższe 14 dni' : 'Wyjazdy, wizyty i spotkania – najbliższe 14 dni';
  const dzis = DZIS(), d14 = dStr(new Date(zStr(dzis).getFullYear(), zStr(dzis).getMonth(), zStr(dzis).getDate() + 14));
- const nad = zesWpisy().filter(w => zesDo(w) >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || zesPorz(a, b));
+ const zr = z.adm ? [...ZES.values()].filter(w => !w.usuniete && w.data) : zesWpisy();
+ const nad = zr.filter(w => zesDo(w) >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || zesPorz(a, b));
  $('#start-zes-l').textContent = nad.length || '';
- $('#start-zes').innerHTML = nad.length ? nad.slice(0, 5).map(w => wierszZes(w, true)).join('') : '<div class="pusto maly">Nic nie zaplanowano. Wpisz wyjazd, wizytę albo spotkanie.</div>';
+ $('#start-zes').innerHTML = nad.length ? nad.slice(0, 5).map(w => wierszZes(w, true, z.adm)).join('') : '<div class="pusto maly">Nic nie zaplanowano' + (z.adm ? ' u handlowców.' : '. Wpisz wyjazd, wizytę albo spotkanie.') + '</div>';
 }
 function ustawRodzZes(r){ ZES_RODZ = r; document.querySelectorAll('#z-rodzaj button').forEach(b => b.classList.toggle('on', b.dataset.zr === r)); }
 function oknoZes(w, data){
@@ -2803,12 +2806,12 @@ $('#z-usun').addEventListener('click', async () => {
  await zapiszZes(Object.assign({}, w, {usuniete: true})); dymek('Usunięto wpis');
 });
 document.addEventListener('click', e => {
- const zw = e.target.closest('[data-zes]'); if (zw) { oknoZes(ZES.get(zw.dataset.zes)); return; }
+ const zw = e.target.closest('[data-zes]'); if (zw) { const w = ZES.get(zw.dataset.zes); if (w && w._z && mojZespol() && mojZespol().adm) ZES_K = w._z; oknoZes(w); return; }
  const zd = e.target.closest('[data-zdzien]'); if (zd) { ZES_WYB = zd.dataset.zdzien; rysujZes(); return; }
  const zk = e.target.closest('[data-zes-k]'); if (zk) { ZES_K = zk.dataset.zesK; ZES_FILTR = ''; rysujOrg(); return; }
  const zo = e.target.closest('[data-zes-os]'); if (zo) { ZES_FILTR = zo.dataset.zesOs; rysujZes(); return; }
  if (e.target.closest('#zes-dodaj, #zes-dodaj2')) { if (!tylkoPodglad()) oknoZes(null, ZES_WYB); return; }
- if (e.target.closest('#start-zes-dodaj')) { if (!tylkoPodglad()) oknoZes(null, DZIS()); return; }
+ if (e.target.closest('#start-zes-dodaj')) { if (mojZespol() && mojZespol().adm) { ZAK = 'zes'; rysujOrg(); } else if (!tylkoPodglad()) oknoZes(null, DZIS()); return; }
  if (e.target.closest('#zes-pop, #zes-nast')) { ZES_MIES = new Date(ZES_MIES.getFullYear(), ZES_MIES.getMonth() + (e.target.closest('#zes-pop') ? -1 : 1), 1); rysujZes(); return; }
  if (e.target.closest('#zes-dzis')) { const d = new Date(); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1); ZES_WYB = DZIS(); rysujZes(); }
 });
