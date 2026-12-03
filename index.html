@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-02 16:01')) return;
+ if (!h || !v || !(v > '2026-12-03 08:23')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -581,6 +581,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
 .ucz-podp button:hover,.ucz-podp button.akt{background:#F2F2EE}.ucz-podp small{color:var(--cichy);display:block;font-size:12.5px}
 .chip.spot{background:#D9E7F6;font-weight:600}.wiersz.spot{border-color:#C9D9EC}
 .spot-zn{background:#2F6FB0;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.zablokowane .aktualizacja:not([hidden]){position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;width:min(760px,calc(100vw - 28px));box-shadow:0 12px 40px rgba(0,0,0,.4)}
 .aktualizacja{background:var(--grafit-ciemny);color:#fff;border:0;border-left:6px solid var(--zolty);align-items:center}
 .aktualizacja .ak-t{flex:1;min-width:0}.aktualizacja b{display:block;font-size:16px}.aktualizacja small{color:#D6D6D8;font-size:13.5px;white-space:pre-line}
 .aktualizacja .akcje{margin:0;gap:8px;flex-wrap:wrap}.aktualizacja .btn{min-height:40px;padding:6px 16px}
@@ -1645,7 +1646,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-02 16:01';
+const WERSJA_APP = '2026-12-03 08:23';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1756,7 +1757,6 @@ async function poZalogowaniu(d, imie){
  const stare = KONTO && KONTO.uid === d.localId ? KONTO : (wczytajKonto() || {});
  KONTO = {uid: d.localId, email: (d.email || '').toLowerCase(), imie: imie || d.displayName || (stare.uid === d.localId && stare.imie) || d.email.split('@')[0], odswiez: d.refreshToken, zgloszone: stare.uid === d.localId ? !!stare.zgloszone : false};
  ustawTokeny(d); zapiszKonto(); pam.zapisz('dl_centrum_ost_email', KONTO.email);
- if (!(await wymagajWeryfikacji('logowanie'))) return;
  await dokonczLogowanie();
 }
 async function dokonczLogowanie(){ /* PIN jest przypisany do konta (skrót w prywatnej części konta) – po ponownym zalogowaniu nie trzeba go ustawiać,
@@ -1843,9 +1843,8 @@ document.addEventListener('submit', async e => {
  finally { if (ok.isConnected) ok.disabled = false; }
 });
 async function odblokuj(){
- if (KONTO && !KONTO.zweryfikowany && navigator.onLine) {
-  try { if (!firmowy(KONTO.email)) { wylogujKonto('Centrum jest tylko dla pracowników z adresem ' + FIRMA + '.'); return; } if (!(await wymagajWeryfikacji('odblokuj'))) return; }
-  catch(e) { console.warn('weryfikacja:', e.message); }   /* bez połączenia – sprawdzimy przy następnym uruchomieniu */
+ if (KONTO) {
+  if (!firmowy(KONTO.email)) { wylogujKonto('Centrum jest tylko dla pracowników z adresem ' + FIRMA + '.'); return; }
  }
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
  pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
