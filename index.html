@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-03 08:23')) return;
+ if (!h || !v || !(v > '2026-12-03 08:42')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -321,7 +321,7 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .przyp b{display:flex;align-items:center;gap:8px;font-size:15px}.przyp p{margin:0;color:var(--cichy);font-size:14px;white-space:pre-line}
 .przyp .akcje{margin-top:6px}.przyp .btn{min-height:34px;padding:5px 14px;font-size:13.5px}
 .dzwonek{font-size:13px;color:var(--cichy)}
-#w-form.firm .tylko-moje,#w-form.spot .tylko-moje{display:none}
+#w-form.firm .tylko-moje,#w-form.spot .tylko-moje,#w-form:not(.firm) .tylko-firm{display:none}
 #w-form.zlec #w-do-pole,#w-form.zlec .czas-pole,#w-form.moje #w-ucz-pole,#w-form.firm #w-ucz-pole,#w-form.firm .typ-wpisu{display:none}
 #w-form.zlec #w-godz{grid-template-columns:minmax(0,1fr)}
 .typ-wpisu{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -866,6 +866,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
   <div class="pole"><label for="w-tytul" id="w-tytul-et">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
   <div class="dwa">
    <div class="pole"><label for="w-data" id="w-data-et">Data wykonania</label><input id="w-data" type="date"><button type="button" class="link" id="w-bez">bez terminu</button></div>
+   <div class="pole tylko-firm" id="w-datado-pole"><label for="w-data-do">Do dnia <span style="color:var(--cichy);font-weight:400">(gdy trwa kilka dni)</span></label><input id="w-data-do" type="date"></div>
    <div class="pole tylko-moje"><label for="w-prio">Priorytet</label><select id="w-prio"><option value="n">Niski</option><option value="s">Normalny</option><option value="w">Wysoki</option></select></div>
   </div>
   <label class="przelacznik" id="w-cale-pole"><input type="checkbox" id="w-cale"><span><b>Cały dzień</b> <span style="color:var(--cichy);font-size:13px">(bez konkretnej godziny)</span></span></label>
@@ -1646,7 +1647,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-03 08:23';
+const WERSJA_APP = '2026-12-03 08:42';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1998,7 +1999,7 @@ $('#adm-uz').addEventListener('click', oknoUzytkownikow);
    Ostatnia zmiana wygrywa (pole zmieniono). Usunięte wpisy zostają jako „usuniete”, żeby zniknęły też na innych urządzeniach. */
 const WPISY = new Map();
 const kluczW = (uid, id) => 'w:' + uid + ':' + id;
-const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'autor', 'zmieniono', 'usuniete', 'cykl', 'dni', 'aktywne'];
+const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'miejsce', 'priorytet', 'kolor', 'zrobione', 'przypiete', 'przyp', 'autor', 'zmieniono', 'usuniete', 'cykl', 'dni', 'aktywne', 'dataDo'];
 /* wydarzenia firmowe: kolekcja firmowe/{id} – czyta każdy zalogowany, zapisuje tylko administrator */
 const FIRMOWE = new Map();
 const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
@@ -2007,6 +2008,16 @@ const POLA_S = ['rodzaj', 'tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce'
 const mojeSpotkanie = w => !w.usuniete && w.data && KONTO && (w.uczestnicy || []).includes(KONTO.email);
 const spotkania = () => [...SPOTKANIA.values()].filter(mojeSpotkanie);
 const doKal = () => zadania().concat(firmowe(), spotkania());
+/* jak doKal, ale wydarzenie firmowe trwające kilka dni pojawia się na każdym swoim dniu (kopie z _kont: true) */
+function doKalDni(){
+ const l = doKal(), o = [];
+ for (const w of l) {
+  o.push(w);
+  if (w.firm && w.dataDo && w.dataDo > w.data) { const z = zStr(w.data); for (let i = 1; i <= 366; i++) { const d = dStr(new Date(z.getFullYear(), z.getMonth(), z.getDate() + i)); if (d > w.dataDo) break; o.push(Object.assign({}, w, {data: d, _kont: true})); } }
+ }
+ return o;
+}
+const zakresFirm = w => w.dataDo && w.dataDo > w.data ? ladnaData(w.data) + ' – ' + ladnaData(w.dataDo) : '';
 async function wczytajSpotkania(){ SPOTKANIA.clear(); if (!KONTO) return; for (const w of await IDB.zakres('s:' + KONTO.uid + ':')) if (w && w.id) SPOTKANIA.set(w.id, Object.assign(w, {spot: true})); }
 async function zapiszSpotkanie(w){
  w.spot = true; w.typ = 'spotkanie'; w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
@@ -2258,7 +2269,7 @@ function wierszZad(w, zData){
   return '<div class="wiersz spot' + (czekaNaOdp(w) ? ' czeka' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'n') + '"></span><span class="firm-ik" aria-hidden="true">👥</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="spot-zn">Spotkanie</span> ' + info + '</small><small>' + (org ? 'Organizujesz · ' : 'Organizator: ' + esc(w.organizatorImie || w.organizator) + ' · ') + n + ' ' + (n === 1 ? 'osoba' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'osoby' : 'osób') + stanOdp + '</small></div></div>';
  }
  if (w.firm) {
-  const info = [zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
+  const info = [zakresFirm(w) ? '🗓 ' + esc(zakresFirm(w)) : zData ? esc(kiedyDzien(w.data)) : '', esc(godziny(w)), w.miejsce ? '📍 ' + esc(w.miejsce) : '', w.przyp !== 'brak' ? '<span class="dzwonek">🔔 ' + esc(opisPrzyp(w)) + '</span>' : ''].filter(Boolean).join(' · ');
   return '<div class="wiersz firm" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-g"></span><span class="firm-ik" aria-hidden="true">🏢</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="firm-zn">Firmowe</span> ' + info + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
  }
  const zal = !w.zrobione && w.data && w.data < DZIS(), dzisTerm = !w.zrobione && w.data === DZIS(), jutTerm = !w.zrobione && w.data === JUTRO();
@@ -2270,7 +2281,7 @@ function rysujStart(){
  const t = new Date(), g = t.getHours(), dzis = DZIS(), imie = ((KONTO && KONTO.imie) || '').split(' ')[0];
  const dt = t.toLocaleDateString('pl-PL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}); $('#start-data').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
  $('#start-witaj').textContent = (g < 5 || g >= 18 ? 'Dobry wieczór' : 'Dzień dobry') + (imie ? ', ' + imie : '') + '!';
- const kal = doKal(), naDzis = kal.filter(w => w.data === dzis && !w.zrobione), zal = zadania().filter(w => !w.zrobione && w.data && w.data < dzis);
+ const kal = doKal(), kalD = doKalDni(), naDzis = kalD.filter(w => w.data === dzis && !w.zrobione), zal = zadania().filter(w => !w.zrobione && w.data && w.data < dzis);
  const tydz = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 7)), spTydz = spotkania().filter(w => w.data >= dzis && w.data <= tydz);
  const otw = zadania().filter(w => !w.zrobione).length;
  const czeka = spotkania().filter(w => czekaNaOdp(w) && !zlec(w)).sort((a, b) => a.data.localeCompare(b.data));
@@ -2286,7 +2297,7 @@ function rysujStart(){
  if (!MIES_MINI) MIES_MINI = new Date(t.getFullYear(), t.getMonth(), 1);
  const m = MIES_MINI, mi_ = m.getMonth(), st = new Date(m.getFullYear(), mi_, 1 - ((m.getDay() + 6) % 7));
  $('#mini-mies').textContent = MIES[mi_] + ' ' + m.getFullYear();
- const naD = {}; for (const w of kal) if (w.data) (naD[w.data] = naD[w.data] || []).push(w);
+ const naD = {}; for (const w of kalD) if (w.data) (naD[w.data] = naD[w.data] || []).push(w);
  let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
  for (let i = 0; i < 42; i++) {
   const d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), s = dStr(d); if (i === 35 && d.getMonth() !== mi_) break;
@@ -2299,9 +2310,9 @@ function rysujStart(){
  const wiecej = (n, zak) => n > 0 ? '<button type="button" class="w-wiecej" data-zak="' + (zak === 'zl' ? 'prz' : zak) + '">i jeszcze ' + n + ' →</button>' : '';
  /* spotkania i wydarzenia – 14 dni */
  const d14 = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
- const wyd = kal.filter(w => katWpisu(w) === 'wyd' && w.data >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
+ const wyd = kal.filter(w => katWpisu(w) === 'wyd' && (w.dataDo || w.data) >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || porzadek(a, b));
  $('#start-nad-l').textContent = wyd.length || '';
- $('#start-nad').innerHTML = wyd.length ? wyd.slice(0, 5).map(w => '<button type="button" class="w-poz" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? esc(w.od) : 'cały dzień') + '</span><span class="co"><b>' + (w.firm ? '🏢 ' : '') + esc(w.tytul) + '</b><small>' + (w.firm ? 'Firmowe' : w.organizator === KONTO.email ? 'Organizujesz' : esc(w.organizatorImie || w.organizator)) + (w.miejsce ? ' · 📍 ' + esc(w.miejsce) : '') + '</small></span>' + (czekaNaOdp(w) ? '<span class="st czeka">odpowiedz</span>' : '') + '</button>').join('') + (wyd.length > 5 ? '<button type="button" class="w-wiecej" data-start-dzien="' + wyd[5].data + '">i jeszcze ' + (wyd.length - 5) + ' →</button>' : '') : '<div class="w-pusto">Brak spotkań i wydarzeń w najbliższych dwóch tygodniach.</div>';
+ $('#start-nad').innerHTML = wyd.length ? wyd.slice(0, 5).map(w => '<button type="button" class="w-poz" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(w.data < dzis ? 'trwa' : kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? esc(w.od) : 'cały dzień') + '</span><span class="co"><b>' + (w.firm ? '🏢 ' : '') + esc(w.tytul) + '</b><small>' + (w.firm ? 'Firmowe' + (zakresFirm(w) ? ' · ' + esc(zakresFirm(w)) : '') : w.organizator === KONTO.email ? 'Organizujesz' : esc(w.organizatorImie || w.organizator)) + (w.miejsce ? ' · 📍 ' + esc(w.miejsce) : '') + '</small></span>' + (czekaNaOdp(w) ? '<span class="st czeka">odpowiedz</span>' : '') + '</button>').join('') + (wyd.length > 5 ? '<button type="button" class="w-wiecej" data-start-dzien="' + wyd[5].data + '">i jeszcze ' + (wyd.length - 5) + ' →</button>' : '') : '<div class="w-pusto">Brak spotkań i wydarzeń w najbliższych dwóch tygodniach.</div>';
  /* moje zadania */
  const zadAll = zadania().filter(w => !w.zrobione).sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || porzadek(a, b)), zad = zadAll.slice(0, 5);
  $('#start-zad-l').textContent = zadAll.length || '';
@@ -2342,7 +2353,7 @@ function rysujKal(){
  const m = MIES_WID, rok = m.getFullYear(), mi = m.getMonth();
  $('#kal-tytul').textContent = MIES[mi] + ' ' + rok;
  const start = new Date(rok, mi, 1 - ((m.getDay() + 6) % 7));
- const naDzien = {}; for (const w of doKal()) if (w.data) (naDzien[w.data] = naDzien[w.data] || []).push(w);
+ const naDzien = {}; for (const w of doKalDni()) if (w.data) (naDzien[w.data] = naDzien[w.data] || []).push(w);
  let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
  const dzis = DZIS();
  for (let i = 0; i < 42; i++) {
@@ -2411,7 +2422,7 @@ function wybierzKolor(id, k){ document.querySelectorAll('#' + id + ' button').fo
 function oknoWpisu(w, data){
  EDW = w ? Object.assign({}, w) : {id: nowyId(), typ: 'zadanie', tytul: '', data: data === undefined ? (WYB || DZIS()) : data, cale: true, od: '', do: '', miejsce: '', priorytet: 's', kolor: 'z', opis: '', zrobione: false, przyp: ''};
  $('#w-tytul-okna').textContent = w ? 'Edytuj zadanie' : 'Nowe zadanie';
- $('#w-tytul').value = EDW.tytul || ''; $('#w-data').value = EDW.data || ''; $('#w-cale').checked = EDW.cale !== false && !EDW.od;
+ $('#w-tytul').value = EDW.tytul || ''; $('#w-data').value = EDW.data || ''; $('#w-data-do').value = EDW.dataDo || ''; $('#w-cale').checked = EDW.cale !== false && !EDW.od;
  $('#w-od').value = EDW.od || ''; $('#w-do').value = EDW.do || ''; $('#w-miejsce').value = EDW.miejsce || ''; $('#w-prio').value = EDW.priorytet || 's';
  $('#w-opis').value = EDW.opis || ''; $('#w-zrob').checked = !!EDW.zrobione; wybierzKolor('w-kolory', EDW.kolor || 'z');
  $('#w-usun').hidden = !w; $('#w-usun').dataset.krok = ''; $('#w-usun').textContent = 'Usuń';
@@ -2532,11 +2543,13 @@ $('#w-form').addEventListener('submit', async e => {
  if (zlecenie && UCZ.length > 2) { kom.className = 'komunikat zle'; kom.textContent = 'Zadanie można zlecić maksymalnie 2 osobom.'; return; }
  if (spot && !data) { kom.className = 'komunikat zle'; kom.textContent = zlecenie ? 'Podaj termin wykonania.' : 'Spotkanie musi mieć datę.'; return; }
  if (firm && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Wydarzenie firmowe musi mieć datę.'; return; }
+ const dataDo = firm && $('#w-data-do').value > data ? $('#w-data-do').value : '';
+ if (firm && $('#w-data-do').value && $('#w-data-do').value < data) { kom.className = 'komunikat zle'; kom.textContent = 'Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.'; $('#w-data-do').focus(); return; }
  if (!cale && !od) { kom.className = 'komunikat zle'; kom.textContent = TYP === 'zlecenie' ? 'Podaj godzinę albo zaznacz „Bez konkretnej godziny”.' : 'Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.'; return; }
  if (od && dd && dd < od) { kom.className = 'komunikat zle'; kom.textContent = 'Godzina zakończenia jest wcześniejsza niż rozpoczęcia.'; return; }
  Object.assign(EDW, {przyp: data ? $('#w-przyp').value : '', tytul, data, cale, od, do: dd, miejsce: $('#w-miejsce').value.trim(), priorytet: $('#w-prio').value, kolor: (document.querySelector('#w-kolory .on') || {}).dataset?.k || 'z', opis: $('#w-opis').value.trim(), zrobione: $('#w-zrob').checked});
  if (data && EDW.przyp !== 'brak') zapytajOPowiadomienia();
- if (firm) { delete EDW.zrobione; EDW.priorytet = 's'; await zapiszFirmowe(EDW); }
+ if (firm) { delete EDW.zrobione; EDW.priorytet = 's'; if (dataDo) EDW.dataDo = dataDo; else delete EDW.dataDo; await zapiszFirmowe(EDW); }
  else if (spot) {
   const stareWszyscy = EDW.spot ? (SPOTKANIA.get(EDW.id) || {}).wszyscy || [] : [];
   const sp = Object.assign({}, EDW, {organizator: KONTO.email, organizatorImie: KONTO.imie, uczestnicy: [KONTO.email].concat(UCZ.filter(e => e !== KONTO.email))});
