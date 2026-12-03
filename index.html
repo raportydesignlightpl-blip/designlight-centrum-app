@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-03 09:15')) return;
+ if (!h || !v || !(v > '2026-12-03 13:43')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -463,6 +463,36 @@ html.ciemny .odp-stan.czeka{background:#4A4418;color:#F2E37A}
 .w-notatki button{border:0;border-left:5px solid #F2DD00;background:#FBFAF4;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
 .w-notatki button b{display:block;font-size:14.5px}.w-notatki button small{color:var(--cichy);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-pusto{color:var(--cichy);font-size:14px;padding:10px 4px}
+/* działy */
+.dz-nag{font-size:13px;font-weight:700;margin:4px 0 8px}.dz-nag small{font-weight:400;color:var(--cichy)}.dz-lub{margin:12px 0 6px;font-weight:600;color:var(--cichy)}
+.dz-siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dz-kaf{display:flex;gap:9px;align-items:center;border:1.5px solid var(--linia);background:#fff;border-radius:14px;padding:8px 10px;cursor:pointer;font-family:inherit;color:inherit;text-align:left;min-width:0;position:relative}
+.dz-kaf:hover{border-color:var(--dzk)}.dz-kaf.otw{border-color:var(--dzk);background:color-mix(in srgb,var(--dzk) 10%,#fff)}
+.dz-kaf.caly{border-color:var(--dzk);box-shadow:inset 0 0 0 1.5px var(--dzk)}
+.dz-kaf .ik{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;background:color-mix(in srgb,var(--dzk) 18%,#fff)}
+.dz-kaf .t{min-width:0}.dz-kaf b{display:block;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-kaf small{display:block;font-size:11.5px;color:var(--cichy)}
+.dz-kaf .zazn{position:absolute;top:-7px;right:-7px;background:var(--dzk);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px}
+.dz-panel{margin-top:10px;border:1.5px solid var(--dzk);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--dzk) 6%,#fff)}
+.dz-panel .dz-p-nag{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.dz-panel .dz-p-nag b{font-size:14.5px;margin-right:auto}
+.dz-caly{border:1.5px solid var(--dzk);background:#fff;color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.dz-caly.on{background:var(--dzk);color:#fff}
+.dz-osoby{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px}
+.dz-os{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;text-align:left;min-width:0}
+.dz-os:hover{background:rgba(0,0,0,.05)}.dz-os input{width:18px;height:18px;flex:none;accent-color:var(--dzk);pointer-events:none}
+.dz-os .czat-aw{width:30px;height:30px;font-size:12px}.dz-os .t{min-width:0}.dz-os b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-os small{display:block;font-size:11.5px;color:var(--cichy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-os.brak{opacity:.45}.dz-os.brak b::after{content:' · bez konta';font-weight:400;font-size:11.5px}
+.dz-os.caly-on{opacity:.6;cursor:default}
+.ucz.ucz-dzial{background:color-mix(in srgb,var(--dzk) 16%,#fff);border-color:var(--dzk)}
+.dz-zn{display:inline-block;background:color-mix(in srgb,var(--dzk) 16%,#fff);color:inherit;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700}
+html.ciemny .dz-kaf,html.ciemny .dz-caly{background:var(--karta)}html.ciemny .dz-kaf.otw,html.ciemny .dz-panel{background:color-mix(in srgb,var(--dzk) 14%,#1E1E22)}html.ciemny .dz-kaf .ik,html.ciemny .ucz.ucz-dzial,html.ciemny .dz-zn{background:color-mix(in srgb,var(--dzk) 30%,#1E1E22)}html.ciemny .dz-os:hover{background:rgba(255,255,255,.06)}
+/* obecność w czacie */
+.czat-aw{position:relative}.czat-aw .onl{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#22B357;border:2px solid #fff}
+html.ciemny .czat-aw .onl{border-color:#1E1E22}
+.czat-gr{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cichy);padding:12px 10px 4px;display:flex;gap:6px;align-items:center}
+.czat-gr small{font-weight:600;letter-spacing:0;text-transform:none}
+.czat-poz.brak{opacity:.45}.czat-poz.brak .t small::after{content:' · jeszcze bez konta'}
+.czat-r-t small .onl-t{color:#1E9E4C;font-weight:600}
+
 /* przypomnienia cykliczne */
 .kat-cyk{--kat:#16A085;--kat-t:#D3F2EC}html.ciemny .kat-cyk{--kat:#4CD1B4;--kat-t:#16352F}
 .w-not{grid-column:1/-1}.w-not .w-notatki{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
@@ -601,6 +631,31 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
 @media(max-width:480px){.pasek-in{gap:8px}.logo>span:last-child{display:none}.pasek-in #org-otworz{position:relative}.pasek-in #org-otworz .licz{position:absolute;top:-6px;right:-6px}}
 @media(max-width:640px){.org-zakl button{white-space:nowrap;font-size:14px;padding:9px 6px}}
 @supports(padding:env(safe-area-inset-top)){.pasek{padding-top:env(safe-area-inset-top)}.stopka{padding-bottom:calc(36px + env(safe-area-inset-bottom))}.narzedzie-pasek{padding-top:max(10px,env(safe-area-inset-top))}}
+/* ---------- kalendarz zespołu (handlowcy) ---------- */
+.zes-gora{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.zes-gora .zes-op{flex:1;min-width:240px}.zes-gora h3{margin:0 0 3px;font-size:19px}.zes-gora p{margin:0;color:var(--cichy);font-size:14px}
+.zes-osoby{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.zes-osoby button{border:1.5px solid var(--linia);background:var(--karta);color:var(--tekst);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.zes-osoby button.on{border-color:var(--grafit-noc);box-shadow:inset 0 0 0 1px var(--grafit-noc)}
+.zes-osoby button .zes-aw{width:24px;height:24px;font-size:10.5px}
+.zes-aw{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;width:30px;height:30px;font-size:12px}
+.chip.zr{color:#fff}.chip.zr-wyjazd{background:#1D6FB8}.chip.zr-wizyta{background:#15803D}.chip.zr-spotkanie{background:#7C3AED}.chip.zr-inne{background:#6B6B70}
+html.ciemny .dzien .chip.zr{color:#fff}html.ciemny .dzien .chip.zr-wyjazd{background:#2A6CA8}html.ciemny .dzien .chip.zr-wizyta{background:#1F7A42}html.ciemny .dzien .chip.zr-spotkanie{background:#6D3FCB}html.ciemny .dzien .chip.zr-inne{background:#55555C}
+.zes-wpis{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--linia);background:var(--karta);color:var(--tekst);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;cursor:pointer;border-left-width:5px}
+.zes-wpis:hover{box-shadow:var(--cien)}.zes-wpis .t{flex:1;min-width:0}.zes-wpis b{display:block;font-size:15px}.zes-wpis small{display:block;color:var(--cichy);font-size:13px;margin-top:2px}
+.zes-wpis.zr-wyjazd{border-left-color:#1D6FB8}.zes-wpis.zr-wizyta{border-left-color:#15803D}.zes-wpis.zr-spotkanie{border-left-color:#7C3AED}.zes-wpis.zr-inne{border-left-color:#8A8A90}
+.zes-wpis .zes-rodz{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--cichy)}
+.zes-legenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--cichy);margin-top:10px}.zes-legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.zes-dzien-gr h4{margin:12px 0 6px;font-size:13px;color:var(--cichy);text-transform:uppercase;letter-spacing:.04em}
+.zes-rodzaje{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zes-rodzaje button{border:1.5px solid var(--linia);background:var(--karta);color:var(--tekst);border-radius:12px;padding:10px 6px;font:inherit;font-size:13.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.zes-rodzaje button span{font-size:22px}.zes-rodzaje button.on{border-color:var(--grafit-noc);box-shadow:inset 0 0 0 1px var(--grafit-noc);background:var(--zolty-tlo)}
+@media (max-width:560px){.zes-rodzaje{grid-template-columns:repeat(2,1fr)}}
+.w-zes .zes-wpis{padding:8px 10px}
+.chip.zr.plan{opacity:.72;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 4px,transparent 4px 8px)}
+.zes-wpis.plan{border-style:dashed;border-left-style:solid}
+.zes-stat{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;vertical-align:2px;margin-left:4px}.zes-stat.ok{background:var(--ok-tlo,#E3F4E8);color:#15803D}.zes-stat.plan{background:var(--uwaga-tlo,#FDF1D3);color:#A16207}
+html.ciemny .zes-stat.ok{color:#5FD38A}html.ciemny .zes-stat.plan{color:#F3C15A}
 </style>
 <script src="narzedzia.js"></script>
 </head>
@@ -785,6 +840,12 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
      <div class="w-legenda"><span><i class="kol-n"></i>spotkania</span><span><i class="kol-g"></i>firmowe</span><span><i class="kol-f"></i>zlecone</span><span><i class="kol-z"></i>moje</span></div>
      <div class="w-stopka"><button type="button" class="btn btn-z" id="start-kal">Otwórz kalendarz</button><button type="button" class="btn btn-j" id="start-dodaj">+ Dodaj wpis</button></div>
     </article>
+    <article class="widget w-zes" id="start-zes-w" hidden>
+     <header><span class="w-ik">🧭</span><h3 id="start-zes-t">Kalendarz zespołu</h3><span class="w-licz" id="start-zes-l"></span><button type="button" class="link" data-zak="zes">Otwórz</button></header>
+     <p class="w-pod">Wyjazdy, wizyty i spotkania – najbliższe 14 dni</p>
+     <div class="w-lista" id="start-zes"></div>
+     <div class="w-stopka"><button type="button" class="btn btn-j" id="start-zes-dodaj">+ Dodaj wpis</button></div>
+    </article>
     <article class="widget w-nad kat-wyd">
      <header><span class="w-ik">👥</span><h3>Spotkania i wydarzenia</h3><span class="w-licz" id="start-nad-l"></span></header>
      <p class="w-pod">Najbliższe 14 dni</p>
@@ -819,7 +880,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
     </article>
    </div>
   </section>
-  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal"><span class="zi">📅</span>Kalendarz</button><button type="button" data-zak="zad"><span class="zi">✅</span>Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="prz"><span class="zi">📌</span>Zadania <span class="lc" id="org-lprz"></span></button><button type="button" data-zak="cyk"><span class="zi">🔁</span>Przypomnienia <span class="lc" id="org-lcyk"></span></button><button type="button" data-zak="not"><span class="zi">📝</span>Notatki</button></div>
+  <div class="zakl org-zakl" id="org-zakl" role="tablist"><button type="button" data-zak="kal"><span class="zi">📅</span>Kalendarz</button><button type="button" data-zak="zad"><span class="zi">✅</span>Do zrobienia <span class="lc" id="org-lzad"></span></button><button type="button" data-zak="prz"><span class="zi">📌</span>Zadania <span class="lc" id="org-lprz"></span></button><button type="button" data-zak="cyk"><span class="zi">🔁</span>Przypomnienia <span class="lc" id="org-lcyk"></span></button><button type="button" data-zak="not"><span class="zi">📝</span>Notatki</button><button type="button" data-zak="zes" id="org-zes-b" hidden><span class="zi">🧭</span><span id="org-zes-n">Zespół</span></button></div>
 
   <section id="zk-kal" class="kal">
    <div class="karta">
@@ -832,6 +893,21 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
    </div>
   </section>
 
+  <section id="zk-zes" hidden>
+   <div class="zes-gora"><div class="zes-op"><h3 id="zes-nazwa"></h3><p>Wspólny kalendarz zespołu: wyjazdy, wizyty u klientów i spotkania. Widzą go tylko osoby z zespołu.</p></div><button type="button" class="btn btn-z" id="zes-dodaj">+ Dodaj wpis</button></div>
+   <div class="zes-osoby" id="zes-osoby"></div>
+   <div class="kal">
+    <div class="karta">
+     <div class="mies"><h3 id="zes-mies"></h3><button type="button" class="ikb" id="zes-pop" aria-label="Poprzedni miesiąc">‹</button><button type="button" class="btn btn-j" id="zes-dzis">Dziś</button><button type="button" class="ikb" id="zes-nast" aria-label="Następny miesiąc">›</button></div>
+     <div class="siatka-kal" id="zes-siatka"></div>
+     <div class="zes-legenda"><span><i style="background:#1D6FB8"></i>wyjazd</span><span><i style="background:#15803D"></i>wizyta u klienta</span><span><i style="background:#7C3AED"></i>spotkanie</span><span><i style="background:#6B6B70"></i>inne</span><span><i style="background:transparent;border:1.5px dashed var(--cichy)"></i>zaplanowane</span><span>✓ potwierdzone</span></div>
+    </div>
+    <div class="kal-boczny">
+     <div class="karta"><div class="mies"><h3 id="zes-dzien-t"></h3><button type="button" class="btn btn-z" id="zes-dodaj2">+ Dodaj</button></div><div id="zes-dzien"></div></div>
+     <div class="karta"><div class="mies"><h3 class="kal-h">Najbliższe w zespole</h3></div><div id="zes-nad"></div></div>
+    </div>
+   </div>
+  </section>
   <section id="zk-cyk" hidden>
    <div class="prz-gora"><p>Przypomnienia, które powtarzają się same – codziennie, w dni robocze, w wybrane dni tygodnia, co miesiąc albo co roku. Dostaniesz powiadomienie o ustawionej godzinie.</p><button type="button" class="btn btn-z" id="cyk-dodaj">+ Nowe przypomnienie</button></div>
    <div class="cyk-lista" id="cyk-lista"></div>
@@ -885,6 +961,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
   <div class="pole"><label for="w-przyp">Przypomnienie</label><select id="w-przyp"></select><span class="uw" id="w-przyp-uw"></span></div>
   <div class="pole ucz-pole" id="w-ucz-pole"><label for="w-ucz-in" id="w-ucz-et">👥 Uczestnicy spotkania</label>
    <div class="ucz-chips" id="w-ucz-lista"></div>
+   <div class="dzialy-wybor" id="w-dzialy-wybor"><div class="dz-nag">Wybierz dział <small>– potem cały dział albo konkretne osoby</small></div><div class="dz-siatka" id="w-dzialy"></div><div class="dz-panel" id="w-dz-panel" hidden></div><div class="dz-nag dz-lub">albo wyszukaj osobę</div></div>
    <div class="ucz-szukaj" id="w-ucz-szukaj"><input id="w-ucz-in" placeholder="Wpisz imię, nazwisko lub e-mail…" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="btn btn-j" id="w-ucz-dodaj">Dodaj</button><div class="ucz-podp" id="w-ucz-podp" hidden></div></div>
    <span class="uw" id="w-ucz-uw">Wybierz z listy osób, które mają konto w Centrum, albo wpisz adres e-mail i naciśnij Enter. Zaproszeni dostaną powiadomienie, a spotkanie zapisze się w ich kalendarzu.</span>
   </div>
@@ -900,6 +977,29 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
 </div></div>
 
 <!-- notatka -->
+<div class="tlo-okna staly" id="okno-zes" hidden><div class="okno szerokie" role="dialog" aria-modal="true" aria-labelledby="z-tytul-okna">
+ <h3 id="z-tytul-okna">Nowy wpis zespołu</h3>
+ <form id="z-form" novalidate>
+  <div class="pole"><label>Rodzaj</label><div class="zes-rodzaje" id="z-rodzaj"><button type="button" data-zr="wyjazd"><span>🚗</span>Wyjazd</button><button type="button" data-zr="wizyta"><span>🤝</span>Wizyta u klienta</button><button type="button" data-zr="spotkanie"><span>👥</span>Spotkanie</button><button type="button" data-zr="inne"><span>📌</span>Inne</button></div></div>
+  <div class="pole"><label>Status</label><div class="cyk-wybor" id="z-status"><button type="button" data-zs="zaplanowane">◷ Zaplanowane</button><button type="button" data-zs="potwierdzone">✓ Potwierdzone</button></div></div>
+  <div class="pole"><label for="z-tytul">Tytuł</label><input id="z-tytul" maxlength="140" placeholder="np. Wyjazd Lublin – Rzeszów"></div>
+  <div class="pole"><label for="z-miejsce">Klient / miejsce</label><input id="z-miejsce" maxlength="200" placeholder="np. Hurtownia Elektro, Lublin"></div>
+  <div class="dwa">
+   <div class="pole"><label for="z-data">Dzień</label><input id="z-data" type="date"></div>
+   <div class="pole"><label for="z-data-do">Do dnia (kilka dni)</label><input id="z-data-do" type="date"></div>
+  </div>
+  <label class="przelacznik"><input type="checkbox" id="z-cale" checked><span><b>Cały dzień</b></span></label>
+  <div class="dwa" id="z-godz" hidden>
+   <div class="pole"><label for="z-od">Od</label><input id="z-od" type="time"></div>
+   <div class="pole"><label for="z-do">Do</label><input id="z-do" type="time"></div>
+  </div>
+  <div class="pole" id="z-osoba-pole"><label for="z-osoba">Kto</label><select id="z-osoba"></select></div>
+  <div class="pole"><label for="z-opis">Uwagi (opcjonalnie)</label><textarea id="z-opis" rows="3" maxlength="2000" placeholder="np. cel wizyty, osoba kontaktowa, co zabrać"></textarea></div>
+  <p class="cyk-opis" id="z-autor" hidden></p>
+  <div class="komunikat" id="z-kom" hidden></div>
+  <div class="akcje"><button type="button" class="btn btn-czerw lewo" id="z-usun" hidden>Usuń</button><button type="button" class="btn btn-j" data-zamknij>Anuluj</button><button type="submit" class="btn btn-z" id="z-zapisz">Zapisz</button></div>
+ </form>
+</div></div>
 <div class="tlo-okna staly" id="okno-cyk" hidden><div class="okno" role="dialog" aria-modal="true" aria-labelledby="c-tytul-okna">
  <h3 id="c-tytul-okna">Nowe przypomnienie</h3>
  <form id="c-form" novalidate>
@@ -1289,7 +1389,7 @@ function okno(n, tryb){
  $('#h-kom').textContent = ''; $('#h-kom').className = 'komunikat'; $('#h-haslo').value = '';
  $('#okno-haslo').hidden = false; if (tryb === 'haslo') setTimeout(() => $('#h-haslo').focus(), 30);
 }
-function zamknijOkna(){ if (!$('#okno-not').hidden) zapiszNotatke(); ['#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk'].forEach(x => $(x).hidden = true); $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; $('#okno-pow').hidden = true; biezace = null; }
+function zamknijOkna(){ if (!$('#okno-not').hidden) zapiszNotatke(); ['#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk', '#okno-zes'].forEach(x => $(x).hidden = true); $('#okno-haslo').hidden = true; $('#okno-adm').hidden = true; $('#okno-edycja').hidden = true; $('#okno-klucz').hidden = true; $('#okno-pow').hidden = true; biezace = null; }
 let proby = 0, blokadaDo = 0;
 $('#h-form').addEventListener('submit', async e => {
  e.preventDefault(); const n = biezace; if (!n) return; const kom = $('#h-kom');
@@ -1622,7 +1722,7 @@ document.addEventListener('click', e => {
  if (e.target.classList.contains('tlo-okna') && !e.target.classList.contains('staly')) zamknijOkna();
 });
 document.addEventListener('keydown', e => {
- if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); else if (!$('#org').hidden) wsteczOrg(); }
+ if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk', '#okno-zes'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); else if (!$('#org').hidden) wsteczOrg(); }
  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.kafel[data-narz]')) { e.preventDefault(); e.target.click(); }
 });
 $('#szukaj').addEventListener('input', rysuj);
@@ -1654,7 +1754,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-03 09:15';
+const WERSJA_APP = '2026-12-03 13:43';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1855,14 +1955,14 @@ async function odblokuj(){
   if (!firmowy(KONTO.email)) { wylogujKonto('Centrum jest tylko dla pracowników z adresem ' + FIRMA + '.'); return; }
  }
  ODBLOKOWANE = true; $('#bramka').hidden = true; document.body.classList.remove('zablokowane');
- pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
+ pokazJa(); await wczytajWpisy(); await wczytajFirmowe(); await wczytajZespol(); await wczytajSpotkania(); await wczytajPow(); rysujOrg(); wczytajOsoby();
  if (!KLUCZ_ODCZYT) oknoKlucza();
  zglosUzytkownika().then(() => zglosOsobe()).then(() => czyAdmin()).then(() => wyslijPin()).then(() => wyslijImie()).then(() => synchronizuj());
  Promise.resolve(wlaczPowiadomieniaAuto()).catch(() => {}).then(() => sprawdzPrzypomnienia());
  startCzat();
 }
 function wylogujKonto(kom){
- stopCzat(); KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
+ stopCzat(); KONTO = null; TOK = null; ODBLOKOWANE = false; WPISY.clear(); SPOTKANIA.clear(); ZES.clear(); POW = []; zamknijPanelPow(); rysujDzwon(); zapiszKonto();
  zamknijOkna(); zamknijOrg(); pokazJa(); bZakl = 'mam'; bramka('logowanie', kom);
 }
 async function startKonta(){
@@ -2011,7 +2111,7 @@ const POLA_W = ['typ', 'tytul', 'opis', 'tresc', 'data', 'cale', 'od', 'do', 'mi
 const FIRMOWE = new Map();
 const firmowe = () => [...FIRMOWE.values()].filter(w => !w.usuniete && w.data);
 const SPOTKANIA = new Map();
-const POLA_S = ['rodzaj', 'tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce', 'kolor', 'przyp', 'organizator', 'organizatorImie', 'uczestnicy', 'wszyscy', 'zmieniono', 'usuniete'];
+const POLA_S = ['rodzaj', 'dzialy', 'tytul', 'opis', 'data', 'cale', 'od', 'do', 'miejsce', 'kolor', 'przyp', 'organizator', 'organizatorImie', 'uczestnicy', 'wszyscy', 'zmieniono', 'usuniete'];
 const mojeSpotkanie = w => !w.usuniete && w.data && KONTO && (w.uczestnicy || []).includes(KONTO.email);
 const spotkania = () => [...SPOTKANIA.values()].filter(mojeSpotkanie);
 const doKal = () => zadania().concat(firmowe(), spotkania());
@@ -2041,6 +2141,7 @@ const KATY = [['wyd', 'Spotkania i wydarzenia'], ['mi', 'Zlecone mi'], ['zl', 'Z
 /* stan zlecenia: czeka (na przyjęcie) / trakcie / zrobione */
 function stanZlec(w){
  const odp = w.odpowiedzi || {};
+ if (zDzialu(w)) { const v = Object.values(odp); return v.includes('zrobione') ? 'zrobione' : v.includes('przyjete') ? 'trakcie' : 'czeka'; }   /* zadanie dla działu: wystarczy jedna osoba */
  if (w.organizator !== KONTO.email) return odp[KONTO.email] === 'zrobione' ? 'zrobione' : odp[KONTO.email] === 'przyjete' ? 'trakcie' : 'czeka';
  const wyk = (w.uczestnicy || []).filter(e => e !== w.organizator);
  return wyk.length && wyk.every(e => odp[e] === 'zrobione') ? 'zrobione' : wyk.some(e => odp[e] !== 'przyjete' && odp[e] !== 'zrobione') ? 'czeka' : 'trakcie';
@@ -2048,7 +2149,7 @@ function stanZlec(w){
 const ETYK_STAN = {czeka: 'do przyjęcia', trakcie: 'w trakcie', zrobione: 'wykonane'};
 const poleFs = e => '`' + String(e).replace(/[\\`]/g, m => '\\' + m) + '`';   /* e-mail jako nazwa pola mapy */
 const mojaOdp = w => ((w && w.odpowiedzi) || {})[KONTO && KONTO.email];
-const czekaNaOdp = w => w && w.spot && !w.usuniete && (!zlec(w) || true) && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS();
+const czekaNaOdp = w => w && w.spot && !w.usuniete && w.organizator !== KONTO.email && mojeSpotkanie(w) && !mojaOdp(w) && w.data >= DZIS() && !(zDzialu(w) && Object.keys(w.odpowiedzi || {}).length);
 let BEZ_INDEKSU = false;
 async function synchronizujSpotkania(uid){
  const ja = KONTO.email, fb = [...SPOTKANIA.values()].filter(w => w.brudny && w.organizator === ja).map(w => Object.assign({}, w));
@@ -2114,7 +2215,7 @@ function powiadomOSpotkaniach(lista){
   else if (jestem && (stare.data !== w.data || stare.od !== w.od || stare.miejsce !== w.miejsce)) powiadom((zlec(w) ? 'Zmiana w zadaniu: ' : 'Zmiana w spotkaniu: ') + w.tytul, 'Nowy termin: ' + kiedy + (w.miejsce ? ' · ' + w.miejsce : '') + '\nOrganizator: ' + kto, w.data, 'sp-' + w.id);
  }
  if (zapr.length > 3) powiadom('Masz ' + zapr.length + ' nowe zaproszenia i zadania', zapr.slice(0, 5).map(w => '• ' + kiedyDzien(w.data) + ' – ' + w.tytul).join('\n'), zapr[0].data, 'sp-wiele');
- else for (const w of zapr) if (zlec(w)) powiadom('📌 Nowe zadanie od ' + (w.organizatorImie || w.organizator) + ': ' + w.tytul, 'Termin: ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' do ' + w.od : '') + (w.opis ? '\nUwagi: ' + w.opis.slice(0, 160) : ''), w.data, 'sp-' + w.id, w.id);
+ else for (const w of zapr) if (zlec(w)) powiadom('📌 Nowe zadanie od ' + (w.organizatorImie || w.organizator) + (zDzialu(w) ? ' dla działu ' + nazwyDzialow(w) : '') + ': ' + w.tytul, 'Termin: ' + kiedyDzien(w.data) + (w.od && !w.cale ? ' do ' + w.od : '') + (w.opis ? '\nUwagi: ' + w.opis.slice(0, 160) : ''), w.data, 'sp-' + w.id, w.id);
  else powiadom('Zaproszenie na spotkanie: ' + w.tytul, 'Od: ' + (w.organizatorImie || w.organizator) + '\n' + kiedyDzien(w.data) + (w.od && !w.cale ? ', ' + w.od + (w.do ? '–' + w.do : '') : '') + (w.miejsce ? ' · ' + w.miejsce : ''), w.data, 'sp-' + w.id, w.id);
 }
 async function wczytajFirmowe(){ FIRMOWE.clear(); for (const w of await IDB.zakres('f:')) if (w && w.id) FIRMOWE.set(w.id, Object.assign(w, {firm: true})); }
@@ -2201,6 +2302,7 @@ async function synchronizuj(){
    }
    await IDB.set('fs:od', {od: fod});
   } catch(e) { console.warn('wydarzenia firmowe:', e.message); }
+  try { zmiany += await synchronizujZespol(uid); } catch(e) { console.warn('kalendarz zespołu:', e.message); }
   try { zmiany += await synchronizujSpotkania(uid); } catch(e) { console.warn('spotkania:', e.message); if (!e.siec) SYNC_BLAD_SP = true; }
   SYNC_STAN = SYNC_BLAD_SP ? 'blad' : 'ok'; SYNC_BLAD_SP = false; SYNC_KIEDY = new Date();
  } catch(e) { SYNC_STAN = e.siec ? 'offline' : 'blad'; console.warn('synchronizacja:', e.message); }
@@ -2211,7 +2313,7 @@ async function synchronizuj(){
 }
 function stanSync(){
  const el = $('#org-sync'); if (!el) return;
- const n = [...WPISY.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length + [...SPOTKANIA.values()].filter(w => w.brudny || w.odpBrudna || (w.komDoWyslania || []).length).length;
+ const n = [...WPISY.values()].filter(w => w.brudny).length + [...ZES.values()].filter(w => w.brudny).length + [...FIRMOWE.values()].filter(w => w.brudny).length + [...SPOTKANIA.values()].filter(w => w.brudny || w.odpBrudna || (w.komDoWyslania || []).length).length;
  let t, k = '';
  if (SYNC_STAN === 'trwa') { t = 'Zapisuję na koncie…'; k = 'praca'; }
  else if (n && (SYNC_STAN === 'offline' || !navigator.onLine)) { t = 'Bez internetu – zapisano na tym urządzeniu, wyślę na konto po połączeniu (' + n + ')'; k = 'uwaga'; }
@@ -2245,14 +2347,14 @@ function rysujOrg(){
  const b = $('#org-licz'); b.textContent = dzis; b.hidden = !dzis; b.title = dzis + ' zadań na dziś i zaległych';
  if ($('#org').hidden) return;
  document.querySelectorAll('[data-zak]').forEach(x => x.classList.toggle('on', x.dataset.zak === ZAK));
- $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz'; $('#zk-cyk').hidden = ZAK !== 'cyk';
+ $('#zk-kal').hidden = ZAK !== 'kal'; $('#zk-zad').hidden = ZAK !== 'zad'; $('#zk-not').hidden = ZAK !== 'not'; $('#zk-prz').hidden = ZAK !== 'prz'; $('#zk-cyk').hidden = ZAK !== 'cyk'; if (ZAK === 'zes' && !mojZespol()) ZAK = 'start'; $('#zk-zes').hidden = ZAK !== 'zes'; rysujZesZakl();
  const start = ZAK === 'start'; $('#zk-start').hidden = !start; $('#org-zakl').hidden = start; $('#org').classList.toggle('na-starcie', start);
  $('#org-wstecz-t').textContent = start ? 'Centrum' : 'Moja przestrzeń'; $('#org-zamknij').title = start ? 'Wróć do Centrum' : 'Wróć do Mojej przestrzeni';
- $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania', cyk: 'Przypomnienia'}[ZAK];
+ $('#org-tytul').textContent = start ? 'Moja przestrzeń' : {kal: 'Kalendarz', zad: 'Do zrobienia', not: 'Notatki', prz: 'Zadania', cyk: 'Przypomnienia', zes: mojZespol() ? mojZespol().n : 'Zespół'}[ZAK];
  const otw = zadania().filter(w => !w.zrobione).length; $('#org-lzad').textContent = otw || '';
  const lprz = przypisaneMi().filter(w => mojaOdp(w) !== 'zrobione').length; $('#org-lprz').textContent = lprz || '';
  $('#org-lcyk').textContent = przypomnienia().filter(w => w.aktywne !== false).length || '';
- if (start) rysujStart(); else if (ZAK === 'prz') { rysujPrz(); rysujZl(); } else if (ZAK === 'cyk') rysujCyk(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
+ if (start) rysujStart(); else if (ZAK === 'prz') { rysujPrz(); rysujZl(); } else if (ZAK === 'cyk') rysujCyk(); else if (ZAK === 'zes') rysujZes(); else if (ZAK === 'kal') rysujKal(); else if (ZAK === 'zad') rysujZad(); else rysujNot();
  stanSync();
 }
 const porzadek = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || ({w: 0, s: 1, n: 2}[a.priorytet || 's'] - {w: 0, s: 1, n: 2}[b.priorytet || 's']) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
@@ -2262,9 +2364,10 @@ function godziny(w){ if (w.cale || !w.od) return 'Cały dzień'; const n = w.do 
 function wierszZad(w, zData){
  if (zlec(w)) {
   const org = w.organizator === KONTO.email, odp = w.odpowiedzi || {}, wyk = (w.uczestnicy || []).filter(e => e !== w.organizator);
-  const gotowe = org ? wyk.length && wyk.every(e => odp[e] === 'zrobione') : mojaOdp(w) === 'zrobione';
+  const gotowe = zDzialu(w) ? stanZlec(w) === 'zrobione' : org ? wyk.length && wyk.every(e => odp[e] === 'zrobione') : mojaOdp(w) === 'zrobione';
   const czer = !gotowe && w.data && w.data <= DZIS(), po = w.data < DZIS(), jut = !gotowe && w.data === JUTRO();
-  const stan = org ? wyk.map(e => (IK_ODP[odp[e]] || '⏳') + ' ' + esc((imieOsoby(e) || e).split(' ')[0])).join(', ') : (mojaOdp(w) ? '<span class="odp-stan ' + mojaOdp(w) + '">' + ETYK_ODP[mojaOdp(w)] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>');
+  const ktoDz = zDzialu(w) && (Object.keys(odp).find(e => odp[e] === 'zrobione') || Object.keys(odp).find(e => odp[e] === 'przyjete'));
+  const stan = zDzialu(w) ? znDzialow(w) + ' ' + (ktoDz ? (IK_ODP[odp[ktoDz]] || '') + ' ' + esc(imieLubLogin(ktoDz).split(' ')[0]) + (odp[ktoDz] === 'zrobione' ? ' – wykonane' : ' – w trakcie') : '⏳ czeka na przyjęcie') : org ? wyk.map(e => (IK_ODP[odp[e]] || '⏳') + ' ' + esc((imieOsoby(e) || e).split(' ')[0])).join(', ') : (mojaOdp(w) ? '<span class="odp-stan ' + mojaOdp(w) + '">' + ETYK_ODP[mojaOdp(w)] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>');
   const info = [zData ? esc(kiedyDzien(w.data)) : '', w.od && !w.cale ? 'do ' + esc(w.od) : '', (w.komentarze || []).length ? '💬 ' + w.komentarze.length : ''].filter(Boolean).join(' · ');
   return '<div class="wiersz spot zlec' + (gotowe ? ' ok' : '') + (czer ? ' termin' : jut ? ' jutro' : '') + (czekaNaOdp(w) ? ' czeka' : '') + '" data-wpis="' + esc(w.id) + '"><span class="pas-k kol-' + esc(w.kolor || 'z') + '"></span><span class="firm-ik" aria-hidden="true">📌</span><div class="t"><b>' + esc(w.tytul) + '</b><small><span class="zlec-zn">Zadanie</span>' + (czer ? '<span class="termin-zn">' + (po ? 'Po terminie' : 'Termin dziś') + '</span>' : jut ? '<span class="jutro-zn">Termin jutro</span>' : '') + ' ' + info + '</small><small>' + (org ? 'Zlecasz: ' : 'Zleca: ' + esc(w.organizatorImie || w.organizator) + ' · ') + stan + '</small>' + (w.opis ? '<small class="op">' + esc(w.opis.length > 140 ? w.opis.slice(0, 140) + '…' : w.opis) + '</small>' : '') + '</div></div>';
  }
@@ -2313,7 +2416,7 @@ function rysujStart(){
  }
  $('#mini-kal').innerHTML = h;
  const pozZl = w => { const st = stanZlec(w), poz = st !== 'zrobione' && w.data < dzis, jut = st !== 'zrobione' && (w.data === dzis || w.data === JUTRO());
-  return '<button type="button" class="w-poz' + (st !== 'zrobione' && w.data <= dzis ? ' termin' : st !== 'zrobione' && w.data === JUTRO() ? ' jutro' : '') + (st === 'zrobione' ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? 'do ' + esc(w.od) : '') + '</span><span class="co"><b>' + esc(w.tytul) + '</b><small>' + esc(w.organizator === KONTO.email ? '→ ' + (w.uczestnicy || []).filter(e => e !== w.organizator).map(e => (imieOsoby(e) || e).split(/[ @]/)[0]).join(', ') : 'od ' + (w.organizatorImie || w.organizator)) + ((w.komentarze || []).length ? ' · 💬 ' + w.komentarze.length : '') + '</small></span><span class="st ' + (poz ? 'po' : st) + '">' + (poz ? 'po terminie' : ETYK_STAN[st]) + '</span></button>'; };
+  return '<button type="button" class="w-poz' + (st !== 'zrobione' && w.data <= dzis ? ' termin' : st !== 'zrobione' && w.data === JUTRO() ? ' jutro' : '') + (st === 'zrobione' ? ' ok' : '') + '" data-wpis="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(w.data)) + '</b>' + (w.od && !w.cale ? 'do ' + esc(w.od) : '') + '</span><span class="co"><b>' + esc(w.tytul) + '</b><small>' + esc(zDzialu(w) ? (w.organizator === KONTO.email ? '→ dział ' : 'dział ') + nazwyDzialow(w) : w.organizator === KONTO.email ? '→ ' + (w.uczestnicy || []).filter(e => e !== w.organizator).map(e => (imieOsoby(e) || e).split(/[ @]/)[0]).join(', ') : 'od ' + (w.organizatorImie || w.organizator)) + ((w.komentarze || []).length ? ' · 💬 ' + w.komentarze.length : '') + '</small></span><span class="st ' + (poz ? 'po' : st) + '">' + (poz ? 'po terminie' : ETYK_STAN[st]) + '</span></button>'; };
  const wiecej = (n, zak) => n > 0 ? '<button type="button" class="w-wiecej" data-zak="' + (zak === 'zl' ? 'prz' : zak) + '">i jeszcze ' + n + ' →</button>' : '';
  /* spotkania i wydarzenia – 14 dni */
  const d14 = dStr(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
@@ -2338,7 +2441,7 @@ function rysujStart(){
  $('#start-cyk').innerHTML = cyk.length ? cyk.slice(0, 5).map(({w, n}) => '<button type="button" class="w-poz" data-cyk="' + esc(w.id) + '"><span class="kiedy"><b>' + esc(kiedyDzien(dStr(n))) + '</b>' + esc(w.od || '') + '</span><span class="co"><b>' + esc(w.tytul) + '</b><small>' + esc(opisCyklu(w)) + '</small></span></button>').join('') : '<div class="w-pusto">Brak przypomnień. Ustaw np. „Raport” w każdy piątek o 14:00.</div>';
  /* notatki */
  const notAll = aktywne().filter(w => w.typ === 'notatka'), not = notAll.sort((a, b) => (b.przypiete ? 1 : 0) - (a.przypiete ? 1 : 0) || (b.zmieniono || 0) - (a.zmieniono || 0)).slice(0, 4);
- $('#start-not-l').textContent = notAll.length || '';
+ $('#start-not-l').textContent = notAll.length || ''; rysujStartZes();
  $('#start-not').innerHTML = not.length ? not.map(w => '<button type="button" class="kol-b-' + esc(w.kolor || 'z') + '" data-notatka="' + esc(w.id) + '"><b>' + (w.przypiete ? '📌 ' : '') + esc(w.tytul || 'Bez tytułu') + '</b><small>' + esc((w.tresc || '').replace(/\s+/g, ' ').slice(0, 90)) + '</small></button>').join('') : '<div class="w-pusto">Brak notatek.</div>';
 }
 document.addEventListener('click', e => {
@@ -2461,7 +2564,7 @@ function oknoWpisu(w, data){
  $('#w-usun').hidden = !w; $('#w-usun').dataset.krok = ''; $('#w-usun').textContent = 'Usuń';
  const firm = !!(w && w.firm), adm = !!(KONTO && KONTO.admin), spot = !!(w && w.spot), mojeSp = spot && w.organizator === KONTO.email;
  const tylkoOdczyt = (firm && !adm) || (spot && !mojeSp);
- UCZ = spot ? (w.uczestnicy || []).filter(e => e !== w.organizator) : []; $('#w-form').classList.toggle('spot', spot);
+ UCZ = spot ? (w.uczestnicy || []).filter(e => e !== w.organizator) : []; DZ = new Set(spot && w.dzialy ? w.dzialy : []); DZ_OTW = null; $('#w-form').classList.toggle('spot', spot);
  $('#w-ucz-szukaj').hidden = tylkoOdczyt; $('#w-ucz-uw').hidden = tylkoOdczyt; $('#w-ucz-pole').hidden = firm || (!w ? false : !spot && !!w.firm); $('#w-ucz-podp').hidden = true; $('#w-ucz-in').value = '';
  document.querySelectorAll('#w-form input, #w-form select, #w-form textarea, #w-kolory button').forEach(x => x.disabled = tylkoOdczyt && !x.closest('#w-komentarze'));
  $('#w-firm').checked = firm; $('#w-firm').disabled = !!w; $('#w-firm-pole').hidden = !adm || (w && !firm);
@@ -2502,6 +2605,7 @@ function ustawTyp(t, cicho){
  f.classList.toggle('moje', t === 'moje'); f.classList.toggle('zlec', t === 'zlecenie'); f.classList.toggle('spot', t !== 'moje');
  $('#w-tytul-et').textContent = t === 'zlecenie' ? 'Co ma zostać zrobione?' : t === 'spotkanie' ? 'Temat spotkania' : 'Co jest do zrobienia?';
  $('#w-data-et').textContent = t === 'zlecenie' ? 'Termin wykonania' : t === 'spotkanie' ? 'Data spotkania' : 'Data wykonania';
+ if (typeof rysujDzialy === 'function' && DZ_OTW) rysujDzialy();
  $('#w-opis-et').textContent = t === 'zlecenie' ? 'Uwagi do zadania' : t === 'spotkanie' ? 'Opis / agenda' : 'Notatki do zadania';
  $('#w-tytul').placeholder = t === 'zlecenie' ? 'np. Przygotować wycenę dla klienta' : t === 'spotkanie' ? 'np. Narada handlowa' : 'np. Wysłać ofertę do klienta';
  $('#w-ucz-et').textContent = t === 'zlecenie' ? '📌 Komu zlecasz (1–2 osoby)' : '👥 Uczestnicy spotkania';
@@ -2515,14 +2619,208 @@ document.addEventListener('click', e => { const b = e.target.closest('#w-typ [da
 $('#w-firm').addEventListener('change', () => { if (!$('#w-firm').checked) ustawTyp(TYP, true); else etykietyFirm(); $('#w-form').classList.toggle('firm', $('#w-firm').checked); $('#w-ucz-pole').hidden = $('#w-firm').checked; $('#w-tytul-okna').textContent = $('#w-firm').checked ? 'Nowe wydarzenie firmowe' : 'Nowe zadanie'; });
 $('#w-cale').addEventListener('change', pokazGodziny); $('#w-data').addEventListener('input', pokazGodziny);
 /* uczestnicy spotkania: lista zarejestrowanych osób + dowolny adres e-mail */
-let UCZ = [], PODP = [], PODP_I = 0;
+let UCZ = [], PODP = [], PODP_I = 0, DZ = new Set(), DZ_OTW = null;
+/* działy firmy – osoby bez konta w Centrum są wyszarzone, ale już widoczne w swoich działach */
+const DZIALY = [
+ ['export', 'Export', '🌍', '#2F6FB5', 'amazur mmazek mgrzegorczyk'],
+ ['marketing', 'Marketing', '📣', '#C2410C', 'dkarpowicz tosiadly rstawisinski'],
+ ['detal', 'Detal', '🛍️', '#BE185D', 'mszpak bkrzysztof afugiel awasylewicz'],
+ ['hurt', 'Biuro handlowe – hurt', '📦', '#7C3AED', 'wsierotowicz jnowacka mkrolczyk bpelc lwasylewicz'],
+ ['rozwoj', 'Technolodzy i rozwój', '🔬', '#0E7490', 'abascik mryczek jkorczynska'],
+ ['szef', 'Szef', '⭐', '#A16207', 'ksykula'],
+ ['wschod', 'Handlowcy – wschód', '🧭', '#15803D', 'ggrzybowski kmikolajczyk bpelc'],
+ ['zachod', 'Handlowcy – zachód', '🧭', '#4D7C0F', 'llisowski rhuk lwasylewicz'],
+ ['logistyka', 'Logistyka', '🚚', '#B45309', 'pbol magazyn'],
+ ['montaz', 'Montaż', '🔧', '#475569', 'pdzus dbajak'],
+ ['ksiegowosc', 'Księgowość', '🧾', '#9333EA', 'lstanco idrabiec'],
+ ['jakosc', 'Kontrola jakości', '✅', '#0F766E', 'dgrabiec anowacki mkarpiel']
+].map(([k, n, ik, kol, os]) => ({k, n, ik, kol, os: os.split(' ').map(x => x + FIRMA)}));
+const dzial = k => DZIALY.find(d => d.k === k);
+const zarejestrowany = e => e === (KONTO && KONTO.email) || OSOBY.some(o => o.email === e);
+const imieLubLogin = e => imieOsoby(e) || String(e).split('@')[0];
+const zDzialu = w => !!(w && Array.isArray(w.dzialy) && w.dzialy.length);
+const nazwyDzialow = w => (w.dzialy || []).map(k => (dzial(k) || {n: k}).n).join(', ');
+const znDzialow = w => (w.dzialy || []).map(k => { const d = dzial(k) || {n: k, kol: '#888', ik: '🏷'}; return '<span class="dz-zn" style="--dzk:' + d.kol + '">' + d.ik + ' ' + esc(d.n) + '</span>'; }).join(' ');
+function rysujDzialy(){
+ const wyb = $('#w-dzialy-wybor'); if (!wyb) return;
+ $('#w-dzialy').innerHTML = DZIALY.map(d => { const ile = d.os.filter(zarejestrowany).length, zazn = d.os.filter(e => UCZ.includes(e)).length;
+  return '<button type="button" class="dz-kaf' + (DZ_OTW === d.k ? ' otw' : '') + (DZ.has(d.k) ? ' caly' : '') + '" data-dz="' + d.k + '" style="--dzk:' + d.kol + '"><span class="ik">' + d.ik + '</span><span class="t"><b>' + esc(d.n) + '</b><small>' + (DZ.has(d.k) ? 'cały dział' : ile + ' z ' + d.os.length + ' w Centrum') + '</small></span>' + (zazn && !DZ.has(d.k) ? '<span class="zazn">' + zazn + '</span>' : DZ.has(d.k) ? '<span class="zazn">✓</span>' : '') + '</button>'; }).join('');
+ const d = dzial(DZ_OTW), pan = $('#w-dz-panel'); pan.hidden = !d; if (!d) return;
+ const caly = DZ.has(d.k), zlecenie = TYP === 'zlecenie';
+ pan.style.setProperty('--dzk', d.kol);
+ pan.innerHTML = '<div class="dz-p-nag"><b>' + d.ik + ' ' + esc(d.n) + ' <small style="color:var(--cichy);font-weight:400">· ' + d.os.length + (d.os.length === 1 ? ' osoba' : d.os.length < 5 ? ' osoby' : ' osób') + '</small></b><button type="button" class="dz-caly' + (caly ? ' on' : '') + '" data-dz-caly="' + d.k + '">' + (caly ? '✓ ' : '') + (zlecenie ? 'Zleć całemu działowi' : 'Zaproś cały dział') + '</button></div>'
+  + '<div class="dz-osoby">' + d.os.map(e => { const z = zarejestrowany(e), on = UCZ.includes(e), ja = e === KONTO.email;
+   return '<button type="button" class="dz-os' + (z ? '' : ' brak') + (caly ? ' caly-on' : '') + '" data-dz-os="' + esc(e) + '"' + (ja || caly ? ' disabled' : '') + ' title="' + esc(e) + (z ? '' : ' – nie ma jeszcze konta w Centrum; zobaczy zadanie po rejestracji') + '"><input type="checkbox" tabindex="-1"' + (on || caly ? ' checked' : '') + (ja ? ' disabled' : '') + '><span class="czat-aw" style="background:' + kolorAw(imieLubLogin(e)) + '">' + esc(inicjaly(imieLubLogin(e))) + '</span><span class="t"><b>' + esc(imieLubLogin(e)) + (ja ? ' (Ty)' : '') + '</b><small>' + esc(e) + '</small></span></button>'; }).join('') + '</div>';
+}
+/* ---------- kalendarze zespołów (Handlowcy – wschód / zachód) ----------
+   Wspólny kalendarz zespołu w bazie: zespoly/{wschod|zachod}/wpisy. Widzą go tylko osoby z zespołu (pilnują tego reguły bazy),
+   wschód nie widzi zachodu i odwrotnie. Wpis zmienia jego autor albo dyrektor zespołu. */
+const ZESPOLY = {wschod: {dyr: 'bpelc' + FIRMA}, zachod: {dyr: 'lwasylewicz' + FIRMA}};
+const ZR = {wyjazd: ['🚗', 'Wyjazd'], wizyta: ['🤝', 'Wizyta u klienta'], spotkanie: ['👥', 'Spotkanie'], inne: ['📌', 'Inne']};
+const POLA_Z = ['tytul', 'rodzaj', 'status', 'data', 'dataDo', 'cale', 'od', 'do', 'miejsce', 'opis', 'osoba', 'autor', 'zmieniono', 'usuniete'];
+const ZES = new Map();
+let ZES_MIES = null, ZES_WYB = null, ZES_FILTR = '', EDZ = null, ZES_RODZ = 'wyjazd', ZES_STAT = 'zaplanowane';
+const potw = w => w.status === 'potwierdzone';
+const odznStat = w => potw(w) ? '<span class="zes-stat ok">✓ Potwierdzone</span>' : '<span class="zes-stat plan">◷ Zaplanowane</span>';
+function ustawStatZes(v){ ZES_STAT = v; document.querySelectorAll('#z-status button').forEach(b => b.classList.toggle('on', b.dataset.zs === v)); }
+function mojZespol(){ if (!KONTO) return null; const e = String(KONTO.email).toLowerCase(); for (const k of Object.keys(ZESPOLY)) { const d = dzial(k); if (d && d.os.includes(e)) return Object.assign({k, n: d.n, kol: d.kol, os: d.os}, ZESPOLY[k]); } return null; }
+const jestDyr = () => { const z = mojZespol(); return !!z && z.dyr === KONTO.email; };
+const moznaZmienic = w => !!KONTO && (w.autor === KONTO.email || jestDyr());
+const kluczZ = (uid, id) => 'z:' + uid + ':' + id;
+const zesWpisy = () => [...ZES.values()].filter(w => !w.usuniete && w.data);
+const zesDo = w => w.dataDo && w.dataDo > w.data ? w.dataDo : w.data;
+const zesNaDzien = s => zesWpisy().filter(w => w.data <= s && zesDo(w) >= s && (!ZES_FILTR || w.osoba === ZES_FILTR));
+const zesPorz = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
+const iniZ = e => { const n = imieLubLogin(e).trim().split(/\s+/); return ((n[0] || '?')[0] + (n.length > 1 ? n[n.length - 1][0] : (n[0] || '?')[1] || '')).toUpperCase(); };
+const kolOsoby = e => { let h = 0; for (const c of String(e)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ['#1D6FB8', '#15803D', '#7C3AED', '#B45309', '#BE185D', '#0E7490', '#4D7C0F', '#9333EA'][h % 8]; };
+const awZ = (e, kl) => '<span class="zes-aw' + (kl ? ' ' + kl : '') + '" style="background:' + kolOsoby(e) + '" title="' + esc(imieLubLogin(e)) + '">' + esc(iniZ(e)) + '</span>';
+async function wczytajZespol(){ ZES.clear(); if (!KONTO || !mojZespol()) return; for (const w of await IDB.zakres('z:' + KONTO.uid + ':')) if (w && w.id) ZES.set(w.id, w); }
+async function zapiszZes(w){
+ if (!KONTO) return;
+ w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
+ ZES.set(w.id, w); await IDB.set(kluczZ(KONTO.uid, w.id), w);
+ rysujOrg(); stanSync(); planujSync(300);
+}
+async function synchronizujZespol(uid){
+ const z = mojZespol(); if (!z) return 0;
+ let zmiany = 0; const sc = '/zespoly/' + z.k;
+ const br = [...ZES.values()].filter(w => w.brudny).map(w => Object.assign({}, w));
+ for (let i = 0; i < br.length; i += 400) {
+  const pa = br.slice(i, i + 400);
+  await fs('POST', ':commit', {writes: pa.map(w => { const o = {}; for (const k of POLA_Z) if (w[k] !== undefined) o[k] = w[k]; return {update: {name: FS_NAZWA + sc + '/wpisy/' + w.id, fields: doFs(o)}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}; })});
+  for (const w of pa) { const t = ZES.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set(kluczZ(uid, t.id), t); } }
+ }
+ const st = (await IDB.get('zs:' + uid + ':' + z.k)) || {}; let od = st.od || '1970-01-01T00:00:00Z';
+ for (;;) {
+  const r = await fs('POST', sc + ':runQuery', {structuredQuery: {from: [{collectionId: 'wpisy'}], where: {fieldFilter: {field: {fieldPath: 'zapisano'}, op: 'GREATER_THAN', value: {timestampValue: od}}}, orderBy: [{field: {fieldPath: 'zapisano'}, direction: 'ASCENDING'}], limit: 300}});
+  const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
+  for (const d of docs) {
+   const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
+   if (!KONTO || KONTO.uid !== uid) return zmiany;
+   const o = zFs(d.fields), w = {id: d.name.split('/').pop()}; for (const k of POLA_Z) if (o[k] !== undefined && o[k] !== null) w[k] = o[k];
+   const lok = ZES.get(w.id); if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
+   ZES.set(w.id, w); await IDB.set(kluczZ(uid, w.id), w); zmiany++;
+  }
+  if (docs.length < 300) break;
+ }
+ await IDB.set('zs:' + uid + ':' + z.k, {od});
+ return zmiany;
+}
+function rysujZesZakl(){ const z = mojZespol(), b = $('#org-zes-b'); if (!b) return; b.hidden = !z; if (z) $('#org-zes-n').textContent = z.n; }
+function wierszZes(w, zData){
+ const r = ZR[w.rodzaj] || ZR.inne, wiel = w.dataDo && w.dataDo > w.data;
+ const kiedy = wiel ? ladnaData(w.data) + ' – ' + ladnaData(w.dataDo) : zData ? kiedyDzien(w.data) : '';
+ const info = [kiedy, w.cale || !w.od ? (wiel ? '' : 'cały dzień') : w.od + (w.do ? '–' + w.do : ''), w.miejsce ? '📍 ' + w.miejsce : ''].filter(Boolean).map(esc).join(' · ');
+ return '<button type="button" class="zes-wpis zr-' + esc(w.rodzaj || 'inne') + (potw(w) ? '' : ' plan') + '" data-zes="' + esc(w.id) + '">' + awZ(w.osoba || w.autor) + '<span class="t"><span class="zes-rodz">' + r[0] + ' ' + esc(r[1]) + ' · ' + esc(imieLubLogin(w.osoba || w.autor).split(' ')[0]) + '</span><b>' + esc(w.tytul) + ' ' + odznStat(w) + '</b>' + (info ? '<small>' + info + '</small>' : '') + (w.opis ? '<small>' + esc(w.opis.length > 120 ? w.opis.slice(0, 120) + '…' : w.opis) + '</small>' : '') + '</span></button>';
+}
+function rysujZes(){
+ const z = mojZespol(); if (!z) return;
+ if (!ZES_MIES) { const d = new Date(); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1); } if (!ZES_WYB) ZES_WYB = DZIS();
+ $('#zes-nazwa').textContent = '🧭 ' + z.n;
+ $('#zes-osoby').innerHTML = '<button type="button" data-zes-os=""' + (!ZES_FILTR ? ' class="on"' : '') + '><span class="zes-aw" style="background:' + esc(z.kol) + '">👥</span>Cały zespół</button>'
+  + z.os.map(e => '<button type="button" data-zes-os="' + esc(e) + '"' + (ZES_FILTR === e ? ' class="on"' : '') + (zarejestrowany(e) ? '' : ' style="opacity:.55" title="Jeszcze nie ma konta w Centrum"') + '>' + awZ(e) + esc(imieLubLogin(e)) + (e === z.dyr ? ' <small style="color:var(--cichy)">dyrektor</small>' : '') + '</button>').join('');
+ const m = ZES_MIES, rok = m.getFullYear(), mi = m.getMonth(), dzis = DZIS();
+ $('#zes-mies').textContent = MIES[mi] + ' ' + rok;
+ const start = new Date(rok, mi, 1 - ((m.getDay() + 6) % 7));
+ let h = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => '<div class="dn">' + d + '</div>').join('');
+ for (let i = 0; i < 42; i++) {
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), s = dStr(d);
+  if (i === 35 && d.getMonth() !== mi) break;
+  const l = zesNaDzien(s).sort(zesPorz);
+  h += '<button type="button" class="dzien' + (d.getMonth() !== mi ? ' inny' : '') + (s === dzis ? ' dzis' : '') + (s === ZES_WYB ? ' wyb' : '') + ((d.getDay() + 6) % 7 > 4 ? ' weekend' : '') + '" data-zdzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '"><span class="nr">' + d.getDate() + '</span>'
+   + l.slice(0, 3).map(w => '<span class="chip zr zr-' + esc(w.rodzaj || 'inne') + (potw(w) ? '' : ' plan') + '" title="' + esc(imieLubLogin(w.osoba || w.autor) + ': ' + w.tytul + (potw(w) ? ' (potwierdzone)' : ' (zaplanowane)')) + '">' + (potw(w) ? '✓ ' : '') + esc(iniZ(w.osoba || w.autor)) + ' · ' + esc(w.tytul) + '</span>').join('')
+   + (l.length > 3 ? '<span class="wiecej">+' + (l.length - 3) + '</span>' : '')
+   + (l.length ? '<span class="kropki">' + l.slice(0, 4).map(w => '<i style="background:' + ({wyjazd: '#1D6FB8', wizyta: '#15803D', spotkanie: '#7C3AED'}[w.rodzaj] || '#6B6B70') + '"></i>').join('') + '</span>' : '') + '</button>';
+ }
+ $('#zes-siatka').innerHTML = h;
+ $('#zes-dzien-t').textContent = ZES_WYB === dzis ? 'Dziś, ' + ladnaData(ZES_WYB) : ladnaData(ZES_WYB, true);
+ const l = zesNaDzien(ZES_WYB).sort(zesPorz);
+ $('#zes-dzien').innerHTML = l.length ? l.map(w => wierszZes(w, false)).join('') : '<div class="pusto maly">Nikt z zespołu nie ma nic wpisanego na ten dzień.</div>';
+ const d14 = dStr(new Date(zStr(dzis).getFullYear(), zStr(dzis).getMonth(), zStr(dzis).getDate() + 14));
+ const nad = zesWpisy().filter(w => zesDo(w) >= dzis && w.data <= d14 && (!ZES_FILTR || w.osoba === ZES_FILTR)).sort((a, b) => a.data.localeCompare(b.data) || zesPorz(a, b));
+ $('#zes-nad').innerHTML = nad.length ? nad.slice(0, 12).map(w => wierszZes(w, true)).join('') : '<div class="pusto maly">Brak wpisów w najbliższych 2 tygodniach.</div>';
+}
+function rysujStartZes(){
+ const z = mojZespol(), el = $('#start-zes-w'); if (!el) return; el.hidden = !z; if (!z) return;
+ $('#start-zes-t').textContent = z.n;
+ const dzis = DZIS(), d14 = dStr(new Date(zStr(dzis).getFullYear(), zStr(dzis).getMonth(), zStr(dzis).getDate() + 14));
+ const nad = zesWpisy().filter(w => zesDo(w) >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || zesPorz(a, b));
+ $('#start-zes-l').textContent = nad.length || '';
+ $('#start-zes').innerHTML = nad.length ? nad.slice(0, 5).map(w => wierszZes(w, true)).join('') : '<div class="pusto maly">Nic nie zaplanowano. Wpisz wyjazd, wizytę albo spotkanie.</div>';
+}
+function ustawRodzZes(r){ ZES_RODZ = r; document.querySelectorAll('#z-rodzaj button').forEach(b => b.classList.toggle('on', b.dataset.zr === r)); }
+function oknoZes(w, data){
+ const z = mojZespol(); if (!z) return;
+ EDZ = w ? Object.assign({}, w) : {id: nowyId(), nowy: true};
+ const mozna = !w || moznaZmienic(w);
+ $('#z-tytul-okna').textContent = w ? (mozna ? 'Wpis zespołu' : 'Wpis: ' + imieLubLogin(w.osoba || w.autor)) : 'Nowy wpis – ' + z.n;
+ ustawRodzZes(w ? w.rodzaj || 'inne' : 'wyjazd'); ustawStatZes(w && potw(w) ? 'potwierdzone' : 'zaplanowane');
+ $('#z-tytul').value = w ? w.tytul || '' : ''; $('#z-miejsce').value = w ? w.miejsce || '' : ''; $('#z-opis').value = w ? w.opis || '' : '';
+ $('#z-data').value = w ? w.data : (data || ZES_WYB || DZIS()); $('#z-data-do').value = w ? w.dataDo || '' : '';
+ $('#z-cale').checked = w ? w.cale !== false && !w.od : true; $('#z-od').value = w ? w.od || '' : ''; $('#z-do').value = w ? w.do || '' : ''; $('#z-godz').hidden = $('#z-cale').checked;
+ const os = jestDyr() ? z.os : [KONTO.email]; const wyb = w ? w.osoba || w.autor : KONTO.email;
+ $('#z-osoba').innerHTML = (os.includes(wyb) ? os : os.concat([wyb])).map(e => '<option value="' + esc(e) + '"' + (e === wyb ? ' selected' : '') + '>' + esc(imieLubLogin(e)) + (e === KONTO.email ? ' (ja)' : '') + '</option>').join('');
+ $('#z-osoba-pole').hidden = !jestDyr() && !(w && w.osoba && w.osoba !== KONTO.email);
+ const a = $('#z-autor'); a.hidden = !w; if (w) a.textContent = 'Dodał(a): ' + imieLubLogin(w.autor) + (mozna ? '' : ' · zmienić może autor albo dyrektor zespołu');
+ for (const el of $('#z-form').querySelectorAll('input, select, textarea, #z-rodzaj button, #z-status button')) el.disabled = !mozna;
+ $('#z-zapisz').hidden = !mozna; $('#z-usun').hidden = !w || !mozna; $('#z-usun').textContent = 'Usuń'; $('#z-kom').hidden = true;
+ $('#okno-zes').hidden = false; if (mozna) setTimeout(() => { if (!$('#okno-zes').contains(document.activeElement)) $('#z-tytul').focus(); }, 30);
+}
+$('#z-status').addEventListener('click', e => { const b = e.target.closest('[data-zs]'); if (b && !b.disabled) ustawStatZes(b.dataset.zs); });
+$('#z-cale').addEventListener('change', () => { $('#z-godz').hidden = $('#z-cale').checked; });
+$('#z-rodzaj').addEventListener('click', e => { const b = e.target.closest('[data-zr]'); if (b && !b.disabled) ustawRodzZes(b.dataset.zr); });
+$('#z-data').addEventListener('change', () => { const o = $('#z-data-do'); if (o.value && o.value < $('#z-data').value) o.value = ''; o.min = $('#z-data').value; });
+$('#z-form').addEventListener('submit', async e => {
+ e.preventDefault(); if (!EDZ) return;
+ const kom = t => { const k = $('#z-kom'); k.textContent = t; k.className = 'komunikat zle'; k.hidden = false; };
+ const tytul = $('#z-tytul').value.trim(), data = $('#z-data').value, dataDo = $('#z-data-do').value, cale = $('#z-cale').checked, od = $('#z-od').value, doG = $('#z-do').value;
+ if (!tytul) return kom('Wpisz tytuł, np. „Wizyta – Hurtownia Elektro”.');
+ if (!data) return kom('Wybierz dzień.');
+ if (dataDo && dataDo < data) return kom('„Do dnia” nie może być wcześniej niż dzień rozpoczęcia.');
+ if (!cale && !od) return kom('Podaj godzinę rozpoczęcia albo zaznacz „Cały dzień”.');
+ if (!cale && od && doG && doG <= od) return kom('Godzina zakończenia musi być późniejsza niż rozpoczęcia.');
+ const stary = ZES.get(EDZ.id);
+ const w = Object.assign({}, stary || {}, {id: EDZ.id, tytul, rodzaj: ZES_RODZ, status: ZES_STAT, data, dataDo: dataDo && dataDo > data ? dataDo : '', cale, od: cale ? '' : od, do: cale ? '' : doG, miejsce: $('#z-miejsce').value.trim(), opis: $('#z-opis').value.trim(), osoba: $('#z-osoba').value || KONTO.email, autor: (stary && stary.autor) || KONTO.email, usuniete: false});
+ delete w.nowy; $('#okno-zes').hidden = true; ZES_WYB = data; const d = zStr(data); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1);
+ await zapiszZes(w); dymek('Zapisano w kalendarzu zespołu');
+});
+$('#z-usun').addEventListener('click', async () => {
+ const b = $('#z-usun'); if (b.textContent === 'Usuń') { b.textContent = 'Na pewno usunąć?'; return; }
+ const w = ZES.get(EDZ && EDZ.id); $('#okno-zes').hidden = true; if (!w) return;
+ await zapiszZes(Object.assign({}, w, {usuniete: true})); dymek('Usunięto wpis');
+});
+document.addEventListener('click', e => {
+ const zw = e.target.closest('[data-zes]'); if (zw) { oknoZes(ZES.get(zw.dataset.zes)); return; }
+ const zd = e.target.closest('[data-zdzien]'); if (zd) { ZES_WYB = zd.dataset.zdzien; rysujZes(); return; }
+ const zo = e.target.closest('[data-zes-os]'); if (zo) { ZES_FILTR = zo.dataset.zesOs; rysujZes(); return; }
+ if (e.target.closest('#zes-dodaj, #zes-dodaj2')) { oknoZes(null, ZES_WYB); return; }
+ if (e.target.closest('#start-zes-dodaj')) { oknoZes(null, DZIS()); return; }
+ if (e.target.closest('#zes-pop, #zes-nast')) { ZES_MIES = new Date(ZES_MIES.getFullYear(), ZES_MIES.getMonth() + (e.target.closest('#zes-pop') ? -1 : 1), 1); rysujZes(); return; }
+ if (e.target.closest('#zes-dzis')) { const d = new Date(); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1); ZES_WYB = DZIS(); rysujZes(); }
+});
+function przelaczDzial(k){
+ const d = dzial(k); if (!d) return;
+ if (DZ.has(k)) { DZ.delete(k); const inne = new Set([...DZ].flatMap(x => dzial(x).os)); UCZ = UCZ.filter(e => !d.os.includes(e) || inne.has(e)); }
+ else { DZ.add(k); for (const e of d.os) if (e !== KONTO.email && !UCZ.includes(e)) UCZ.push(e); }
+ $('#w-kom').textContent = ''; rysujUcz(false); rysujDzialy();
+}
+$('#w-dzialy-wybor').addEventListener('click', e => {
+ const k = e.target.closest('[data-dz]'); if (k) { DZ_OTW = DZ_OTW === k.dataset.dz ? null : k.dataset.dz; rysujDzialy(); if (!wczytajOsoby.ost || Date.now() - wczytajOsoby.ost > 60000) wczytajOsoby.wymus = true; wczytajOsoby().then(rysujDzialy); return; }
+ const c = e.target.closest('[data-dz-caly]'); if (c) { przelaczDzial(c.dataset.dzCaly); return; }
+ const o = e.target.closest('[data-dz-os]'); if (o && !o.disabled) { const em = o.dataset.dzOs; if (UCZ.includes(em)) UCZ = UCZ.filter(x => x !== em); else dodajUcz(em); rysujUcz(false); rysujDzialy(); }
+});
 const poprawnyEmail = e => /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]{2,}$/.test(e);
 function rysujUcz(tylkoOdczyt, org){
  const chip = (e, o) => { const im = imieOsoby(e), zarej = OSOBY.some(x => x.email === e) || e === KONTO.email;
   const od = EDW && EDW.spot && !o ? (EDW.odpowiedzi || {})[e] : null, ik = o ? '' : od === 'tak' ? '<span class="ucz-st tak" title="Potwierdził udział">✓</span>' : od === 'nie' ? '<span class="ucz-st nie" title="Nie weźmie udziału">✗</span>' : EDW && EDW.spot ? '<span class="ucz-st" title="Bez odpowiedzi">⏳</span>' : '';
   return '<span class="ucz' + (o ? ' ucz-org' : '') + (!zarej ? ' ucz-nowy' : '') + '" title="' + esc(e) + '">' + ik + (im ? esc(im) + ' <small>' + esc(e) + '</small>' : esc(e)) + (o ? ' <small>· organizator</small>' : !zarej ? ' <small>· bez konta w Centrum</small>' : '') + (tylkoOdczyt || o ? '' : '<button type="button" data-ucz-usun="' + esc(e) + '" aria-label="Usuń ' + esc(e) + '">×</button>') + '</span>'; };
- const lista = UCZ.length ? [chip(org || KONTO.email, true)].concat(UCZ.map(e => chip(e, false))) : [];
+ const wDz = new Set([...DZ].flatMap(k => (dzial(k) || {os: []}).os));
+ const dzChip = k => { const d = dzial(k) || {n: k, kol: '#888', ik: '🏷', os: []}, odp = (EDW && EDW.odpowiedzi) || {}, kto = d.os.find(e => odp[e] === 'zrobione') || d.os.find(e => odp[e] === 'przyjete');
+  return '<span class="ucz ucz-dzial" style="--dzk:' + d.kol + '" title="' + esc(d.os.join(', ')) + '">' + d.ik + ' Dział: ' + esc(d.n) + ' <small>(' + d.os.length + ' os.' + (kto ? ' · ' + (odp[kto] === 'zrobione' ? '✓ wykonał(a) ' : '👍 przyjął(-ęła) ') + esc(imieLubLogin(kto).split(' ')[0]) : '') + ')</small>' + (tylkoOdczyt || o_ro ? '' : '<button type="button" data-dz-usun="' + esc(k) + '" aria-label="Usuń dział ' + esc(d.n) + '">×</button>') + '</span>'; };
+ const o_ro = false;
+ const lista = UCZ.length ? [chip(org || KONTO.email, true)].concat([...DZ].map(dzChip), UCZ.filter(e => !wDz.has(e)).map(e => chip(e, false))) : [];
  $('#w-ucz-lista').innerHTML = lista.join('');
+ $('#w-dzialy-wybor').hidden = !!tylkoOdczyt; if (!tylkoOdczyt) rysujDzialy();
  const sp = UCZ.length > 0;
  if (!tylkoOdczyt && !EDW.spot && !EDW.firm && sp && TYP === 'moje') ustawTyp('spotkanie');
 }
@@ -2553,6 +2851,7 @@ $('#w-ucz-dodaj').addEventListener('click', () => { const q = $('#w-ucz-in').val
 document.addEventListener('click', e => {
  const w = e.target.closest('[data-ucz-wybierz]'); if (w) { dodajUcz(w.dataset.uczWybierz); $('#w-ucz-in').focus(); return; }
  const u = e.target.closest('[data-ucz-usun]'); if (u) { UCZ = UCZ.filter(x => x !== u.dataset.uczUsun); rysujUcz(false); return; }
+ const ud = e.target.closest('[data-dz-usun]'); if (ud) { przelaczDzial(ud.dataset.dzUsun); return; }
  if (!e.target.closest('#w-ucz-szukaj')) $('#w-ucz-podp').hidden = true;
 });
 $('#w-od').addEventListener('change', () => { const o = $('#w-od').value, d = $('#w-do'); if (!o) return; const n = d.value && d.value > o ? minuty(d.value) - minuty(o) : 60; ustawCzas(n); });
@@ -2574,7 +2873,7 @@ $('#w-form').addEventListener('submit', async e => {
  const wpisany = $('#w-ucz-in').value.trim(); if (wpisany && !dodajUcz(poprawnyEmail(wpisany.toLowerCase()) ? wpisany : (PODP[0] ? PODP[0].email : wpisany))) return;
  const spot = !firm && (EDW.spot || TYP !== 'moje'), zlecenie = spot && (EDW.spot ? zlec(EDW) : TYP === 'zlecenie');
  if (spot && !UCZ.length) { kom.className = 'komunikat zle'; kom.textContent = zlecenie ? 'Wybierz osobę, której zlecasz zadanie.' : 'Dodaj co najmniej jedną osobę na spotkanie.'; $('#w-ucz-in').focus(); return; }
- if (zlecenie && UCZ.length > 2) { kom.className = 'komunikat zle'; kom.textContent = 'Zadanie można zlecić maksymalnie 2 osobom.'; return; }
+ if (zlecenie && !DZ.size && UCZ.length > 2) { kom.className = 'komunikat zle'; kom.textContent = 'Zadanie można zlecić maksymalnie 2 osobom – albo całemu działowi.'; return; }
  if (spot && !data) { kom.className = 'komunikat zle'; kom.textContent = zlecenie ? 'Podaj termin wykonania.' : 'Spotkanie musi mieć datę.'; return; }
  if (firm && !data) { kom.className = 'komunikat zle'; kom.textContent = 'Wydarzenie firmowe musi mieć datę.'; return; }
  const dataDo = firm && $('#w-data-do').value > data ? $('#w-data-do').value : '';
@@ -2588,6 +2887,7 @@ $('#w-form').addEventListener('submit', async e => {
   const stareWszyscy = EDW.spot ? (SPOTKANIA.get(EDW.id) || {}).wszyscy || [] : [];
   const sp = Object.assign({}, EDW, {organizator: KONTO.email, organizatorImie: KONTO.imie, uczestnicy: [KONTO.email].concat(UCZ.filter(e => e !== KONTO.email))});
   sp.wszyscy = [...new Set(stareWszyscy.concat(sp.uczestnicy))]; sp.rodzaj = zlecenie ? 'zadanie' : 'spotkanie'; if (zlecenie) sp.do = '';
+  sp.dzialy = [...DZ];
   if (!EDW.spot) {   /* zwykłe zadanie zamienione w spotkanie – przenosimy */
    const st = WPISY.get(EDW.id); if (st) { st.usuniete = true; await zapiszWpis(st); }
    sp.id = nowyId();
@@ -2596,7 +2896,7 @@ $('#w-form').addEventListener('submit', async e => {
  }
  else await zapiszWpis(EDW);
  sprawdzPrzypomnienia(); if (data) { WYB = data; const d = zStr(data); MIES_WID = new Date(d.getFullYear(), d.getMonth(), 1); rysujOrg(); }
- $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : spot ? (zlecenie ? 'Zlecono zadanie – ' + UCZ.map(e => (imieOsoby(e) || e).split(' ')[0]).join(' i ') + ' dostanie powiadomienie' : 'Zapisano spotkanie – zaproszeni (' + UCZ.length + ') dostaną powiadomienie') + (navigator.onLine ? '' : ' po połączeniu z internetem') : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
+ $('#okno-wpis').hidden = true; dymek(firm ? 'Zapisano wydarzenie firmowe – pracownicy zobaczą je po połączeniu z internetem' : spot ? (zlecenie ? 'Zlecono zadanie – ' + (DZ.size ? 'dział ' + [...DZ].map(k => dzial(k).n).join(', ') + ' dostanie powiadomienie' : UCZ.map(e => (imieOsoby(e) || e).split(' ')[0]).join(' i ') + ' dostanie powiadomienie') : 'Zapisano spotkanie – zaproszeni (' + UCZ.length + ') dostaną powiadomienie') + (navigator.onLine ? '' : ' po połączeniu z internetem') : data ? 'Zapisano: ' + tytul + ' (' + kiedyDzien(data) + ')' : 'Zapisano zadanie bez terminu');
 });
 $('#w-usun').addEventListener('click', async () => {
  const b = $('#w-usun'); if (b.dataset.krok !== '1') { b.dataset.krok = '1'; b.textContent = 'Na pewno usunąć?'; return; }
@@ -2649,8 +2949,10 @@ function opisPrzyp(w){
  const p = w.przyp || (!w.cale && w.od ? '15' : 'dzien'), godz = !w.cale && w.od;
  if (p === 'dzien-1') return 'dzień wcześniej'; if (p === 'dzien' || !godz) return 'rano'; if (p === '0') return 'o ' + w.od; if (p === '60') return '1 h przed'; if (p === '120') return '2 h przed'; return p + ' min przed';
 }
-const kluczPrzyp = w => w.id + '|' + w.data + '|' + (w.od || '') + '|' + (w.przyp || '');
-function wyslane(){ try { return JSON.parse(pam.czytaj('dl_przyp_' + KONTO.uid) || '[]'); } catch(e) { return []; } }
+const kluczPrzyp = w => w.id + '|' + w.data + '|' + (w.od || '') + '|' + (w.przyp || (!w.cale && w.od ? '15' : 'dzien'));   /* domyślne ustawienie zapisane tak samo przed i po synchronizacji – bez podwójnych przypomnień */
+let PRZYP_IDB = null, PRZYP_UID = null;   /* druga kopia „wysłanych” przypomnień w IndexedDB – gdy pamięć strony zginie, przypomnienia się nie powtarzają */
+function wyslane(){ let l = []; try { l = JSON.parse(pam.czytaj('dl_przyp_' + KONTO.uid) || '[]'); } catch(e) {} if (!Array.isArray(l)) l = []; for (const k of (PRZYP_UID === KONTO.uid && PRZYP_IDB) || []) if (!l.includes(k)) l.push(k); return l; }
+function zapiszWyslane(l){ l = l.slice(-600); pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(l)); PRZYP_IDB = l; PRZYP_UID = KONTO.uid; try { IDB.set('przyp:' + KONTO.uid, l); } catch(e) {} }
 
 /* ---------- przypomnienia cykliczne (typ: 'przypomnienie' w prywatnych wpisach) ---------- */
 const przypomnienia = () => aktywne().filter(w => w.typ === 'przypomnienie');
@@ -2739,38 +3041,41 @@ document.addEventListener('click', async e => {
  const k = e.target.closest('[data-cyk]'); if (k) { oknoCyk(WPISY.get(k.dataset.cyk)); return; }
  if (e.target.closest('#cyk-dodaj, #start-cyk-dodaj')) oknoCyk(null);
 });
-function sprawdzCykliczne(teraz, byly, nowe){
+function sprawdzCykliczne(teraz, byly, nowe, doPok){
  for (const w of przypomnienia()) {
   if (w.aktywne === false || !pasujeDzien(w, teraz)) continue;
   const t = czasCyk(w, teraz); if (t > teraz) continue;
   const k = 'cyk|' + w.id + '|' + dStr(teraz) + '|' + (w.od || ''); if (byly.includes(k) || nowe.includes(k)) continue;
   nowe.push(k);
   if (w.zmieniono && w.zmieniono > t.getTime() + 60000) continue;   /* utworzone / zmienione, gdy dzisiejsza godzina już minęła – zaczynamy od następnego razu */
-  powiadom('🔁 ' + w.tytul, [opisCyklu(w), w.opis].filter(Boolean).join('\n'), dStr(teraz), 'cyk-' + w.id);
+  doPok.push(() => powiadom('🔁 ' + w.tytul, [opisCyklu(w), w.opis].filter(Boolean).join('\n'), dStr(teraz), 'cyk-' + w.id));
  }
 }
 
 function sprawdzPrzypomnienia(){
  if (!KONTO || !ODBLOKOWANE) return;
- const teraz = new Date(), byly = wyslane(), nowe = [], rano = [];
+ if (PRZYP_UID !== KONTO.uid) { const uid = PRZYP_UID = KONTO.uid; PRZYP_IDB = null; IDB.get('przyp:' + uid).then(v => { if (PRZYP_UID === uid) { PRZYP_IDB = Array.isArray(v) ? v : []; sprawdzPrzypomnienia(); } }).catch(() => { PRZYP_IDB = []; sprawdzPrzypomnienia(); }); return; }
+ if (!PRZYP_IDB) return;
+ const teraz = new Date(), byly = wyslane(), nowe = [], rano = [], doPok = [];
  for (const w of doKal()) {
   if (w.zrobione || !w.data) continue;
-  if (w.spot && (['nie', 'zrobione'].includes(mojaOdp(w)) || (zlec(w) && w.organizator === KONTO.email))) continue;
+  if (w.spot && (['nie', 'zrobione'].includes(mojaOdp(w)) || (zlec(w) && w.organizator === KONTO.email) || (zlec(w) && zDzialu(w) && stanZlec(w) === 'zrobione'))) continue;
   const t = czasPrzyp(w); if (!t || t > teraz) continue;
   const koniec = zStr(w.data); koniec.setHours(23, 59, 59);
   if (teraz > koniec) continue;                       /* dzień zadania minął – nie przypominamy */
   const k = kluczPrzyp(w); if (byly.includes(k)) continue;
   nowe.push(k);
   const p = w.przyp || (!w.cale && w.od ? '15' : 'dzien');
-  if (p === 'dzien' || p === 'dzien-1' || w.cale || !w.od) rano.push(w); else powiadomZadanie(w);
+  if (p === 'dzien' || p === 'dzien-1' || w.cale || !w.od) rano.push(w); else doPok.push(() => powiadomZadanie(w));
  }
  if (rano.length) {
   const dzis = rano.filter(w => w.data === DZIS()).sort(porzadek), jutro = rano.filter(w => w.data !== DZIS()).sort(porzadek);
-  if (dzis.length) powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis');
-  if (jutro.length) powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro');
+  if (dzis.length) doPok.push(() => powiadom(dzis.length === 1 ? 'Dziś: ' + dzis[0].tytul : 'Dziś masz ' + dzis.length + ' zadania do wykonania', dzis.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + w.tytul + (w.miejsce ? ' (' + w.miejsce + ')' : '')).slice(0, 6).join('\n') + (dzis.length > 6 ? '\n…i ' + (dzis.length - 6) + ' więcej' : ''), DZIS(), 'dzis'));
+  if (jutro.length) doPok.push(() => powiadom(jutro.length === 1 ? 'Jutro: ' + jutro[0].tytul : 'Jutro masz ' + jutro.length + ' zadania', jutro.map(w => '• ' + (w.firm ? '🏢 ' : w.spot ? '👥 ' : '') + w.tytul).slice(0, 6).join('\n'), jutro[0].data, 'jutro'));
  }
- sprawdzCykliczne(teraz, byly, nowe);
- if (nowe.length) pam.zapisz('dl_przyp_' + KONTO.uid, JSON.stringify(byly.concat(nowe).slice(-600)));
+ sprawdzCykliczne(teraz, byly, nowe, doPok);
+ if (nowe.length) zapiszWyslane(byly.concat(nowe));   /* najpierw zapis, potem pokazanie – błąd w okienku nie powtórzy przypomnień */
+ for (const f of doPok) try { f(); } catch(e) { console.warn('przypomnienie:', e); }
 }
 function powiadomZadanie(w){
  const r = Math.round((zStr(w.data).setHours(...w.od.split(':').map(Number)) - Date.now()) / 60000);
@@ -2812,7 +3117,9 @@ function pokazOdp(w){
  pokazKomentarze(w);
  if (el.hidden) return;
  if (zlec(w)) {
-  el.innerHTML = '<b>Zadanie od ' + esc(w.organizatorImie || w.organizator) + '.</b> Twój status: ' + (moja ? '<span class="odp-stan ' + moja + '">' + ETYK_ODP[moja] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>')
+  const odpD = w.odpowiedzi || {}, inny = zDzialu(w) && Object.keys(odpD).find(e => e !== KONTO.email && (odpD[e] === 'zrobione' || odpD[e] === 'przyjete'));
+  if (zDzialu(w) && inny && !moja) { el.innerHTML = '<b>Zadanie dla działu ' + esc(nazwyDzialow(w)) + '.</b> ' + esc(imieLubLogin(inny)) + (odpD[inny] === 'zrobione' ? ' oznaczył(a) je jako <span class="odp-stan zrobione">wykonane</span>.' : ' już je przyjął(-ęła) i się nim zajmuje.') + (odpD[inny] === 'zrobione' ? '' : '<div class="odp-przyc"><button type="button" class="btn btn-j" data-rsvp="przyjete" data-rsvp-sp="' + esc(w.id) + '">👍 Też się włączam</button></div>'); return; }
+  el.innerHTML = '<b>Zadanie od ' + esc(w.organizatorImie || w.organizator) + (zDzialu(w) ? ' dla działu ' + esc(nazwyDzialow(w)) : '') + '.</b> Twój status: ' + (moja ? '<span class="odp-stan ' + moja + '">' + ETYK_ODP[moja] + '</span>' : '<span class="odp-stan czeka">czeka na przyjęcie</span>')
    + '<div class="odp-przyc">' + (!moja ? '<button type="button" class="btn btn-tak" data-rsvp="przyjete" data-rsvp-sp="' + esc(w.id) + '">👍 Przyjmuję zadanie</button>'
    : moja === 'przyjete' ? '<button type="button" class="btn btn-tak" data-rsvp="zrobione" data-rsvp-sp="' + esc(w.id) + '">✓ Oznacz jako wykonane</button>'
    : '<button type="button" class="btn btn-j" data-rsvp="przyjete" data-rsvp-sp="' + esc(w.id) + '">↺ Jednak jeszcze nie skończone</button>') + '</div>';
@@ -2906,8 +3213,19 @@ function strumien(sciezka, zapytanie, zdarzenie){
  })();
  return {zamknij(){ c.stop = true; try { c.ab && c.ab.abort(); } catch(e) {} }};
 }
+/* obecność: co 2 min zapis czasu w obecni/{klucz}; „zalogowany” = sygnał z ostatnich 5 min. Listę obecnych pobieramy tylko przy otwartym czacie. */
+let CZ_OBECNI = {}, CZ_S_OB = null, CZ_BICIE = 0, CZ_ODSW = 0;
+const OBECNY_MS = 5 * 60000;
+const obecny = e => { const t = CZ_OBECNI[kluczE(e)]; return typeof t === 'number' && t > 0 && Date.now() - t < OBECNY_MS; };
+const kropka = e => obecny(e) ? '<i class="onl" title="Teraz w Centrum"></i>' : '';
+function bicie(zero){ if (!KONTO || !navigator.onLine) return Promise.resolve(); return rtdb('PATCH', '', {['obecni/' + kluczE(KONTO.email)]: zero ? 0 : {'.sv': 'timestamp'}}).catch(e => console.warn('obecność:', e.message)); }
+function sluchajObecnych(tak){
+ if (tak && !CZ_S_OB) { CZ_S_OB = strumien('obecni', '', (ev, d) => { CZ_OBECNI = zastosuj(CZ_OBECNI, ev, d); if (!$('#czat').hidden) { rysujCzatListe(); if (CZ_OTW) rysujNagRozm(); } }); CZ_ODSW = setInterval(() => { if (!$('#czat').hidden) rysujCzatListe(); }, 60000); }
+ if (!tak && CZ_S_OB) { CZ_S_OB.zamknij(); CZ_S_OB = null; clearInterval(CZ_ODSW); }
+}
 async function startCzat(){
  stopCzat(); if (!KONTO) return;
+ bicie(); CZ_BICIE = setInterval(() => bicie(), 120000);
  const z = await IDB.get('czs:' + KONTO.uid); CZ_SKR = Object.fromEntries(Object.entries((z && z.skr) || {}).filter(([id, x]) => !id.includes('/') && x && typeof x === 'object' && x.l)); CZ_ZNANE = (z && z.znane) || {}; rysujCzatLicz();
  const ja = KONTO.email;
  CZ_S_SKR = strumien('uzyt/' + kluczE(ja) + '/c', '', (ev, d) => {
@@ -2920,7 +3238,7 @@ async function startCzat(){
   rysujCzatLicz(); if (!$('#czat').hidden) { rysujCzatListe(); if (CZ_OTW) { rysujNagRozm(); oznaczPrzeczytane(); } }
  });
 }
-function stopCzat(){ if (CZ_S_SKR) CZ_S_SKR.zamknij(); if (CZ_S_W) CZ_S_W.zamknij(); CZ_S_SKR = CZ_S_W = null; CZ_SKR = {}; CZ_OTW = null; CZ_WIAD = {}; CZ_NOWA = null; const p = $('#czat'); if (p) p.hidden = true; rysujCzatLicz(); }
+function stopCzat(){ if (CZ_BICIE) { clearInterval(CZ_BICIE); CZ_BICIE = 0; bicie(true); } sluchajObecnych(false); if (CZ_S_SKR) CZ_S_SKR.zamknij(); if (CZ_S_W) CZ_S_W.zamknij(); CZ_S_SKR = CZ_S_W = null; CZ_SKR = {}; CZ_OTW = null; CZ_WIAD = {}; CZ_NOWA = null; const p = $('#czat'); if (p) p.hidden = true; rysujCzatLicz(); }
 const czatWidoczny = () => !$('#czat').hidden && document.visibilityState === 'visible';
 const nieprzecz = () => Object.entries(CZ_SKR).filter(([id, x]) => x && KONTO && x.a !== KONTO.email && (x.t || 0) > (x.r || 0));
 function rysujCzatLicz(){
@@ -2938,7 +3256,7 @@ function nazwaCzatu(id, x){
 const inicjaly = t => String(t || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
 const KOL_AW = ['#C0392B', '#2F8F5B', '#3D6FB6', '#8E44AD', '#D9822B', '#16A085', '#7F5A3A', '#5D6D7E'];
 const kolorAw = t => KOL_AW[[...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % KOL_AW.length];
-function awatar(id, x){ const n = nazwaCzatu(id, x); return (CZ_NOWA && CZ_NOWA.id === id ? CZ_NOWA.g : x && x.g) === 'gr' ? '<span class="czat-aw gr">👥</span>' : '<span class="czat-aw" style="background:' + kolorAw(n) + '">' + esc(inicjaly(n)) + '</span>'; }
+function awatar(id, x){ const n = nazwaCzatu(id, x), xx = CZ_NOWA && CZ_NOWA.id === id ? CZ_NOWA : x, inny = czlonkowie(xx).find(e => e !== KONTO.email) || ''; return (xx && xx.g) === 'gr' ? '<span class="czat-aw gr">👥</span>' : '<span class="czat-aw" style="background:' + kolorAw(n) + '">' + esc(inicjaly(n)) + kropka(inny) + '</span>'; }
 function godzCzat(t){ if (!t) return ''; const d = new Date(t), dz = dStr(d); return dz === DZIS() ? d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'}) : Math.round((zStr(DZIS()) - zStr(dz)) / 864e5) === 1 ? 'wczoraj' : d.toLocaleDateString('pl-PL', {day: 'numeric', month: 'short'}); }
 function rysujCzatListe(){
  const q = $('#czat-szukaj').value.trim().toLowerCase();
@@ -2946,10 +3264,16 @@ function rysujCzatListe(){
  const nz = nieprzecz().length; $('#czat-lz').textContent = nz || '';
  $('#czat-szukaj').placeholder = CZ_ZAK === 'os' ? 'Szukaj osoby' : 'Szukaj rozmowy';
  if (CZ_ZAK === 'os') {
-  const os = OSOBY.filter(o => o.email !== KONTO.email && (!q || (o.imie + ' ' + o.email).toLowerCase().includes(q)));
-  $('#czat-lista').innerHTML = os.length ? os.map(o => { const id = idDm(o.email), x = CZ_SKR[id], nw = x && x.a !== KONTO.email && (x.t || 0) > (x.r || 0);
-   return '<button type="button" class="czat-poz' + (id === CZ_OTW ? ' on' : '') + (nw ? ' nowe' : '') + '" data-czat-dm="' + esc(o.email) + '"><span class="czat-aw" style="background:' + kolorAw(o.imie || o.email) + '">' + esc(inicjaly(o.imie || o.email)) + '</span><span class="t"><b><span>' + esc(o.imie || o.email) + '</span></b><small>' + esc(o.email) + '</small></span>' + (nw ? '<i class="kr"></i>' : '') + '</button>'; }).join('')
-   : '<div class="w-pusto">' + (navigator.onLine || OSOBY.length ? 'Brak osób' + (q ? ' pasujących do wyszukiwania' : ' z kontem w Centrum') + '.' : 'Lista osób wymaga internetu.') + '</div>';
+  const pasuje = e => !q || (imieLubLogin(e) + ' ' + e).toLowerCase().includes(q);
+  const kol = (a, b) => (obecny(b) - obecny(a)) || (zarejestrowany(b) - zarejestrowany(a)) || imieLubLogin(a).localeCompare(imieLubLogin(b), 'pl');
+  const poz = e => { const z = zarejestrowany(e), id = idDm(e), x = CZ_SKR[id], nw = x && x.a !== KONTO.email && (x.t || 0) > (x.r || 0), n = imieLubLogin(e);
+   return '<button type="button" class="czat-poz' + (z ? '' : ' brak') + (id === CZ_OTW ? ' on' : '') + (nw ? ' nowe' : '') + '" data-czat-dm="' + esc(e) + '" title="' + esc(z ? e : e + ' – nie ma jeszcze konta w Centrum; przeczyta wiadomość po rejestracji') + '"><span class="czat-aw" style="background:' + kolorAw(n) + '">' + esc(inicjaly(n)) + kropka(e) + '</span><span class="t"><b><span>' + esc(n) + '</span></b><small>' + (obecny(e) ? '● teraz w Centrum' : esc(e)) + '</small></span>' + (nw ? '<i class="kr"></i>' : '') + '</button>'; };
+  let h = '';
+  for (const d of DZIALY) { const os = d.os.filter(e => e !== KONTO.email && pasuje(e)).sort(kol); if (!os.length) continue;
+   h += '<div class="czat-gr">' + d.ik + ' ' + esc(d.n) + ' <small>' + d.os.filter(zarejestrowany).length + '/' + d.os.length + '</small></div>' + os.map(poz).join(''); }
+  const wDz = new Set(DZIALY.flatMap(d => d.os)), reszta = OSOBY.map(o => o.email).filter(e => e !== KONTO.email && !wDz.has(e) && pasuje(e)).sort(kol);
+  if (reszta.length) h += '<div class="czat-gr">👤 Pozostali</div>' + reszta.map(poz).join('');
+  $('#czat-lista').innerHTML = h || '<div class="w-pusto">Brak osób pasujących do wyszukiwania.</div>';
   return;
  }
  const l = Object.entries(CZ_SKR).filter(([id, x]) => x && x.l && (!q || (nazwaCzatu(id, x) + ' ' + czlonkowie(x).join(' ')).toLowerCase().includes(q))).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
@@ -2960,11 +3284,11 @@ function rysujCzatListe(){
 function otworzCzat(id){
  if (!ODBLOKOWANE) return;
  if (!wczytajOsoby.ost || Date.now() - wczytajOsoby.ost > 180000) wczytajOsoby.wymus = true;   /* nowe konta widać w czacie po najwyżej 3 min */
- $('#czat').hidden = false; zamknijPanelPow(); if (!Object.keys(CZ_SKR).length) CZ_ZAK = 'os'; rysujCzatListe(); wczytajOsoby().then(() => { if (!$('#czat').hidden) rysujCzatListe(); });
+ $('#czat').hidden = false; zamknijPanelPow(); sluchajObecnych(true); if (!Object.keys(CZ_SKR).length) CZ_ZAK = 'os'; rysujCzatListe(); wczytajOsoby().then(() => { if (!$('#czat').hidden) rysujCzatListe(); });
  if (id) otworzRozmowe(id); else if (!CZ_OTW) pokazRozmowe(false);
  if (!navigator.onLine) $('#czat-off').hidden = false;
 }
-function zamknijCzat(){ $('#czat').hidden = true; }
+function zamknijCzat(){ $('#czat').hidden = true; sluchajObecnych(false); }
 function pokazRozmowe(tak){
  $('#czat-nowa-k').hidden = true; $('#czat-rozm').hidden = false;
  $('#czat-pusto').hidden = tak; $('#czat-r-nag').hidden = !tak; $('#czat-wiad').hidden = !tak; $('#czat-pisz').hidden = !tak;
@@ -2993,7 +3317,8 @@ function rysujNagRozm(){
  $('#czat-r-aw').outerHTML = awatar(id, x).replace('class="czat-aw', 'id="czat-r-aw" class="czat-aw');
  $('#czat-r-tytul').textContent = nazwaCzatu(id, x);
  const l = czlonkowie(x);
- $('#czat-r-pod').textContent = x && x.g === 'gr' ? l.length + ' os.: ' + l.map(e => e === KONTO.email ? 'Ty' : (imieOsoby(e) || e).split(' ')[0]).join(', ') : (l.find(e => e !== KONTO.email) || '');
+ const inny = l.find(e => e !== KONTO.email) || '';
+ $('#czat-r-pod').innerHTML = x && x.g === 'gr' ? esc(l.length + ' os.: ' + l.map(e => e === KONTO.email ? 'Ty' : (imieOsoby(e) || e).split(' ')[0] + (obecny(e) ? ' ●' : '')).join(', ')) : esc(inny) + (obecny(inny) ? ' · <span class="onl-t">● teraz w Centrum</span>' : !zarejestrowany(inny) && inny ? ' · jeszcze bez konta' : '');
 }
 function rysujWiad(naDol){
  const el = $('#czat-wiad'), blisko = naDol || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
