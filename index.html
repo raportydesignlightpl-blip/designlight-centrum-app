@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-03 13:43')) return;
+ if (!h || !v || !(v > '2026-12-03 14:06')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -894,7 +894,7 @@ html.ciemny .zes-stat.ok{color:#5FD38A}html.ciemny .zes-stat.plan{color:#F3C15A}
   </section>
 
   <section id="zk-zes" hidden>
-   <div class="zes-gora"><div class="zes-op"><h3 id="zes-nazwa"></h3><p>Wspólny kalendarz zespołu: wyjazdy, wizyty u klientów i spotkania. Widzą go tylko osoby z zespołu.</p></div><button type="button" class="btn btn-z" id="zes-dodaj">+ Dodaj wpis</button></div>
+   <div class="zes-gora"><div class="zes-op"><h3 id="zes-nazwa"></h3><p id="zes-op"></p></div><div class="cyk-wybor zes-przel" id="zes-przel" hidden></div><button type="button" class="btn btn-z" id="zes-dodaj">+ Dodaj wpis</button></div>
    <div class="zes-osoby" id="zes-osoby"></div>
    <div class="kal">
     <div class="karta">
@@ -1754,7 +1754,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-03 13:43';
+const WERSJA_APP = '2026-12-03 14:06';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1997,8 +1997,9 @@ $('#u-imie-form').addEventListener('submit', async e => {
 });
 async function czyAdmin(){   /* administrator może dodawać wydarzenia firmowe */
  if (!KONTO || !navigator.onLine) return;
+ const by = !!KONTO.admin;
  try { await fs('GET', '/admin/github'); KONTO.admin = true; } catch(e) { if (e.status === 403 || e.status === 404) KONTO.admin = e.status === 404; else return; }
- zapiszKonto();
+ zapiszKonto(); if (!!KONTO.admin !== by) { rysujOrg(); planujSync(500); }
 }
 async function zglosOsobe(){   /* katalog osób do zapraszania na spotkania: imię + e-mail */
  if (!KONTO || !navigator.onLine || KONTO.osobaWyslana === KONTO.imie) return;
@@ -2659,54 +2660,62 @@ const ZESPOLY = {wschod: {dyr: 'bpelc' + FIRMA}, zachod: {dyr: 'lwasylewicz' + F
 const ZR = {wyjazd: ['🚗', 'Wyjazd'], wizyta: ['🤝', 'Wizyta u klienta'], spotkanie: ['👥', 'Spotkanie'], inne: ['📌', 'Inne']};
 const POLA_Z = ['tytul', 'rodzaj', 'status', 'data', 'dataDo', 'cale', 'od', 'do', 'miejsce', 'opis', 'osoba', 'autor', 'zmieniono', 'usuniete'];
 const ZES = new Map();
-let ZES_MIES = null, ZES_WYB = null, ZES_FILTR = '', EDZ = null, ZES_RODZ = 'wyjazd', ZES_STAT = 'zaplanowane';
+let ZES_K = '', ZES_MIES = null, ZES_WYB = null, ZES_FILTR = '', EDZ = null, ZES_RODZ = 'wyjazd', ZES_STAT = 'zaplanowane';
 const potw = w => w.status === 'potwierdzone';
 const odznStat = w => potw(w) ? '<span class="zes-stat ok">✓ Potwierdzone</span>' : '<span class="zes-stat plan">◷ Zaplanowane</span>';
 function ustawStatZes(v){ ZES_STAT = v; document.querySelectorAll('#z-status button').forEach(b => b.classList.toggle('on', b.dataset.zs === v)); }
-function mojZespol(){ if (!KONTO) return null; const e = String(KONTO.email).toLowerCase(); for (const k of Object.keys(ZESPOLY)) { const d = dzial(k); if (d && d.os.includes(e)) return Object.assign({k, n: d.n, kol: d.kol, os: d.os}, ZESPOLY[k]); } return null; }
+function zespolyDost(){   /* członek: jego zespół; administrator spoza zespołów: oba, tylko podgląd */
+ if (!KONTO) return []; const e = String(KONTO.email).toLowerCase(), wsz = Object.keys(ZESPOLY).map(k => { const d = dzial(k); return d && Object.assign({k, n: d.n, kol: d.kol, os: d.os}, ZESPOLY[k]); }).filter(Boolean);
+ const moj = wsz.filter(z => z.os.includes(e)); if (moj.length) return moj;
+ return KONTO.admin ? wsz.map(z => Object.assign(z, {podglad: true})) : [];
+}
+function mojZespol(){ const l = zespolyDost(); return l.find(z => z.k === ZES_K) || l[0] || null; }
+const tylkoPodglad = () => { const z = mojZespol(); return !!(z && z.podglad); };
 const jestDyr = () => { const z = mojZespol(); return !!z && z.dyr === KONTO.email; };
-const moznaZmienic = w => !!KONTO && (w.autor === KONTO.email || jestDyr());
+const moznaZmienic = w => !!KONTO && !tylkoPodglad() && (w.autor === KONTO.email || jestDyr());
 const kluczZ = (uid, id) => 'z:' + uid + ':' + id;
-const zesWpisy = () => [...ZES.values()].filter(w => !w.usuniete && w.data);
+const zesWpisy = () => { const z = mojZespol(); return z ? [...ZES.values()].filter(w => !w.usuniete && w.data && (w._z || z.k) === z.k) : []; };
 const zesDo = w => w.dataDo && w.dataDo > w.data ? w.dataDo : w.data;
 const zesNaDzien = s => zesWpisy().filter(w => w.data <= s && zesDo(w) >= s && (!ZES_FILTR || w.osoba === ZES_FILTR));
 const zesPorz = (a, b) => (a.cale || !a.od ? '' : a.od).localeCompare(b.cale || !b.od ? '' : b.od) || String(a.tytul).localeCompare(String(b.tytul), 'pl');
 const iniZ = e => { const n = imieLubLogin(e).trim().split(/\s+/); return ((n[0] || '?')[0] + (n.length > 1 ? n[n.length - 1][0] : (n[0] || '?')[1] || '')).toUpperCase(); };
 const kolOsoby = e => { let h = 0; for (const c of String(e)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ['#1D6FB8', '#15803D', '#7C3AED', '#B45309', '#BE185D', '#0E7490', '#4D7C0F', '#9333EA'][h % 8]; };
 const awZ = (e, kl) => '<span class="zes-aw' + (kl ? ' ' + kl : '') + '" style="background:' + kolOsoby(e) + '" title="' + esc(imieLubLogin(e)) + '">' + esc(iniZ(e)) + '</span>';
-async function wczytajZespol(){ ZES.clear(); if (!KONTO || !mojZespol()) return; for (const w of await IDB.zakres('z:' + KONTO.uid + ':')) if (w && w.id) ZES.set(w.id, w); }
+async function wczytajZespol(){ ZES.clear(); if (!KONTO) return; for (const w of await IDB.zakres('z:' + KONTO.uid + ':')) if (w && w.id) ZES.set(w.id, w); }
 async function zapiszZes(w){
- if (!KONTO) return;
- w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
+ if (!KONTO || tylkoPodglad()) return;
+ w._z = w._z || mojZespol().k; w.zmieniono = Math.max(Date.now(), (w.zmieniono || 0) + 1); w.brudny = true;
  ZES.set(w.id, w); await IDB.set(kluczZ(KONTO.uid, w.id), w);
  rysujOrg(); stanSync(); planujSync(300);
 }
 async function synchronizujZespol(uid){
- const z = mojZespol(); if (!z) return 0;
- let zmiany = 0; const sc = '/zespoly/' + z.k;
- const br = [...ZES.values()].filter(w => w.brudny).map(w => Object.assign({}, w));
- for (let i = 0; i < br.length; i += 400) {
-  const pa = br.slice(i, i + 400);
-  await fs('POST', ':commit', {writes: pa.map(w => { const o = {}; for (const k of POLA_Z) if (w[k] !== undefined) o[k] = w[k]; return {update: {name: FS_NAZWA + sc + '/wpisy/' + w.id, fields: doFs(o)}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}; })});
-  for (const w of pa) { const t = ZES.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set(kluczZ(uid, t.id), t); } }
- }
- const st = (await IDB.get('zs:' + uid + ':' + z.k)) || {}; let od = st.od || '1970-01-01T00:00:00Z';
- for (;;) {
-  const r = await fs('POST', sc + ':runQuery', {structuredQuery: {from: [{collectionId: 'wpisy'}], where: {fieldFilter: {field: {fieldPath: 'zapisano'}, op: 'GREATER_THAN', value: {timestampValue: od}}}, orderBy: [{field: {fieldPath: 'zapisano'}, direction: 'ASCENDING'}], limit: 300}});
-  const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
-  for (const d of docs) {
-   const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
-   if (!KONTO || KONTO.uid !== uid) return zmiany;
-   const o = zFs(d.fields), w = {id: d.name.split('/').pop()}; for (const k of POLA_Z) if (o[k] !== undefined && o[k] !== null) w[k] = o[k];
-   const lok = ZES.get(w.id); if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
-   ZES.set(w.id, w); await IDB.set(kluczZ(uid, w.id), w); zmiany++;
+ let zmiany = 0;
+ for (const z of zespolyDost()) {
+  const sc = '/zespoly/' + z.k;
+  const br = z.podglad ? [] : [...ZES.values()].filter(w => w.brudny && (w._z || z.k) === z.k).map(w => Object.assign({}, w));
+  for (let i = 0; i < br.length; i += 400) {
+   const pa = br.slice(i, i + 400);
+   await fs('POST', ':commit', {writes: pa.map(w => { const o = {}; for (const k of POLA_Z) if (w[k] !== undefined) o[k] = w[k]; return {update: {name: FS_NAZWA + sc + '/wpisy/' + w.id, fields: doFs(o)}, updateTransforms: [{fieldPath: 'zapisano', setToServerValue: 'REQUEST_TIME'}]}; })});
+   for (const w of pa) { const t = ZES.get(w.id); if (t && t.zmieniono === w.zmieniono) { t.brudny = false; await IDB.set(kluczZ(uid, t.id), t); } }
   }
-  if (docs.length < 300) break;
+  const st = (await IDB.get('zs:' + uid + ':' + z.k)) || {}; let od = st.od || '1970-01-01T00:00:00Z';
+  for (;;) {
+   const r = await fs('POST', sc + ':runQuery', {structuredQuery: {from: [{collectionId: 'wpisy'}], where: {fieldFilter: {field: {fieldPath: 'zapisano'}, op: 'GREATER_THAN', value: {timestampValue: od}}}, orderBy: [{field: {fieldPath: 'zapisano'}, direction: 'ASCENDING'}], limit: 300}});
+   const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
+   for (const d of docs) {
+    const zap = d.fields && d.fields.zapisano && d.fields.zapisano.timestampValue; if (zap && Date.parse(zap) >= Date.parse(od)) od = zap;
+    if (!KONTO || KONTO.uid !== uid) return zmiany;
+    const o = zFs(d.fields), w = {id: d.name.split('/').pop(), _z: z.k}; for (const k of POLA_Z) if (o[k] !== undefined && o[k] !== null) w[k] = o[k];
+    const lok = ZES.get(w.id); if (lok && (lok.zmieniono || 0) >= (w.zmieniono || 0)) continue;
+    ZES.set(w.id, w); await IDB.set(kluczZ(uid, w.id), w); zmiany++;
+   }
+   if (docs.length < 300) break;
+  }
+  await IDB.set('zs:' + uid + ':' + z.k, {od});
  }
- await IDB.set('zs:' + uid + ':' + z.k, {od});
  return zmiany;
 }
-function rysujZesZakl(){ const z = mojZespol(), b = $('#org-zes-b'); if (!b) return; b.hidden = !z; if (z) $('#org-zes-n').textContent = z.n; }
+function rysujZesZakl(){ const z = mojZespol(), b = $('#org-zes-b'); if (!b) return; b.hidden = !z; if (z) $('#org-zes-n').textContent = z.podglad ? 'Handlowcy (podgląd)' : z.n; }
 function wierszZes(w, zData){
  const r = ZR[w.rodzaj] || ZR.inne, wiel = w.dataDo && w.dataDo > w.data;
  const kiedy = wiel ? ladnaData(w.data) + ' – ' + ladnaData(w.dataDo) : zData ? kiedyDzien(w.data) : '';
@@ -2716,7 +2725,11 @@ function wierszZes(w, zData){
 function rysujZes(){
  const z = mojZespol(); if (!z) return;
  if (!ZES_MIES) { const d = new Date(); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1); } if (!ZES_WYB) ZES_WYB = DZIS();
- $('#zes-nazwa').textContent = '🧭 ' + z.n;
+ $('#zes-nazwa').textContent = '🧭 ' + z.n + (z.podglad ? ' – podgląd' : '');
+ const dost = zespolyDost();
+ $('#zes-przel').hidden = dost.length < 2; $('#zes-przel').innerHTML = dost.map(x => '<button type="button" data-zes-k="' + esc(x.k) + '"' + (x.k === z.k ? ' class="on"' : '') + '>🧭 ' + esc(x.n) + '</button>').join('');
+ $('#zes-op').textContent = z.podglad ? 'Podgląd administratora – widzisz kalendarz tak jak handlowcy, ale nie możesz niczego dodać ani zmienić.' : 'Wspólny kalendarz zespołu: wyjazdy, wizyty u klientów i spotkania. Widzą go tylko osoby z zespołu.';
+ for (const id of ['#zes-dodaj', '#zes-dodaj2']) $(id).hidden = z.podglad;
  $('#zes-osoby').innerHTML = '<button type="button" data-zes-os=""' + (!ZES_FILTR ? ' class="on"' : '') + '><span class="zes-aw" style="background:' + esc(z.kol) + '">👥</span>Cały zespół</button>'
   + z.os.map(e => '<button type="button" data-zes-os="' + esc(e) + '"' + (ZES_FILTR === e ? ' class="on"' : '') + (zarejestrowany(e) ? '' : ' style="opacity:.55" title="Jeszcze nie ma konta w Centrum"') + '>' + awZ(e) + esc(imieLubLogin(e)) + (e === z.dyr ? ' <small style="color:var(--cichy)">dyrektor</small>' : '') + '</button>').join('');
  const m = ZES_MIES, rok = m.getFullYear(), mi = m.getMonth(), dzis = DZIS();
@@ -2742,7 +2755,7 @@ function rysujZes(){
 }
 function rysujStartZes(){
  const z = mojZespol(), el = $('#start-zes-w'); if (!el) return; el.hidden = !z; if (!z) return;
- $('#start-zes-t').textContent = z.n;
+ $('#start-zes-t').textContent = z.n + (z.podglad ? ' (podgląd)' : ''); $('#start-zes-dodaj').hidden = z.podglad;
  const dzis = DZIS(), d14 = dStr(new Date(zStr(dzis).getFullYear(), zStr(dzis).getMonth(), zStr(dzis).getDate() + 14));
  const nad = zesWpisy().filter(w => zesDo(w) >= dzis && w.data <= d14).sort((a, b) => a.data.localeCompare(b.data) || zesPorz(a, b));
  $('#start-zes-l').textContent = nad.length || '';
@@ -2792,9 +2805,10 @@ $('#z-usun').addEventListener('click', async () => {
 document.addEventListener('click', e => {
  const zw = e.target.closest('[data-zes]'); if (zw) { oknoZes(ZES.get(zw.dataset.zes)); return; }
  const zd = e.target.closest('[data-zdzien]'); if (zd) { ZES_WYB = zd.dataset.zdzien; rysujZes(); return; }
+ const zk = e.target.closest('[data-zes-k]'); if (zk) { ZES_K = zk.dataset.zesK; ZES_FILTR = ''; rysujOrg(); return; }
  const zo = e.target.closest('[data-zes-os]'); if (zo) { ZES_FILTR = zo.dataset.zesOs; rysujZes(); return; }
- if (e.target.closest('#zes-dodaj, #zes-dodaj2')) { oknoZes(null, ZES_WYB); return; }
- if (e.target.closest('#start-zes-dodaj')) { oknoZes(null, DZIS()); return; }
+ if (e.target.closest('#zes-dodaj, #zes-dodaj2')) { if (!tylkoPodglad()) oknoZes(null, ZES_WYB); return; }
+ if (e.target.closest('#start-zes-dodaj')) { if (!tylkoPodglad()) oknoZes(null, DZIS()); return; }
  if (e.target.closest('#zes-pop, #zes-nast')) { ZES_MIES = new Date(ZES_MIES.getFullYear(), ZES_MIES.getMonth() + (e.target.closest('#zes-pop') ? -1 : 1), 1); rysujZes(); return; }
  if (e.target.closest('#zes-dzis')) { const d = new Date(); ZES_MIES = new Date(d.getFullYear(), d.getMonth(), 1); ZES_WYB = DZIS(); rysujZes(); }
 });
