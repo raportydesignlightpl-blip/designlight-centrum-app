@@ -11,7 +11,7 @@
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-03 08:42')) return;
+ if (!h || !v || !(v > '2026-12-03 09:15')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -311,6 +311,13 @@ body.zablokowane,body.org-otwarty{overflow:hidden}
 .n-przyp{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;cursor:pointer}.n-przyp input{width:18px;height:18px;accent-color:var(--grafit)}
 .n-stan{margin-left:auto;color:var(--cichy);font-size:13px}
 #w-bez{justify-self:start;font-size:13px}
+.dwa>.pole{align-content:start}
+/* wydarzenie kilkudniowe: jeden pasek przez kolejne dni */
+.siatka-kal .dzien{overflow:visible}
+.chip.wiel{border-radius:0}.chip.wiel.pocz{border-top-left-radius:6px;border-bottom-left-radius:6px}.chip.wiel.kon{border-top-right-radius:6px;border-bottom-right-radius:6px}
+.chip.wiel.ciag-l{margin-left:-10px;padding-left:15px}.chip.wiel.ciag-p{margin-right:-10px}
+.chip.pusty{background:transparent!important;visibility:hidden}
+.chip.wiel{overflow:visible;text-overflow:clip}.chip.wiel.napis{position:relative;z-index:2}.wiel-t{display:block;width:calc(var(--dni) * 100% + (var(--dni) - 1) * 23px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#w-form.firm #w-bez{display:none}
 .okno .komunikat,.bramka-karta .komunikat{border-left:0;background:none}
 .u-rzad{display:flex;gap:8px;flex-wrap:wrap}.u-rzad input{flex:1;min-width:0}
 .u-przyp p{margin:0 0 10px;font-size:14.5px;color:var(--cichy)}.u-przyp p b{color:var(--tekst)}.u-przyp{margin-bottom:6px}
@@ -866,7 +873,7 @@ html.ciemny .kat-kal{--kat-t:#3A3518}html.ciemny .kat-wyd{--kat-t:#1E2D45;--kat:
   <div class="pole"><label for="w-tytul" id="w-tytul-et">Co jest do zrobienia?</label><input id="w-tytul" maxlength="140" placeholder="np. Wysłać ofertę do klienta"></div>
   <div class="dwa">
    <div class="pole"><label for="w-data" id="w-data-et">Data wykonania</label><input id="w-data" type="date"><button type="button" class="link" id="w-bez">bez terminu</button></div>
-   <div class="pole tylko-firm" id="w-datado-pole"><label for="w-data-do">Do dnia <span style="color:var(--cichy);font-weight:400">(gdy trwa kilka dni)</span></label><input id="w-data-do" type="date"></div>
+   <div class="pole tylko-firm" id="w-datado-pole"><label for="w-data-do">Do dnia <span style="color:var(--cichy);font-weight:400">(opcjonalnie)</span></label><input id="w-data-do" type="date"></div>
    <div class="pole tylko-moje"><label for="w-prio">Priorytet</label><select id="w-prio"><option value="n">Niski</option><option value="s">Normalny</option><option value="w">Wysoki</option></select></div>
   </div>
   <label class="przelacznik" id="w-cale-pole"><input type="checkbox" id="w-cale"><span><b>Cały dzień</b> <span style="color:var(--cichy);font-size:13px">(bez konkretnej godziny)</span></span></label>
@@ -1647,7 +1654,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-03 08:42';
+const WERSJA_APP = '2026-12-03 09:15';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -2349,6 +2356,30 @@ $('#start-szybko').addEventListener('submit', async e => {
  await zapiszWpis({id: nowyId(), typ: 'zadanie', tytul: t, data: '', cale: true, od: '', do: '', miejsce: '', priorytet: 's', kolor: 'z', opis: '', zrobione: false});
  i.value = ''; i.focus();
 });
+/* wydarzenia kilkudniowe: w każdym tygodniu własny „tor” (wiersz), żeby pasek szedł prosto przez kolejne dni */
+const wielodniowe = w => !!(w.firm && w.dataDo && (w._kont || w.dataDo > w.data));
+let TORY = [];
+function torTygodnia(dni){
+ const tory = [];
+ for (const w of firmowe().filter(wielodniowe).sort((a, b) => a.data.localeCompare(b.data) || b.dataDo.localeCompare(a.dataDo) || String(a.id).localeCompare(String(b.id)))) {
+  if (w.dataDo < dni[0] || w.data > dni[6]) continue;
+  let t = tory.findIndex(l => l.every(x => x.dataDo < w.data || x.data > w.dataDo));
+  if (t < 0) { tory.push([]); t = tory.length - 1; }
+  tory[t].push(w);
+ }
+ return tory;
+}
+function paskiDnia(s, kol){
+ const k = TORY.map(l => l.find(x => x.data <= s && s <= x.dataDo) || null);
+ while (k.length && !k[k.length - 1]) k.pop();
+ return {n: k.length, h: k.map(w => {
+  if (!w) return '<span class="chip pusty" aria-hidden="true">&nbsp;</span>';
+  const pocz = w.data === s, kon = w.dataDo === s, napis = pocz || kol === 0;
+  /* ile dni pasek idzie jeszcze w tym tygodniu – na tyle może się rozciągnąć nazwa */
+  let dni = 1; const z = zStr(s); while (kol + dni < 7 && dStr(new Date(z.getFullYear(), z.getMonth(), z.getDate() + dni)) <= w.dataDo) dni++;
+  return '<span class="chip firm wiel' + (napis ? ' napis' : '') + (pocz ? ' pocz' : kol > 0 ? ' ciag-l' : '') + (kon ? ' kon' : kol < 6 ? ' ciag-p' : '') + '" title="' + esc(w.tytul + ' · ' + zakresFirm(w)) + '">' + (napis ? '<span class="wiel-t" style="--dni:' + dni + '">🏢 ' + esc(w.tytul) + '</span>' : '&nbsp;') + '</span>';
+ }).join('')};
+}
 function rysujKal(){
  const m = MIES_WID, rok = m.getFullYear(), mi = m.getMonth();
  $('#kal-tytul').textContent = MIES[mi] + ' ' + rok;
@@ -2359,11 +2390,13 @@ function rysujKal(){
  for (let i = 0; i < 42; i++) {
   const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), s = dStr(d);
   if (i === 35 && d.getMonth() !== mi) break;
-  const l = (naDzien[s] || []).sort(porzadek);
+  if (i % 7 === 0) TORY = torTygodnia(Array.from({length: 7}, (_, k) => dStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() + k))));
+  const pas = paskiDnia(s, i % 7), l = (naDzien[s] || []).filter(w => !wielodniowe(w)).sort(porzadek), ile = Math.max(0, 3 - pas.n);
+  const wszystkie = (naDzien[s] || []).sort(porzadek);
   h += '<button type="button" class="dzien' + (d.getMonth() !== mi ? ' inny' : '') + (s === dzis ? ' dzis' : '') + (s === WYB ? ' wyb' : '') + ((d.getDay() + 6) % 7 > 4 ? ' weekend' : '') + '" data-dzien="' + s + '" aria-label="' + esc(ladnaData(s, true)) + (l.length ? ', wpisów: ' + l.length : '') + '"><span class="nr">' + d.getDate() + '</span>'
-   + l.slice(0, 3).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + (zlec(w) ? ' zlec' : w.spot ? ' spot' : '') + ((!w.spot && !w.firm && !w.zrobione && w.data === DZIS() && w.od) || (zlec(w) && mojaOdp(w) !== 'zrobione' && w.data <= DZIS()) ? ' termin' : (!w.firm && !w.zrobione && (w.spot ? zlec(w) && mojaOdp(w) !== 'zrobione' : true) && w.data === JUTRO()) ? ' jutro' : '') + '">' + (w.firm ? '🏢 ' : zlec(w) ? '📌 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
-   + (l.length > 3 ? '<span class="wiecej">+' + (l.length - 3) + '</span>' : '')
-   + (l.length ? '<span class="kropki">' + l.slice(0, 4).map(w => '<i class="kol-' + esc(w.kolor || 'z') + '"></i>').join('') + '</span>' : '') + '</button>';
+   + pas.h + l.slice(0, ile).map(w => '<span class="chip k-' + esc(w.kolor || 'z') + (w.zrobione ? ' ok' : '') + (w.firm ? ' firm' : '') + (zlec(w) ? ' zlec' : w.spot ? ' spot' : '') + ((!w.spot && !w.firm && !w.zrobione && w.data === DZIS() && w.od) || (zlec(w) && mojaOdp(w) !== 'zrobione' && w.data <= DZIS()) ? ' termin' : (!w.firm && !w.zrobione && (w.spot ? zlec(w) && mojaOdp(w) !== 'zrobione' : true) && w.data === JUTRO()) ? ' jutro' : '') + '">' + (w.firm ? '🏢 ' : zlec(w) ? '📌 ' : w.spot ? '👥 ' : '') + (w.od && !w.cale ? w.od + ' ' : '') + esc(w.tytul) + '</span>').join('')
+   + (l.length > ile ? '<span class="wiecej">+' + (l.length - ile) + '</span>' : '')
+   + (wszystkie.length ? '<span class="kropki">' + wszystkie.slice(0, 4).map(w => '<i class="kol-' + esc(w.kolor || 'z') + '"></i>').join('') + '</span>' : '') + '</button>';
  }
  $('#kal-siatka').innerHTML = h;
  const l = (naDzien[WYB] || []).sort(porzadek);
@@ -2461,7 +2494,7 @@ $('#w-przyp').addEventListener('change', () => { $('#w-przyp').dataset.wybrane =
 let TYP = 'moje';
 function etykietyFirm(){   /* wydarzenie firmowe: własne etykiety zamiast „zadania” */
  if (!$('#w-firm').checked || TYP !== 'moje') return;
- $('#w-tytul-et').textContent = 'Nazwa wydarzenia'; $('#w-data-et').textContent = 'Data wydarzenia'; $('#w-opis-et').textContent = 'Opis dla pracowników';
+ $('#w-tytul-et').textContent = 'Nazwa wydarzenia'; $('#w-data-et').textContent = 'Data wydarzenia'; $('#w-opis-et').textContent = 'Opis dla pracowników'; $('#w-tytul').placeholder = 'np. Inwentaryzacja roczna, Wigilia firmowa';
 }
 function ustawTyp(t, cicho){
  TYP = t; const f = $('#w-form');
@@ -2470,6 +2503,7 @@ function ustawTyp(t, cicho){
  $('#w-tytul-et').textContent = t === 'zlecenie' ? 'Co ma zostać zrobione?' : t === 'spotkanie' ? 'Temat spotkania' : 'Co jest do zrobienia?';
  $('#w-data-et').textContent = t === 'zlecenie' ? 'Termin wykonania' : t === 'spotkanie' ? 'Data spotkania' : 'Data wykonania';
  $('#w-opis-et').textContent = t === 'zlecenie' ? 'Uwagi do zadania' : t === 'spotkanie' ? 'Opis / agenda' : 'Notatki do zadania';
+ $('#w-tytul').placeholder = t === 'zlecenie' ? 'np. Przygotować wycenę dla klienta' : t === 'spotkanie' ? 'np. Narada handlowa' : 'np. Wysłać ofertę do klienta';
  $('#w-ucz-et').textContent = t === 'zlecenie' ? '📌 Komu zlecasz (1–2 osoby)' : '👥 Uczestnicy spotkania';
  $('#w-cale-pole').querySelector('b').textContent = t === 'zlecenie' ? 'Bez konkretnej godziny' : 'Cały dzień';
  const od = document.querySelector('label[for="w-od"]'); if (od) od.textContent = t === 'zlecenie' ? 'Do godziny' : 'Od godziny';
