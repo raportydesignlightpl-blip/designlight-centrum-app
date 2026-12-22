@@ -1057,4 +1057,5 @@ addEventListener('resize',()=>{if(!$('podp').hidden&&podp.inp)podpPokaz(podp.inp
     catch(e){if(e.wyloguj)wyloguj(e.message);else{ $('ekran-log').hidden=true;$('ekran-app').hidden=false;status(e.message,'bl');petla=setTimeout(start,8000)}}
   }
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
+</body></html>
