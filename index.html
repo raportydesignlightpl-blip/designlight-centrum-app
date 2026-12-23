@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 21:45')) return;
+ if (!h || !v || !(v > '2026-12-23 22:05')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1116,7 +1116,7 @@ body:has(#okno-narzedzie:not([hidden])) #aktualizacja.wymagana{display:none!impo
 
 <script>
 /* okno programu na komputerze: przy starcie na cały ekran (potem można je zmniejszyć) */
-try { if (location.protocol === 'file:' && window.menubar && !menubar.visible) {
+try { if (!matchMedia('(display-mode: browser)').matches && Math.min(screen.width, screen.height) >= 600) {   /* także zainstalowana wersja internetowa na Macu; telefony pomijamy */   /* okno programu Edge/Chrome (--app); menubar.visible jest tam zawsze true */
  if (!sessionStorage.getItem('dl_okno')) { sessionStorage.setItem('dl_okno', '1'); if (outerWidth < screen.availWidth - 20 || outerHeight < screen.availHeight - 20) { moveTo(screen.availLeft || 0, screen.availTop || 0); resizeTo(screen.availWidth, screen.availHeight); } }
 } } catch(e) {}
 glowny: {
@@ -1182,7 +1182,7 @@ const ODBL = {};                 /* odblokowane narzędzia: id -> {skrot, bajty}
 
 /* ---------- aktualizacja aplikacji jednym kliknięciem (komputer) ----------
    Archiwum: aplikacja/wersja.json {wersja, skrot, zmiany} + aplikacja/centrum.html (bez klucza – wstawiamy go tutaj). */
-let NOWA_WERSJA = null;
+let NOWA_WERSJA = null, WWW_NOWA = false, WWW_SW = null;
 async function sprawdzAktualizacje(){
  if (WWW || !KLUCZ_ODCZYT) return;
  try {
@@ -1216,7 +1216,7 @@ async function aktualizujPoCichu(w){
  wlaczGdySpokoj();
 }
 function wlaczGdySpokoj(){
- if (!AKT_GOTOWA) return;
+ if (!AKT_GOTOWA && !WWW_NOWA) return;
  const b = $('#bramka'), logowanie = !b.hidden && ![...b.querySelectorAll('input')].some(x => x.value && x.type !== 'checkbox' && x.id !== 'b-email');
  const spokoj = document.hidden && Date.now() - AKT_RUCH > 30 * 60000 && $('#okno-narzedzie').hidden && ![...document.querySelectorAll('.tlo-okna')].some(x => !x.hidden);
  if (logowanie || spokoj) location.reload();
@@ -1629,7 +1629,7 @@ async function odswiezCentrum(btn){
  try { while (trwa) await new Promise(r => setTimeout(r, 300)); sprawdzono = 0; await aktualizuj(); }
  finally { btn.classList.remove('kreci'); btn.disabled = false; }
 }
-$('#odswiez').addEventListener('click', () => odswiezCentrum($('#odswiez')));
+$('#odswiez').addEventListener('click', async () => { await odswiezCentrum($('#odswiez')); await sprawdzAktualizacje(); await sprawdzWww(); if (AKT_GOTOWA && AKT_GOTOWA > WERSJA_APP || WWW_NOWA) location.reload(); });   /* kliknięte „Odśwież” od razu włącza pobraną nową wersję Centrum */
 $('#n-odswiez').addEventListener('click', async () => {
  const btn = $('#n-odswiez'), id = OTWARTE;
  if (navigator.onLine) await odswiezCentrum(btn);
@@ -1910,7 +1910,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 21:45';
+const WERSJA_APP = '2026-12-23 22:05';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -3841,7 +3841,10 @@ function stanPowiadomien(){
  const el = $('#u-przyp-stan'), b = $('#u-przyp-wlacz'); if (!el) return;
  $('#u-pow-wl').checked = powWlaczone(); $('.u-przyp').hidden = !powWlaczone();
  const brak = !('Notification' in window), p = brak ? 'brak' : Notification.permission;
- el.innerHTML = p === 'granted' ? '<b>Włączone.</b> Przypomnienia, zaproszenia, zadania i wiadomości z czatu wyskakują w prawym dolnym rogu ekranu Windows, także gdy Centrum jest zminimalizowane. Nic nie widać po „Wyślij próbne”? Sprawdź w Windows: Ustawienia → System → Powiadomienia → <b>Microsoft Edge</b> włączone, a tryb „Nie przeszkadzać” wyłączony.'
+ const mac = /Mac/.test(navigator.platform || '') && !(navigator.maxTouchPoints > 1);
+ el.innerHTML = mac && p === 'granted' ? '<b>Włączone.</b> Powiadomienia wyskakują w prawym górnym rogu ekranu, także gdy Centrum jest zminimalizowane. Nic nie widać po „Wyślij próbne”? Sprawdź: menu Apple → Ustawienia systemowe → Powiadomienia → przeglądarka lub Centrum DL włączone, a tryb „Nie przeszkadzać” wyłączony.'
+  : mac && p === 'denied' ? '<b>Zablokowane.</b> Teraz powiadomienia pokazują się tylko w okienku w Centrum. Żeby je odblokować, zezwól na powiadomienia dla Centrum w ustawieniach przeglądarki oraz w: menu Apple → Ustawienia systemowe → Powiadomienia. Potem otwórz Centrum ponownie.'
+  : p === 'granted' ? '<b>Włączone.</b> Przypomnienia, zaproszenia, zadania i wiadomości z czatu wyskakują w prawym dolnym rogu ekranu Windows, także gdy Centrum jest zminimalizowane. Nic nie widać po „Wyślij próbne”? Sprawdź w Windows: Ustawienia → System → Powiadomienia → <b>Microsoft Edge</b> włączone, a tryb „Nie przeszkadzać” wyłączony.'
   : p === 'denied' ? '<b>Zablokowane.</b> Teraz powiadomienia pokazują się tylko w okienku w Centrum. Żeby wyskakiwały w rogu ekranu Windows: w oknie Centrum kliknij <b>⋯</b> (prawy górny róg) → <b>Informacje o aplikacji / Uprawnienia witryny</b> → <b>Powiadomienia: Zezwalaj</b>, a potem uruchom Centrum ponownie.'
   : brak ? 'To urządzenie nie pozwala na powiadomienia systemowe z Centrum – przypomnienia pojawią się w okienku w Centrum, gdy jest otwarte.'
   : 'Wyłączone. Kliknij „Włącz powiadomienia”, żeby przypomnienia z kalendarza pojawiały się na pasku powiadomień.';
@@ -3890,7 +3893,16 @@ $('#not-szukaj').addEventListener('input', rysujNot);
 
 $('#b-syg').innerHTML = $('#sygnet').innerHTML;
 
-if (WWW && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* wersja internetowa (Mac, telefon): nową wersję pobiera sw.js w tle. Na ekranie logowania włącza się sama, po „Odśwież” od razu, w trakcie pracy – przy następnym otwarciu */
+async function sprawdzWww(){
+ if (!WWW_SW || !navigator.onLine) return;
+ try { await WWW_SW.update(); const n = WWW_SW.installing || WWW_SW.waiting; for (let i = 0; n && i < 100 && !WWW_NOWA && n.state !== 'redundant'; i++) await new Promise(r => setTimeout(r, 200)); } catch(e) { console.warn('aktualizacja WWW:', e.message); }
+}
+if (WWW && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+ let byl = !!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange', () => { if (byl) { WWW_NOWA = true; wlaczGdySpokoj(); } byl = true; });
+ navigator.serviceWorker.register('sw.js').then(r => { WWW_SW = r; setInterval(() => { if (navigator.onLine) r.update().catch(() => {}); }, 30 * 60000); }).catch(() => {});
+}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {}   /* pobrane narzędzia nie znikają z pamięci telefonu */
 
 (async () => {
