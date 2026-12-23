@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 22:05')) return;
+ if (!h || !v || !(v > '2026-12-23 22:25')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -698,10 +698,17 @@ html[data-motyw]:not(.ciemny) .pasek .szukaj-pasek{background:var(--tlo);border-
 body:has(#okno-narzedzie:not([hidden])) #aktualizacja.wymagana{display:none!important}
 #aktualizacja.wymagana{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400!important;margin:0;width:min(480px,calc(100vw - 32px));padding:26px 28px;border-radius:14px;background:var(--karta);color:var(--tekst);border:1px solid var(--linia);flex-direction:column;gap:18px;box-shadow:0 0 0 200vmax rgba(10,10,12,.62),0 30px 80px rgba(0,0,0,.4)}
 /* koniec motywów */
+#podglad{position:fixed;inset:0;z-index:300;background:var(--tlo);display:flex;flex-direction:column}#podglad iframe{flex:1;width:100%;border:0;min-height:0}
+#pg-pas{background:#FCEA0D;color:#1D1D20;display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;padding:6px 12px;font-size:14px}
+#pg-pas .wstecz{background:#1D1D20;color:#fff;border-color:#1D1D20;min-height:40px;padding:6px 14px 6px 8px;gap:4px}#pg-pas .wstecz svg{width:20px;height:20px}
+#pg-role{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#pg-role button,#pg-nowe{min-height:38px;padding:4px 9px;border:0;border-radius:8px;background:none;color:#1D1D20;font:inherit;cursor:pointer}#pg-role button:hover,#pg-nowe:hover{background:rgba(0,0,0,.1)}#pg-role [aria-pressed=true]{background:#1D1D20;color:#fff;font-weight:600}
+#pg-dzial{min-height:40px;border:1px solid #1D1D20;border-radius:8px;background:#fff;color:#1D1D20;font:inherit;padding:4px 8px}#pg-opis{flex:1;min-width:150px;font-size:13px}#pg-nowe{text-decoration:underline;text-underline-offset:3px}
+#podglad-otworz[hidden]{display:none!important}
 </style>
 <script src="narzedzia.js"></script>
 </head>
 <body>
+<div id="podglad" hidden><div id="pg-pas"><button class="btn wstecz" id="pg-wroc" type="button" title="Zakończ podgląd i wróć do Centrum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Zakończ podgląd</span></button><b>Patrzysz jako:</b><div id="pg-role" role="group" aria-label="Patrzysz jako"></div><span id="pg-opis">Dane próbne, nic nie trafia do ludzi</span><button type="button" id="pg-nowe">Wyczyść dane próbne</button></div><p id="pg-laduje" style="padding:24px;color:var(--cichy)">Otwieram podgląd…</p></div>
 <header class="pasek"><div class="pasek-in">
  <a class="logo" href="#" aria-label="DesignLight – Centrum narzędzi"><span id="sygnet"></span><span><b>Design</b><i>Light</i><small>Centrum narzędzi</small></span></a>
  <label class="szukaj szukaj-pasek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="szukaj" type="search" placeholder="Szukaj narzędzia, np. kalkulator, radar…" aria-label="Szukaj narzędzia"></label>
@@ -726,6 +733,7 @@ body:has(#okno-narzedzie:not([hidden])) #aktualizacja.wymagana{display:none!impo
  <div>
   <h1 id="witaj">Dzień dobry</h1>
   <p id="witaj-opis">Firmowe narzędzia DesignLight w jednym miejscu. Narzędzia z kłódką wymagają hasła.</p>
+  <button class="btn btn-z" id="podglad-otworz" type="button" title="Patrzysz jako: podgląd Centrum z konta pracownika, szefa, dyrektora…" style="margin-top:12px" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg><span class="t-dl">Patrzysz jako</span></button>
  </div>
  <div class="licznik" id="licznik"></div>
  <div class="matryca" id="matryca" aria-hidden="true"></div>
@@ -1254,6 +1262,7 @@ const znajdz = id => (MAN.narzedzia || []).find(n => n.id === id);
 
 /* ---------- pamięć na komputerze (IndexedDB) ---------- */
 const IDB = (() => {
+ if (window.DL_PODGLAD) { const M = new Map(); return {get: async k => M.get(k), set: async (k, v) => (M.set(k, v), true), del: async k => { M.delete(k); }, klucze: async () => [...M.keys()], zakres: async p => [...M].filter(([k]) => String(k).startsWith(p)).map(([, v]) => v)}; }   /* „Patrzysz jako”: tylko pamięć okna */
  let p = null;
  const otworz = () => p || (p = new Promise((ok, zle) => { try { const r = indexedDB.open('dl-centrum', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => zle(r.error); } catch(e) { zle(e); } }));
  const tx = async (tryb, f) => { const db = await otworz(); return new Promise((ok, zle) => { const t = db.transaction('kv', tryb); const r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = () => zle(t.error); t.onabort = () => zle(t.error); }); };
@@ -1470,6 +1479,126 @@ addEventListener('message', async e => {
   if (m.op === 'usun') { await rtdb('DELETE', m.sc); return odp({ok: true}); }
  } catch(x) { odp({blad: x.siec ? 'siec' : x.status === 401 || x.status === 403 ? 'dostep' : 'inny', info: x.message}); }
 });
+
+/* ---------- „Patrzysz jako” – podgląd Centrum z każdego rodzaju konta (tylko administrator) ----------
+   Osobna kopia Centrum w odciętej ramce (sandbox bez allow-same-origin): nie widzi konta, kluczy ani pamięci tego okna.
+   Zamiast Firebase i GitHuba rozmawia z bazą próbną niżej – trzymaną tylko w pamięci tego okna, wspólną dla wszystkich ról.
+   Dzięki temu można przejść cały obieg (pracownik → szef → …), a nic nie trafia do prawdziwej bazy i nie widać prywatnych danych ludzi. */
+const PG_ROLE = [['prac', 'Pracownik'], ['ksykula', 'Szef'], ['bpelc', 'Dyrektor – wschód'], ['lwasylewicz', 'Dyrektor – zachód'], ['ggrzybowski', 'Handlowiec – wschód'], ['llisowski', 'Handlowiec – zachód'], ['dgrabiec', 'Dawid (programy, KJ)']];
+const PG_DZIAL = {export: 'amazur', marketing: 'dkarpowicz', detal: 'mszpak', hurt: 'wsierotowicz', rozwoj: 'abascik', logistyka: 'pbol', montaz: 'pdzus', ksiegowosc: 'lstanco', jakosc: 'anowacki'};
+let PG = null, PG_HTML = '', PG_KTO = 'prac', PG_DZ = 'logistyka', PG_NR = 0;
+const pgCzas = () => { PG.t = Math.max(Date.now(), PG.t + 1); return new Date(PG.t).toISOString().replace('Z', '000Z'); };
+const pgSciezka = x => (x.match(/`[^`]*`|[^.]+/g) || []).map(y => y.replace(/`/g, ''));
+function pgPole(f, sc, v, usun){ const c = pgSciezka(sc); let o = f; for (const k of c.slice(0, -1)) { o[k] = o[k] && o[k].mapValue ? o[k] : {mapValue: {fields: {}}}; o = o[k].mapValue.fields = o[k].mapValue.fields || {}; } const k = c[c.length - 1]; if (usun) delete o[k]; else o[k] = v; }
+function pgCzytaj(f, sc){ let o = {mapValue: {fields: f}}; for (const k of pgSciezka(sc)) o = o && o.mapValue && (o.mapValue.fields || {})[k]; return o; }
+const pgKopia = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+function pgZapisz(sciezka, pola, maskaP, trans){
+ let f = pgKopia(PG.d[sciezka] || {}); if (!maskaP) f = pgKopia(pola || {}); else for (const m of maskaP) { const v = pgCzytaj(pola || {}, m); pgPole(f, m, v, v === undefined); }
+ for (const t of trans || []) {
+  if (t.appendMissingElements) { const s = pgCzytaj(f, t.fieldPath), l = s && s.arrayValue && s.arrayValue.values || []; for (const v of t.appendMissingElements.values) if (!l.some(x => JSON.stringify(x) === JSON.stringify(v))) l.push(v); pgPole(f, t.fieldPath, {arrayValue: {values: l}}); }
+  else pgPole(f, t.fieldPath, {timestampValue: pgCzas()});
+ }
+ PG.d[sciezka] = f; return f;
+}
+function pgPasuje(f, w){
+ if (!w) return true; if (w.compositeFilter) return w.compositeFilter.filters.every(x => pgPasuje(f, x));
+ const q = w.fieldFilter, v = pgCzytaj(f, q.field.fieldPath), a = Object.values(q.value)[0], b = v && Object.values(v)[0];
+ return q.op === 'ARRAY_CONTAINS' ? !!v && !!v.arrayValue && (v.arrayValue.values || []).some(x => Object.values(x)[0] === a) : q.op === 'GREATER_THAN' ? b > a : q.op === 'EQUAL' ? b === a : true;
+}
+function pgFirestore(m, sc, q, c, email){
+ const nazwa = p => FS_NAZWA + p, dok = p => ({name: nazwa(p), fields: pgKopia(PG.d[p])}), brak = {st: 404, d: {error: {code: 404, message: 'NOT_FOUND'}}};
+ if (m === 'POST' && sc === ':commit') { for (const w of c.writes) { if (w.delete) delete PG.d[w.delete.split('/documents')[1]]; else pgZapisz(w.update.name.split('/documents')[1], w.update.fields, w.updateMask && (w.updateMask.fieldPaths || []), w.updateTransforms); } return {d: {writeResults: c.writes.map(() => ({}))}}; }
+ if (m === 'POST' && sc.endsWith(':runQuery')) {
+  const z = c.structuredQuery, pre = sc.slice(0, -9) + '/' + z.from[0].collectionId + '/', zap = p => (PG.d[p].zapisano || {}).timestampValue || '';
+  const l = Object.keys(PG.d).filter(p => p.startsWith(pre) && !p.slice(pre.length).includes('/') && pgPasuje(PG.d[p], z.where)).sort((a, b) => zap(a) < zap(b) ? -1 : 1).slice(0, z.limit || 1e6);
+  return {d: l.length ? l.map(p => ({document: dok(p), readTime: pgCzas()})) : [{readTime: pgCzas()}]};
+ }
+ if (sc === '/admin/github') return {st: 403, d: {error: {code: 403, message: 'PERMISSION_DENIED'}}};
+ if (m === 'PATCH') { pgZapisz(sc, c.fields, q.getAll('updateMask.fieldPaths')); return {d: dok(sc)}; }
+ if (m === 'DELETE') { delete PG.d[sc]; return {d: {}}; }
+ if (sc.split('/').length % 2 === 1) return PG.d[sc] ? {d: dok(sc)} : brak;
+ return {d: {documents: Object.keys(PG.d).filter(p => p.startsWith(sc + '/') && !p.slice(sc.length + 1).includes('/')).map(dok)}};
+}
+const pgWez = sc => { let o = PG.r; for (const k of sc.split('/').filter(Boolean)) o = o && typeof o === 'object' ? o[k] : null; return o === undefined ? null : o; };
+const pgSv = v => v && typeof v === 'object' ? v['.sv'] === 'timestamp' ? (PG.t = Math.max(Date.now(), PG.t + 1)) : Array.isArray(v) ? v.map(pgSv) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, pgSv(x)])) : v;
+function pgUstaw(sc, v){ const c = sc.split('/').filter(Boolean); let o = PG.r; for (const k of c.slice(0, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}; if (v === null) delete o[c[c.length - 1]]; else o[c[c.length - 1]] = v; }
+function pgZapytanie(v, q){ const n = +(q.get('limitToLast') || 0); return n && v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().slice(-n).map(k => [k, v[k]])) : v; }
+function pgBaza(m, sc, q, c){
+ if (m === 'GET') return {d: pgKopia(pgZapytanie(pgWez(sc), q))};
+ if (m === 'PATCH') for (const [k, v] of Object.entries(pgSv(c))) pgUstaw(sc + '/' + k, v); else pgUstaw(sc, m === 'DELETE' ? null : pgSv(c));
+ setTimeout(pgStrumienie, 0); return {d: m === 'DELETE' ? null : pgKopia(pgWez(sc))};
+}
+function pgStrumienie(){ if (!PG) return; for (const s of PG.s.values()) { const t = JSON.stringify(pgZapytanie(pgWez(s.sc), s.q)); if (t !== s.byl) { s.byl = t; pgWyslij({nr: s.nr, ev: 'event: put\ndata: ' + JSON.stringify({path: '/', data: JSON.parse(t)}) + '\n\n'}); } } }
+const pgWyslij = x => { const r = $('#pg-ramka'), w = r && r.contentWindow; if (w) w.postMessage(Object.assign({type: 'dl-podglad-wynik', ses: PG_NR}, x), '*'); };
+async function pgZadanie(m){
+ const u = new URL(m.url), sc = decodeURIComponent(u.pathname), c = m.body ? /^[[{]/.test(m.body) || m.body === 'null' ? JSON.parse(m.body) : m.body : null;
+ if (u.host === 'securetoken.googleapis.com') return {d: {id_token: 'podglad', refresh_token: 'podglad', user_id: m.uid, expires_in: '3600'}};
+ if (u.host === 'identitytoolkit.googleapis.com') return sc.endsWith(':update') ? {d: {localId: m.uid, idToken: 'podglad', refreshToken: 'podglad', expiresIn: '3600'}} : {st: 400, d: {error: {code: 400, message: 'PODGLAD'}}};
+ if (u.host === 'firestore.googleapis.com') return pgFirestore(m.met, sc.split('/documents')[1], u.searchParams, c, m.email);
+ if (u.origin === FB.rtdb) return pgBaza(m.met, sc.replace(/\.json$/, '').slice(1), u.searchParams, c);
+ if (u.host === 'api.github.com' && m.met === 'GET') {   /* tylko lista i pliki narzędzi, z pamięci tego okna – klucz zostaje tutaj */
+  const p = sc.split('/contents/')[1] || ''; if (p === 'narzedzia.json') return {t: JSON.stringify(Object.assign({}, MAN, {komunikat: null}))};
+  const n = (MAN.narzedzia || []).find(x => x.plik && x.plik === p); if (n) return {t: await tekstNarzedzia(n)};
+  return {st: 404, d: {message: 'Not Found'}};
+ }
+ return {st: 403, d: {error: {code: 403, message: 'PODGLAD'}}};
+}
+addEventListener('message', async e => {
+ const m = e.data; if (!m || m.type !== 'dl-podglad' || !PG || $('#podglad').hidden || !$('#pg-ramka') || e.source !== $('#pg-ramka').contentWindow || m.ses !== PG_NR || !KONTO || !KONTO.admin) return;
+ if (m.op === 'strumien') { const u = new URL(m.url); PG.s.set(m.nr, {nr: m.nr, sc: decodeURIComponent(u.pathname).replace(/\.json$/, '').slice(1), q: u.searchParams, byl: ''}); pgStrumienie(); return; }
+ if (m.op === 'stop') { PG.s.delete(m.nr); return; }
+ if (m.met !== 'GET' && !/obecni/.test(m.body || '')) PG.ost = Date.now();
+ let w; try { w = await pgZadanie(m); } catch(x) { w = {st: 500, d: {error: {message: x.message}}}; }
+ pgWyslij({nr: m.nr, st: w.st || 200, t: w.t !== undefined ? w.t : JSON.stringify(w.d === undefined ? null : w.d)});
+});
+/* wstawiane na początek kopii: pamięć tylko na czas okna, a każde połączenie idzie do bazy próbnej w oknie administratora */
+const pgWstawka = d => '<script>(' + (d => {
+ window.DL_PODGLAD = {uid: d.uid, email: d.email, imie: d.imie}; window.DL_BAZA = {manifest: d.man};
+ const pamiec = o => { const M = new Map(Object.entries(o)); return {getItem: k => M.has(String(k)) ? M.get(String(k)) : null, setItem: (k, v) => { M.set(String(k), String(v)); }, removeItem: k => { M.delete(String(k)); }, clear: () => M.clear(), key: i => [...M.keys()][i] || null, get length(){ return M.size; }}; };
+ Object.defineProperty(window, 'localStorage', {value: pamiec(d.pam), configurable: true}); Object.defineProperty(window, 'sessionStorage', {value: pamiec({dl_okno: '1'}), configurable: true});
+ const cz = {}; let nr = 0; const gora = window.parent;
+ addEventListener('message', e => { const m = e.data; if (e.source !== gora || !m || m.type !== 'dl-podglad-wynik' || m.ses !== d.ses) return; if (m.koniec) { window.dispatchEvent(new Event('online')); return; } if (!cz[m.nr]) return; e.stopImmediatePropagation(); cz[m.nr](m); });
+ window.fetch = (u, o) => new Promise((ok, zle) => {
+  o = o || {}; const n = ++nr, h = new Headers(o.headers || {}), w = {type: 'dl-podglad', ses: d.ses, nr: n, url: String(u), met: o.method || 'GET', body: o.body == null ? '' : String(o.body), uid: d.uid, email: d.email};
+  if ((h.get('Accept') || '').includes('event-stream')) {
+   const st = new ReadableStream({start(c){ const k = new TextEncoder(); cz[n] = m => { try { c.enqueue(k.encode(m.ev)); } catch(e) {} }; const stop = () => { delete cz[n]; gora.postMessage(Object.assign({}, w, {op: 'stop'}), '*'); try { c.error(new DOMException('stop', 'AbortError')); } catch(e) {} }; if (o.signal) o.signal.addEventListener('abort', stop); }});
+   gora.postMessage(Object.assign(w, {op: 'strumien'}), '*'); ok(new Response(st, {status: 200, headers: {'Content-Type': 'text/event-stream'}})); return;
+  }
+  cz[n] = m => { delete cz[n]; ok(new Response(m.t, {status: m.st, headers: {'Content-Type': 'application/json'}})); }; gora.postMessage(w, '*');
+ });
+}).toString() + ')(' + JSON.stringify(d).replace(/</g, '\\u003c') + ')</' + 'script>';
+function pgNowa(){
+ PG = {d: {}, r: {}, s: new Map(), t: Date.now()};
+ for (const e of new Set(DZIALY.flatMap(d => d.os))) PG.d['/osoby/' + pgUid(e)] = doFs({email: e, imie: imieLubLogin(e)});
+}
+const pgUid = e => 'p-' + e.split('@')[0];
+function pgPasek(){
+ $('#pg-role').innerHTML = PG_ROLE.map(([k, n]) => '<button type="button" data-pg="' + k + '" aria-pressed="' + (k === PG_KTO) + '">' + esc(n) + '</button>' + (k === 'prac' && PG_KTO === 'prac' ? '<select id="pg-dzial" aria-label="Dział pracownika">' + Object.keys(PG_DZIAL).map(d => '<option value="' + d + '"' + (d === PG_DZ ? ' selected' : '') + '>' + esc(dzial(d).n) + '</option>').join('') + '</select>' : '')).join('');
+}
+/* przed zmianą roli ostatnia akcja musi zdążyć się zapisać w bazie próbnej */
+async function pgDokoncz(){
+ if ($('#podglad').hidden || !$('#pg-ramka') || !$('#pg-laduje').hidden) return;
+ $('#pg-pas').style.pointerEvents = 'none'; pgWyslij({nr: 0, koniec: 1}); const od = Date.now(); PG.ost = od;
+ try { while (Date.now() - od < 5000 && (Date.now() - od < 900 || Date.now() - PG.ost < 500)) await czekajMs(60); } finally { $('#pg-pas').style.pointerEvents = ''; }
+}
+async function pgPokaz(){
+ const login = PG_KTO === 'prac' ? PG_DZIAL[PG_DZ] : PG_KTO, email = login + FIRMA, nr = ++PG_NR, h = document.documentElement, r = document.createElement('iframe'); PG.s.clear(); pgPasek(); if ($('#pg-ramka')) $('#pg-ramka').remove(); $('#pg-laduje').hidden = false;
+ try {
+  if (!PG_HTML) PG_HTML = WWW ? await (await fetch('index.html')).text() : await pobierzTekst('aplikacja/centrum.html', GALAZ, KLUCZ_ODCZYT, 60000);
+  if (nr !== PG_NR) return;
+  const d = {ses: nr, uid: pgUid(email), email, imie: imieLubLogin(email), man: Object.assign({}, MAN, {komunikat: null}), pam: {dl_wyglad: h.dataset.motyw, dl_motyw: h.classList.contains('ciemny') ? 'ciemny' : 'jasny', dl_centrum_klucz: 'podglad', dl_autostart_info: '1'}};
+  r.id = 'pg-ramka'; r.title = 'Podgląd Centrum'; r.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-downloads allow-popups');   /* bez allow-same-origin: kopia nie ma dostępu do niczego z tego okna */
+  r.addEventListener('load', () => { $('#pg-laduje').hidden = true; });
+  const i = PG_HTML.indexOf('<head>') + 6; r.srcdoc = PG_HTML.slice(0, i) + pgWstawka(d) + PG_HTML.slice(i).replace('__KLUCZ_' + 'ODCZYT__', 'podglad').replace('<script src="narzedzia.js"></' + 'script>', ''); $('#podglad').appendChild(r);
+ } catch(e) { if (nr === PG_NR) { zamknijPodglad(); dymek('Podgląd potrzebuje internetu. Spróbuj ponownie.'); console.warn('podgląd:', e.message); } }
+}
+function otworzPodglad(){ if (!KONTO || !KONTO.admin || !ODBLOKOWANE) return; zamknijOkna(); zamknijOrg(); if (!PG) pgNowa(); $('#podglad').hidden = false; pgPokaz(); }
+function zamknijPodglad(){ $('#podglad').hidden = true; PG_NR++; if ($('#pg-ramka')) $('#pg-ramka').remove(); if (PG) PG.s.clear(); }
+function rysujPodgladBtn(){ $('#podglad-otworz').hidden = !(KONTO && KONTO.admin && ODBLOKOWANE) || !!window.DL_PODGLAD; if (!KONTO || !KONTO.admin) { if (!$('#podglad').hidden) zamknijPodglad(); PG = null; } }
+$('#podglad-otworz').addEventListener('click', otworzPodglad); $('#pg-wroc').addEventListener('click', () => pgDokoncz().then(zamknijPodglad));
+$('#pg-nowe').addEventListener('click', () => { pgNowa(); pgPokaz(); });
+$('#pg-role').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b && b.dataset.pg !== PG_KTO) pgDokoncz().then(() => { PG_KTO = b.dataset.pg; pgPokaz(); }); });
+$('#pg-role').addEventListener('change', e => { if (e.target.id === 'pg-dzial') { const v = e.target.value; pgDokoncz().then(() => { PG_DZ = v; pgPokaz(); }); } });
 
 /* ---------- otwieranie narzędzi ---------- */
 function otworz(n){
@@ -1910,7 +2039,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 22:05';
+const WERSJA_APP = '2026-12-23 22:25';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -2123,6 +2252,7 @@ function wylogujKonto(kom){
  zamknijOkna(); zamknijOrg(); pokazJa(); bZakl = 'mam'; bramka('logowanie', kom);
 }
 async function startKonta(){
+ if (window.DL_PODGLAD) { KONTO = Object.assign({odswiez: 'podglad', zgloszone: true, pinSol: '00', pinSkrot: 'x', pinWyslany: true}, DL_PODGLAD); await odblokuj(); return; }
  KONTO = wczytajKonto();
  if (!KONTO) { const k = await IDB.get('konto'); if (k && k.uid && k.odswiez) { KONTO = k; zapiszKonto(); } }   /* zapasowa kopia */
  if (!KONTO) { bZakl = 'mam'; bramka('logowanie'); }
@@ -2130,6 +2260,7 @@ async function startKonta(){
  else bramka('pin');
 }
 function pokazJa(){
+ rysujPodgladBtn();
  const j = $('#ja'); j.hidden = !KONTO || !ODBLOKOWANE; if (typeof rysuj === 'function' && j.hidden === false) rysuj(); $('#org-otworz').hidden = j.hidden;
  if (KONTO) { $('#ja-imie').textContent = (KONTO.imie || KONTO.email).split(' ')[0]; $('#ja-lit').textContent = (KONTO.imie || KONTO.email).trim().charAt(0).toUpperCase(); }
 }
@@ -2156,7 +2287,7 @@ async function czyAdmin(){   /* administrator może dodawać wydarzenia firmowe 
  if (!KONTO || !navigator.onLine) return;
  const by = !!KONTO.admin;
  try { await fs('GET', '/admin/github'); KONTO.admin = true; } catch(e) { if (e.status === 403 || e.status === 404) KONTO.admin = e.status === 404; else return; }
- zapiszKonto(); if (!!KONTO.admin !== by) { rysujOrg(); planujSync(500); }
+ zapiszKonto(); rysujPodgladBtn(); if (!!KONTO.admin !== by) { rysujOrg(); planujSync(500); }
 }
 async function zglosOsobe(){   /* katalog osób do zapraszania na spotkania: imię + e-mail */
  if (!KONTO || !navigator.onLine || KONTO.osobaWyslana === KONTO.imie) return;
