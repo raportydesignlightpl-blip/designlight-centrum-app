@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 22:25')) return;
+ if (!h || !v || !(v > '2026-12-23 22:50')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1469,6 +1469,7 @@ addEventListener('message', async e => {
  if (!KONTO || !ODBLOKOWANE) return odp({blad: 'konto'});
  try {
   if (m.op === 'start') {
+   e.source.postMessage({type: 'dl-obieg-jest'}, '*');   /* od razu: ta wersja Centrum zna narzędzie, dalej tylko czekamy na bazę */
    await rtdb('GET', 'obieg/n'); if (KONTO.admin === undefined) await czyAdmin();
    obiegKoniec(); OB_S = strumien('obieg', '', (ev, d) => { if ($('#n-ramka').contentWindow === okno && OTWARTE === 'obieg-zadan') okno.postMessage({type: 'dl-obieg-ev', ev, d}, '*'); });
    return odp({ok: true, w: {email: KONTO.email, imie: KONTO.imie || '', admin: !!KONTO.admin, szef: ZES_NADZOR.includes(KONTO.email)}});
@@ -2039,7 +2040,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 22:25';
+const WERSJA_APP = '2026-12-23 22:50';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -3610,12 +3611,13 @@ const odKlucza = k => String(k).replace(/,/g, '.');
 const czekajMs = ms => new Promise(ok => setTimeout(ok, ms));
 let CZ_UKR = {}, CZ_MENU = null, CZ_EDYT = null;   /* ukryte „dla mnie” w otwartej rozmowie, otwarte menu dymka, edytowana wiadomość */
 let CZ_ZAK = 'rozm', CZ_SKR = {}, CZ_ZNANE = {}, CZ_OTW = null, CZ_WIAD = {}, CZ_CZL = null, CZ_NOWA = null, CZ_S_SKR = null, CZ_S_W = null, CZ_WYBR = new Set(), CZ_ZAPIS = 0;
-async function rtdb(metoda, sciezka, cialo){
- const t = await token(); let r;
- try { r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t), {method: metoda, headers: cialo ? {'Content-Type': 'application/json'} : {}, body: cialo ? JSON.stringify(cialo) : undefined}); }
- catch(e) { const x = new Error('siec'); x.siec = true; throw x; }
- const d = await r.json().catch(() => null);
- if (!r.ok) { if (r.status === 401) TOK = null; const x = new Error((d && (d.error && d.error.message || d.error)) || 'HTTP ' + r.status); x.status = r.status; throw x; }
+async function rtdb(metoda, sciezka, cialo, zapytanie, ponownie){
+ const t = await token(); let r; const tr = cialo ? JSON.stringify(cialo) : '', ac = new AbortController(), st = setTimeout(() => ac.abort(), tr.length > 200000 || /pliki\//.test(sciezka) ? 170000 : 15000);   /* bez limitu zapytanie mogło wisieć bez końca */
+ try { r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t) + (zapytanie ? '&' + zapytanie : ''), {method: metoda, headers: cialo ? {'Content-Type': 'application/json'} : {}, body: cialo ? tr : undefined, signal: ac.signal}); }
+ catch(e) { clearTimeout(st); const x = new Error('siec'); x.siec = true; throw x; }
+ const d = await r.json().catch(() => null); clearTimeout(st);
+ if (!r.ok) { if (r.status === 401) { if (TOK === t) TOK = null; if (!ponownie && metoda === 'GET') return rtdb(metoda, sciezka, cialo, zapytanie, true); }   /* wygasłe logowanie: raz jeszcze z nowym */
+  const x = new Error((d && (d.error && d.error.message || d.error)) || 'HTTP ' + r.status); x.status = r.status; throw x; }
  return d;
 }
 function zastosuj(drzewo, ev, d){
@@ -3632,16 +3634,33 @@ function zastosuj(drzewo, ev, d){
  return drzewo;
 }
 /* strumień zdarzeń Realtime Database (fetch + text/event-stream) – sam się wznawia po zerwaniu i po wygaśnięciu tokenu */
+/* Przeglądarka pozwala na 6 stałych połączeń z bazą – łącznie dla WSZYSTKICH okien i kart Centrum. Stałe strumienie biorą najwyżej 4 miejsca
+   (blokady wspólne dla okien), reszta zostaje na zwykłe zapisy i odczyty. Kto nie dostał miejsca, pyta bazę co kilka sekund. */
+async function miejsceStrumienia(){
+ if (!navigator.locks || window.DL_PODGLAD) return () => {};
+ for (let i = 1; i <= 4; i++) {
+  const zw = await new Promise(ok => { try { navigator.locks.request('dl-strumien-' + i, {ifAvailable: true}, l => l ? new Promise(z => ok(z)) : (ok(null), undefined)).catch(() => ok(undefined)); } catch(e) { ok(undefined); } });
+  if (zw) return zw; if (zw === undefined) return () => {};
+ }
+ return null;
+}
 function strumien(sciezka, zapytanie, zdarzenie){
  const c = {stop: false, ab: null};
  (async () => {
-  let przerwa = 1000;
+  let przerwa = 1000, ost = null;
   while (!c.stop) {
    if (!navigator.onLine || !KONTO) { await czekajMs(3000); continue; }
+   const zwolnij = await miejsceStrumienia(); if (c.stop) { if (zwolnij) zwolnij(); break; }
+   if (!zwolnij) {
+    try { const d = await rtdb('GET', sciezka, undefined, zapytanie), j = JSON.stringify(d); if (!c.stop && j !== ost) { ost = j; zdarzenie('put', {path: '/', data: d}); } } catch(e) { console.warn('czat (' + sciezka + '):', e.message); }
+    for (let i = 0; i < (document.hidden ? 40 : 8) && !c.stop; i++) await czekajMs(500); continue;
+   }
+   ost = null;
    try {
     const t = await token(); c.ab = new AbortController();
     const r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t) + (zapytanie ? '&' + zapytanie : ''), {headers: {Accept: 'text/event-stream'}, signal: c.ab.signal, cache: 'no-store'});
     if (r.status === 401) TOK = null;
+    if (c.stop) { c.ab.abort(); break; }   /* zamknięty w trakcie łączenia: nie zostawiamy wiszącego połączenia */
     if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
     const rd = r.body.getReader(), dek = new TextDecoder(); let buf = '';
     while (!c.stop) {
@@ -3656,6 +3675,7 @@ function strumien(sciezka, zapytanie, zdarzenie){
      }
     }
    } catch(e) { if (c.stop) break; if (e.name !== 'AbortError') { console.warn('czat (' + sciezka + '):', e.message); przerwa = Math.min(przerwa * 2, 30000); } }
+   finally { zwolnij(); }
    if (!c.stop) await czekajMs(przerwa);
   }
  })();
