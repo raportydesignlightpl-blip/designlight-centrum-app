@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 20:49')) return;
+ if (!h || !v || !(v > '2026-12-23 21:28')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -848,7 +848,7 @@ body:has(#okno-narzedzie:not([hidden])) #aktualizacja.wymagana{display:none!impo
  <div class="sekcja">Wygląd</div>
  <div class="mot-lista" id="u-motywy" role="group" aria-label="Motyw"><button type="button" class="mot" data-mot="grawer" aria-pressed="false"><span class="mot-wzor" data-w="grawer"></span>Grawer</button><button type="button" class="mot" data-mot="linia" aria-pressed="false"><span class="mot-wzor" data-w="linia"></span>Linia światła</button><button type="button" class="mot" data-mot="stozek" aria-pressed="false"><span class="mot-wzor" data-w="stozek"></span>Stożek światła</button></div>
  <div class="mot-tryb" id="u-tryb" role="group" aria-label="Tryb"><button type="button" class="btn btn-j" data-tryb="jasny">Jasny</button><button type="button" class="btn btn-j" data-tryb="ciemny">Ciemny</button></div>
- <p class="pod" style="font-size:13px">Twój wybór na tym urządzeniu. Inni widzą swój.</p>
+ <p class="pod" style="font-size:13px">Twój domyślny wygląd. Zapisuje się na Twoim koncie, więc masz go na każdym komputerze i telefonie. Inni mają swój.</p>
  <div class="sekcja">Powiadomienia</div>
  <label class="przelacznik"><input type="checkbox" id="u-pow-wl" checked><span><b>Pokazuj powiadomienia</b><br><span style="color:var(--cichy);font-size:13px">Przypomnienia z kalendarza, zaproszenia i zmiany w spotkaniach na pasku powiadomień i w okienku Centrum. Wyłączone – trafiają tylko do listy pod dzwonkiem.</span></span></label>
  <div class="u-przyp"><p id="u-przyp-stan"></p><div class="u-rzad"><button type="button" class="btn btn-z" id="u-przyp-wlacz">Włącz powiadomienia</button><button type="button" class="btn btn-j" id="u-przyp-test">Wyślij próbne</button></div></div>
@@ -1443,11 +1443,16 @@ addEventListener('message', async e => {
 /* ---------- „Obieg zadań”: wspólne dane w Realtime Database ----------
    Narzędzie w ramce nie dostaje hasła ani tokenu – prosi Centrum wiadomością „dl-obieg”, a Centrum zapisuje w imieniu zalogowanej osoby.
    Tylko ścieżki obieg/… i obiegpliki/…; kto co może, pilnują reguły bazy. „dl-zamknij” = przycisk „Wróć do Centrum” w narzędziu. */
-let OB_S = null;
+let OB_S = null, OB_WYJ = 0;
+function wyjdzZNarzedzia(){   /* „Centrum” / Esc: wspólna tablica najpierw dokańcza zapis */
+ if (OTWARTE !== 'obieg-zadan' || !OB_S) return zamknijNarzedzie();
+ clearTimeout(OB_WYJ); OB_WYJ = setTimeout(zamknijNarzedzie, 1500); try { $('#n-ramka').contentWindow.postMessage({type: 'dl-wyjdz'}, '*'); } catch(e) { zamknijNarzedzie(); }
+}
 function obiegKoniec(){ if (OB_S) { OB_S.zamknij(); OB_S = null; } }
 addEventListener('message', async e => {
  const m = e.data, okno = $('#n-ramka').contentWindow;
  if (!m || !OTWARTE || e.source !== okno) return;
+ if (m.type === 'dl-wyjdz-ok') { clearTimeout(OB_WYJ); return; }   /* narzędzie kończy zapis i samo da znać „dl-zamknij” */
  if (m.type === 'dl-zamknij') { zamknijNarzedzie(); return; }
  if (m.type !== 'dl-obieg' || OTWARTE !== 'obieg-zadan') return;
  const odp = x => { try { e.source.postMessage(Object.assign({type: 'dl-obieg-wynik', nr: m.nr}, x), '*'); } catch(_) {} };
@@ -1480,7 +1485,7 @@ async function bajty(n){
  if (ODBL[n.id] && ODBL[n.id].skrot === n.skrot) return ODBL[n.id].bajty;
  return rozpakuj(await tekstNarzedzia(n));
 }
-function zamknijNarzedzie(){ setTimeout(obiegKoniec, 0); $('#okno-narzedzie').hidden = true; $('#n-ramka').src = 'about:blank'; if (BLOBURL) { URL.revokeObjectURL(BLOBURL); BLOBURL = null; } }
+function zamknijNarzedzie(){ clearTimeout(OB_WYJ); setTimeout(obiegKoniec, 0); $('#okno-narzedzie').hidden = true; $('#n-ramka').src = 'about:blank'; if (BLOBURL) { URL.revokeObjectURL(BLOBURL); BLOBURL = null; } }
 async function pokaz(n){
  OTWARTE = n.id; zapamietaj(n.id); rysuj();
  $('#n-tytul').textContent = n.nazwa; $('#n-osobne').hidden = true;
@@ -1862,7 +1867,7 @@ $('#e-usun').addEventListener('click', async () => {
 /* ---------- zdarzenia ---------- */
 document.addEventListener('click', e => {
  if (e.target.closest('[data-zamknij]')) { zamknijOkna(); return; }
- if (e.target.closest('[data-zamknij-narz]')) { zamknijNarzedzie(); return; }
+ if (e.target.closest('[data-zamknij-narz]')) { wyjdzZNarzedzia(); return; }
  if (e.target.closest('[data-zamknij-nowosci]')) { $('#nowosci').hidden = true; return; }
  const w = e.target.closest('#e-ikony button,#e-kolory button'); if (w) { w.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === w)); return; }
  if (e.target.closest('#dodaj')) { oknoEdycji(null); return; }
@@ -1871,7 +1876,7 @@ document.addEventListener('click', e => {
  if (e.target.classList.contains('tlo-okna') && !e.target.classList.contains('staly')) zamknijOkna();
 });
 document.addEventListener('keydown', e => {
- if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk', '#okno-zes'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) zamknijNarzedzie(); else if (!$('#org').hidden) wsteczOrg(); }
+ if (e.key === 'Escape') { const okna = ['#okno-haslo', '#okno-adm', '#okno-edycja', '#okno-pow', '#okno-ust', '#okno-uz', '#okno-wpis', '#okno-not', '#okno-cyk', '#okno-zes'].some(s => !$(s).hidden); if (okna) zamknijOkna(); else if (!$('#okno-narzedzie').hidden) wyjdzZNarzedzia(); else if (!$('#org').hidden) wsteczOrg(); }
  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.kafel[data-narz]')) { e.preventDefault(); e.target.click(); }
 });
 $('#szukaj').addEventListener('input', rysuj);
@@ -1903,7 +1908,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 20:49';
+const WERSJA_APP = '2026-12-23 21:28';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -1944,6 +1949,7 @@ async function zglosUzytkownika(){
   const d = await fs('PATCH', '/uzytkownicy/' + KONTO.uid + '?' + maska(pola), {fields: doFs(pola)});
   if (zFs(d.fields).zablokowany) { wylogujKonto('To konto zostało zablokowane przez administratora.'); return; }
   if (!KONTO.zgloszone) { KONTO.zgloszone = true; zapiszKonto(); }
+  if (KONTO.wygladDoWyslania) await wyslijWyglad(); else wygladZKonta(zFs(d.fields).wyglad);
  } catch(e) { console.warn('konto:', e.message); }
 }
 
@@ -2409,7 +2415,7 @@ async function synchronizuj(){
  if (!navigator.onLine) { SYNC_STAN = 'offline'; stanSync(); return; }
  SYNC_TRWA = true; const uid = KONTO.uid; let zmiany = 0; SYNC_STAN = 'trwa'; stanSync();
  try {
-  await wyslijPin(); await wyslijImie();
+  await wyslijPin(); await wyslijImie(); await wyslijWyglad();
   const brudne = [...WPISY.values()].filter(w => w.brudny);
   for (let i = 0; i < brudne.length; i += 400) {
    const paczka = brudne.slice(i, i + 400).map(w => Object.assign({}, w));
@@ -3319,15 +3325,35 @@ $('#motyw').addEventListener('click', () => {
  $('#motyw').title = c ? 'Tryb jasny' : 'Tryb ciemny';
 });
 $('#motyw').title = document.documentElement.classList.contains('ciemny') ? 'Tryb jasny' : 'Tryb ciemny';
-/* wygląd: motyw (Grawer / Linia światła / Stożek światła) i tryb jasny/ciemny – wybór w Ustawieniach, pamiętany na tym urządzeniu */
+/* wygląd: motyw (Grawer / Linia światła / Stożek światła) i tryb jasny/ciemny – wybór w Ustawieniach, zapisany na koncie (uzytkownicy/{uid}.wyglad) i na tym urządzeniu */
 function odswiezWyglad(){
  const h = document.documentElement, c = h.classList.contains('ciemny');
  document.querySelectorAll('#u-motywy .mot').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mot === h.dataset.motyw)));
  document.querySelectorAll('#u-tryb button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.tryb === 'ciemny') === c)));
 }
-$('#u-motywy').addEventListener('click', e => { const b = e.target.closest('.mot'); if (!b) return; document.documentElement.dataset.motyw = b.dataset.mot; pam.zapisz('dl_wyglad', b.dataset.mot); odswiezWyglad(); });
+$('#u-motywy').addEventListener('click', e => { const b = e.target.closest('.mot'); if (!b) return; document.documentElement.dataset.motyw = b.dataset.mot; pam.zapisz('dl_wyglad', b.dataset.mot); odswiezWyglad(); wybranoWyglad(); });
 $('#u-tryb').addEventListener('click', e => { const b = e.target.closest('button'); if (b && (b.dataset.tryb === 'ciemny') !== document.documentElement.classList.contains('ciemny')) $('#motyw').click(); });
-$('#motyw').addEventListener('click', odswiezWyglad); odswiezWyglad();
+$('#motyw').addEventListener('click', () => { odswiezWyglad(); wybranoWyglad(); }); odswiezWyglad();
+function wybranoWyglad(){   /* każdy ma swój wygląd: zapis na jego koncie */
+ if (!KONTO) return;
+ KONTO.wygladDoWyslania = true; zapiszKonto(); pam.zapisz('dl_wyglad_kto', KONTO.uid); clearTimeout(wybranoWyglad.t); wybranoWyglad.t = setTimeout(wyslijWyglad, 600);
+}
+async function wyslijWyglad(){
+ if (!KONTO || !KONTO.wygladDoWyslania || !navigator.onLine) return;
+ const h = document.documentElement, uid = KONTO.uid, w = h.dataset.motyw + '|' + (h.classList.contains('ciemny') ? 'ciemny' : 'jasny');
+ try {
+  const pola = {email: KONTO.email, wyglad: w}; await fs('PATCH', '/uzytkownicy/' + uid + '?' + maska(pola), {fields: doFs(pola)});
+  if (KONTO && KONTO.uid === uid && w === h.dataset.motyw + '|' + (h.classList.contains('ciemny') ? 'ciemny' : 'jasny')) { KONTO.wygladDoWyslania = false; zapiszKonto(); }
+ } catch(e) { console.warn('wygląd:', e.message); }
+}
+function wygladZKonta(w){
+ let kto = null; try { kto = localStorage.getItem('dl_wyglad_kto'); } catch(e) {}
+ if (!w) { if (!kto || kto === KONTO.uid) return; w = 'grawer|ciemny'; }   /* na tym komputerze wybierał ktoś inny – ta osoba dostaje wygląd domyślny */
+ const [m, t] = String(w).split('|'); if (!['grawer', 'linia', 'stozek'].includes(m)) return;
+ document.documentElement.dataset.motyw = m; document.documentElement.classList.toggle('ciemny', t !== 'jasny');
+ pam.zapisz('dl_wyglad', m); pam.zapisz('dl_motyw', t === 'jasny' ? 'jasny' : 'ciemny'); pam.zapisz('dl_wyglad_kto', KONTO.uid);
+ $('#motyw').title = t === 'jasny' ? 'Tryb ciemny' : 'Tryb jasny'; odswiezWyglad();
+}
 
 
 /* ---------- czat (Firebase Realtime Database, REST + strumień zdarzeń) ----------

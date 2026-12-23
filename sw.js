@@ -2,7 +2,7 @@
    Okno NIGDY nie jest otwierane wprost z sieci: przekierowanie, nieaktualne ciasteczka czy strona blokady nie mają jak
    wywołać błędu „zbyt wiele przekierowań / usuń pliki cookie” (ERR_TOO_MANY_REDIRECTS). Nie zmieniać na „najpierw sieć”.
    Nowa wersja: inna treść sw.js → pobranie i sprawdzenie kompletu w tle → działa od następnego otwarcia. */
-const W = 'dl-centrum-3e04d3c2f3ab', P = ["index.html", "narzedzia.js", "manifest.webmanifest", "apple-touch-icon.png", "ikona.png", "ikona-192.png", "ikona-512.png", "ewidencja/index.html", "ewidencja/manifest.webmanifest", "ewidencja/apple-touch-icon.png", "ewidencja/ikona.png", "ewidencja/ikona-192.png", "ewidencja/ikona-512.png"];
+const W = 'dl-centrum-289657d73b4d', P = ["index.html", "narzedzia.js", "manifest.webmanifest", "apple-touch-icon.png", "ikona.png", "ikona-192.png", "ikona-512.png", "ewidencja/index.html", "ewidencja/manifest.webmanifest", "ewidencja/apple-touch-icon.png", "ewidencja/ikona.png", "ewidencja/ikona-192.png", "ewidencja/ikona-512.png"];
 const BAZA = new URL(self.registration.scope), adres = n => new URL(n, BAZA).href;
 /* znak rozpoznawczy: cudza strona (np. blokada sieci) nie zostanie zapisana zamiast Centrum */
 const ZNAK = {'index.html': '<title>DesignLight', 'ewidencja/index.html': '<title>Ewidencja towaru'};
