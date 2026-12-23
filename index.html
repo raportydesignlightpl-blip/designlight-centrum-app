@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 22:50')) return;
+ if (!h || !v || !(v > '2026-12-23 23:12')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1478,7 +1478,7 @@ addEventListener('message', async e => {
   if (m.op === 'czytaj') return odp({ok: true, w: await rtdb('GET', m.sc)});
   if (m.op === 'pisz') return odp({ok: true, w: await rtdb('PUT', m.sc, m.v)});
   if (m.op === 'usun') { await rtdb('DELETE', m.sc); return odp({ok: true}); }
- } catch(x) { odp({blad: x.siec ? 'siec' : x.status === 401 || x.status === 403 ? 'dostep' : 'inny', info: x.message}); }
+ } catch(x) { odp({blad: x.siec ? 'siec' : x.status === 401 || x.status === 403 ? 'dostep' : 'inny', info: (x.opis || x.message) + ' · ' + WERSJA_APP}); }
 });
 
 /* ---------- „Patrzysz jako” – podgląd Centrum z każdego rodzaju konta (tylko administrator) ----------
@@ -2040,7 +2040,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 22:50';
+const WERSJA_APP = '2026-12-23 23:12';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
@@ -3611,10 +3611,45 @@ const odKlucza = k => String(k).replace(/,/g, '.');
 const czekajMs = ms => new Promise(ok => setTimeout(ok, ms));
 let CZ_UKR = {}, CZ_MENU = null, CZ_EDYT = null;   /* ukryte „dla mnie” w otwartej rozmowie, otwarte menu dymka, edytowana wiadomość */
 let CZ_ZAK = 'rozm', CZ_SKR = {}, CZ_ZNANE = {}, CZ_OTW = null, CZ_WIAD = {}, CZ_CZL = null, CZ_NOWA = null, CZ_S_SKR = null, CZ_S_W = null, CZ_WYBR = new Set(), CZ_ZAPIS = 0;
+/* Droga zapasowa do bazy: WebSocket (ten sam protokół co oficjalna biblioteka Firebase). Nie dotyczy jej limit 6 połączeń, który potrafią zająć
+   inne, także stare okna Centrum. Włącza się sama na 10 minut, gdy zwykłe zapytanie nie dostanie odpowiedzi. */
+let WS = null, WS_DO = 0;
+const ZAPAS = 'WebSocket' in window && !window.DL_PODGLAD && /Chrome\//.test(navigator.userAgent);   /* Chrome i Edge; w Safari niesprawdzone, więc zostaje zwykła droga */
+function wsPolacz(host){
+ const o = {w: null, nr: 0, cz: new Map(), sl: new Set(), tok: '', ile: 0, buf: '', zyje: true};
+ o.gotowe = new Promise((ok, zle) => {
+  const w = o.w = new WebSocket((host ? 'wss://' + host : FB.rtdb.replace(/^http/, 'ws')) + '/.ws?v=5&ns=' + FB.projekt + '-default-rtdb'), st = setTimeout(() => koniec(), 12000);
+  const koniec = () => { if (!o.zyje) return; o.zyje = false; clearTimeout(st); clearInterval(o.puls); if (WS === o) WS = null; try { w.close(); } catch(e) {} const x = Object.assign(new Error('siec'), {siec: true, opis: 'droga zapasowa niedostępna'}); zle(x); for (const c of o.cz.values()) c.zle(x); for (const f of o.sl) f.koniec(); };
+  o.koniec = koniec; w.onclose = w.onerror = koniec;
+  w.onmessage = e => {
+   let t = e.data; if (!o.ile && t.length <= 6 && !isNaN(+t)) { o.ile = +t; o.buf = ''; return; }   /* długie wiadomości przychodzą w kawałkach */
+   if (o.ile) { o.buf += t; if (--o.ile) return; t = o.buf; o.buf = ''; }
+   let m; try { m = JSON.parse(t); } catch(_) { return; }
+   if (m.t === 'c') { if (m.d.t === 'h') { clearTimeout(st); o.puls = setInterval(() => { try { w.send('0'); } catch(_) {} }, 45000); ok(o); } else if (m.d.t === 'r' && !host) { o.zyje = false; clearTimeout(st); w.onclose = null; w.close(); WS = wsPolacz(m.d.d); WS.gotowe.then(ok, zle); } else if (m.d.t === 's') koniec(); return; }
+   const d = m.d || {}; if (d.r !== undefined) { const c = o.cz.get(d.r); if (c) { o.cz.delete(d.r); d.b.s === 'ok' ? c.ok(d.b.d) : c.zle(Object.assign(new Error(d.b.d || d.b.s), {status: /permission|token|auth/.test(d.b.s) ? 401 : 400})); } }
+   else if (d.a === 'd' || d.a === 'm') for (const f of o.sl) { const p = '/' + String(d.b.p).replace(/^\/|\/$/g, ''); if (p === f.p || p.startsWith(f.p + '/')) f.f(d.a === 'd' ? 'put' : 'patch', {path: p.slice(f.p.length) || '/', data: d.b.d}); }
+   else if (d.a === 'ac' || d.a === 'c') koniec();
+  };
+ });
+ o.gotowe.catch(() => {}); return o;
+}
+function wsPytaj(o, a, b, limit){ return new Promise((ok, zle) => {
+ const r = ++o.nr, st = setTimeout(() => { o.cz.delete(r); o.koniec(); zle(Object.assign(new Error('siec'), {siec: true, opis: 'droga zapasowa: brak odpowiedzi'})); }, limit || 20000); o.cz.set(r, {ok: x => { clearTimeout(st); ok(x); }, zle: x => { clearTimeout(st); zle(x); }});
+ const t = JSON.stringify({t: 'd', d: {r, a, b}}), k = t.match(/[\s\S]{1,16384}/g); if (k.length > 1) o.w.send(String(k.length)); for (const x of k) o.w.send(x); }); }
+async function wsGotowe(){
+ const t = await token(); if (!WS) WS = wsPolacz(); let o; try { o = await WS.gotowe; } catch(e) { WS_DO = 0; throw e; }   /* zapas niedostępny: wracamy do zwykłej drogi */
+ if (o.tok !== t) { try { await wsPytaj(o, 'auth', {cred: t}); o.tok = t; } catch(e) { if (e.status === 401 && TOK === t) TOK = null; throw e; } } return o;
+}
+async function wsRtdb(metoda, sciezka, cialo, zapytanie){
+ const o = await wsGotowe(), p = '/' + decodeURIComponent(sciezka), n = /limitToLast=(\d+)/.exec(zapytanie || ''), dl = /pliki\//.test(sciezka) ? 170000 : 20000, daj = () => wsPytaj(o, 'g', {p, q: n ? {l: +n[1], vf: 'r', i: '.key'} : {}}, dl);
+ if (metoda === 'GET') return daj();
+ await wsPytaj(o, metoda === 'PATCH' ? 'm' : 'p', {p, d: metoda === 'DELETE' ? null : cialo}, dl); return metoda === 'PUT' && /^obieg\//.test(sciezka) ? daj() : cialo;
+}
 async function rtdb(metoda, sciezka, cialo, zapytanie, ponownie){
- const t = await token(); let r; const tr = cialo ? JSON.stringify(cialo) : '', ac = new AbortController(), st = setTimeout(() => ac.abort(), tr.length > 200000 || /pliki\//.test(sciezka) ? 170000 : 15000);   /* bez limitu zapytanie mogło wisieć bez końca */
+ const t = await token(); if (Date.now() < WS_DO) return wsRtdb(metoda, sciezka, cialo, zapytanie);
+ let r, limit = false; const tr = cialo ? JSON.stringify(cialo) : '', ac = new AbortController(), st = setTimeout(() => { limit = true; ac.abort(); }, tr.length > 200000 || /pliki\//.test(sciezka) ? 170000 : ZAPAS ? 5000 : 15000);   /* bez limitu zapytanie mogło wisieć bez końca */
  try { r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t) + (zapytanie ? '&' + zapytanie : ''), {method: metoda, headers: cialo ? {'Content-Type': 'application/json'} : {}, body: cialo ? tr : undefined, signal: ac.signal}); }
- catch(e) { clearTimeout(st); const x = new Error('siec'); x.siec = true; throw x; }
+ catch(e) { clearTimeout(st); if (limit && ZAPAS) { WS_DO = Date.now() + 10 * 60000; return wsRtdb(metoda, sciezka, cialo, zapytanie); } const x = new Error('siec'); x.siec = true; x.opis = limit ? 'brak odpowiedzi' : e.message; throw x; }
  const d = await r.json().catch(() => null); clearTimeout(st);
  if (!r.ok) { if (r.status === 401) { if (TOK === t) TOK = null; if (!ponownie && metoda === 'GET') return rtdb(metoda, sciezka, cialo, zapytanie, true); }   /* wygasłe logowanie: raz jeszcze z nowym */
   const x = new Error((d && (d.error && d.error.message || d.error)) || 'HTTP ' + r.status); x.status = r.status; throw x; }
@@ -3650,21 +3685,28 @@ function strumien(sciezka, zapytanie, zdarzenie){
   let przerwa = 1000, ost = null;
   while (!c.stop) {
    if (!navigator.onLine || !KONTO) { await czekajMs(3000); continue; }
-   const zwolnij = await miejsceStrumienia(); if (c.stop) { if (zwolnij) zwolnij(); break; }
+   if (Date.now() < WS_DO && !zapytanie) {   /* droga zapasowa: baza sama przysyła zmiany */
+    let o, sl; try {
+     o = await wsGotowe(); if (c.stop) break; await new Promise((ok, zle) => { sl = {p: '/' + decodeURIComponent(sciezka), f: (ev, d) => { przerwa = 1000; try { zdarzenie(ev, d); } catch(e) { console.warn('czat:', e); } }, koniec: ok}; o.sl.add(sl); c.ab = {abort: ok}; wsPytaj(o, 'q', {p: sl.p, h: ''}).catch(zle); });
+    } catch(e) { console.warn('czat (' + sciezka + ', zapas):', e.message); przerwa = Math.min(przerwa * 2, 30000); }
+    if (o && sl) { o.sl.delete(sl); if (o.zyje && ![...o.sl].some(x => x.p === sl.p)) wsPytaj(o, 'n', {p: sl.p}).catch(() => {}); }
+    ost = null; if (!c.stop) await czekajMs(przerwa); continue;
+   }
+   const zwolnij = Date.now() < WS_DO ? null : await miejsceStrumienia(); if (c.stop) { if (zwolnij) zwolnij(); break; }
    if (!zwolnij) {
     try { const d = await rtdb('GET', sciezka, undefined, zapytanie), j = JSON.stringify(d); if (!c.stop && j !== ost) { ost = j; zdarzenie('put', {path: '/', data: d}); } } catch(e) { console.warn('czat (' + sciezka + '):', e.message); }
     for (let i = 0; i < (document.hidden ? 40 : 8) && !c.stop; i++) await czekajMs(500); continue;
    }
    ost = null;
    try {
-    const t = await token(); c.ab = new AbortController();
+    const t = await token(), ab = c.ab = new AbortController(); let str = 0; const pilnuj = ms => { clearTimeout(str); str = setTimeout(() => { if (ms < 20000 && !c.stop && ZAPAS) WS_DO = Date.now() + 10 * 60000; ab.abort(); }, ms); }; c.pilnuj = pilnuj; c.stopPilnuj = () => clearTimeout(str); pilnuj(8000);   /* baza przysyła znak życia co 30 s; cisza = martwe połączenie (np. po uśpieniu komputera) */
     const r = await fetch(FB.rtdb + '/' + sciezka + '.json?auth=' + encodeURIComponent(t) + (zapytanie ? '&' + zapytanie : ''), {headers: {Accept: 'text/event-stream'}, signal: c.ab.signal, cache: 'no-store'});
     if (r.status === 401) TOK = null;
     if (c.stop) { c.ab.abort(); break; }   /* zamknięty w trakcie łączenia: nie zostawiamy wiszącego połączenia */
     if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
     const rd = r.body.getReader(), dek = new TextDecoder(); let buf = '';
     while (!c.stop) {
-     const {value, done} = await rd.read(); if (done) break;
+     pilnuj(80000); const {value, done} = await rd.read(); if (done) break;
      buf += dek.decode(value, {stream: true}).replace(/\r/g, ''); let i;
      while ((i = buf.indexOf('\n\n')) >= 0) {
       const blok = buf.slice(0, i); buf = buf.slice(i + 2); let ev = '', dane = '';
@@ -3675,7 +3717,7 @@ function strumien(sciezka, zapytanie, zdarzenie){
      }
     }
    } catch(e) { if (c.stop) break; if (e.name !== 'AbortError') { console.warn('czat (' + sciezka + '):', e.message); przerwa = Math.min(przerwa * 2, 30000); } }
-   finally { zwolnij(); }
+   finally { if (c.stopPilnuj) c.stopPilnuj(); zwolnij(); }
    if (!c.stop) await czekajMs(przerwa);
   }
  })();
