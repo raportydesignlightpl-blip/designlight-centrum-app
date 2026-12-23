@@ -294,7 +294,7 @@ main>section,.dwie>*,.wyn>*{min-width:0}
 <div class="wyn">
 <div class="box ok"><h3><span id="okTyt">Na stanie: </span><span id="okCnt"></span></h3><div class="tw" style="max-height:300px"><table><thead><tr><th>Indeks</th><th class="n">Ilość</th><th>Uwagi</th></tr></thead><tbody id="okBody"></tbody></table></div></div>
 <div class="box no"><h3>Brak na stanie: <span id="noCnt"></span></h3><textarea id="noTxt" readonly></textarea>
-<div class="przyciski"><button class="btn btn-j btn-maly" id="kopiujBtn">Kopiuj do Excela</button></div><div class="msg" id="kopiujMsg"></div></div>
+<div class="przyciski"><button class="btn btn-j btn-maly" id="kopIdx" type="button">Kopiuj indeksy</button><button class="btn btn-j btn-maly" id="kopIl" type="button">Kopiuj ilości</button></div><div class="msg" id="kopiujMsg"></div></div>
 </div>
 </div>
 </div>
@@ -663,12 +663,16 @@ $('wydWklejBtn').onclick=()=>{
 $('wydNowe').onclick=()=>{wydG.wyczysc();wynikSpr=null;msg('arkuszMsg','');$('wynSec').hidden=true;$('okBody').innerHTML='';$('noTxt').value='';msg('kopiujMsg','');scrollTo(0,0);const f=document.querySelector('#wydGrid input');if(f)f.focus()};
 $('wydBtn').onclick=()=>sprawdz(true);
 $('zdejmijBtn').onclick=()=>{if(wynikSpr&&!wynikSpr.zdjete)sprawdz(true,wynikSpr.req)};
-$('kopiujBtn').onclick=()=>{
-  const t=$('noTxt');t.select();
-  const ok=()=>msg('kopiujMsg','Skopiowano.','ok');
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand('copy');ok()});
-  else{document.execCommand('copy');ok()}
-};
+/* braki: osobno kolumna indeksów i osobno kolumna ilości (ta sama kolejność, bez nagłówka; końce wierszy jak w Windows) */
+function kopiujKolumne(k,co){
+  const l=wynikSpr?wynikSpr.no.map(r=>String(r[k])):[];
+  if(!l.length){msg('kopiujMsg','Nie ma braków do skopiowania.','bl');return}
+  const t=l.join('\r\n'),ok=()=>msg('kopiujMsg','Skopiowano '+co+' ('+l.length+').','ok');
+  const zapas=()=>{const p=document.createElement('textarea');p.value=t;p.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(p);p.select();let w=false;try{w=document.execCommand('copy')}catch(e){}p.remove();w?ok():msg('kopiujMsg','Nie udało się skopiować – spróbuj jeszcze raz.','bl')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,zapas);else zapas();
+}
+$('kopIdx').onclick=()=>kopiujKolumne(0,'indeksy');
+$('kopIl').onclick=()=>kopiujKolumne(1,'ilości');
 
 /* ===== stan ===== */
 let edytuje=false,czekaRender=false;const rozw=new Set();let filtrLista=null,brakiLista=[];
