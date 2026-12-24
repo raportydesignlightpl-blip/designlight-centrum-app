@@ -1134,11 +1134,11 @@ addEventListener('resize',()=>{if(!$('podp').hidden&&podp.inp)podpPokaz(podp.inp
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
 <!--PASEK--><script>/* Wspólny pasek przesuwania całego Centrum (decyzja właściciela 2026-12-24): zamiast systemowych pasków – kreseczki.
    Poziomo: w prawym górnym rogu przesuwanego pola. Pionowo: przy prawej krawędzi. Można kliknąć albo przeciągnąć; kółko, gładzik i klawiatura działają jak zwykle.
-   Centrum wstawia tę funkcję do każdego otwieranego narzędzia (pokaz), więc nowe narzędzia mają ją od razu. Własny wskaźnik: atrybut data-pasek="wlasny". */
+   Centrum wstawia tę funkcję do każdego otwieranego narzędzia (pokaz), więc nowe narzędzia mają ją od razu. Wyłącza też gest „wstecz” (dwa palce w bok), który chował narzędzie. Własny wskaźnik: atrybut data-pasek="wlasny". */
 function dlPasek(w){
  const d = w.document; if (!d || w.dlPasekJest) return; w.dlPasekJest = true;
  if (!w.matchMedia('(hover: hover) and (pointer: fine)').matches) return;   /* telefon: przesuwanie palcem, pasków i tak nie widać */
- try { const cs = new w.CSSStyleSheet(); cs.replaceSync('*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'); d.adoptedStyleSheets = [...d.adoptedStyleSheets, cs]; } catch(e) { return; }
+ try { const cs = new w.CSSStyleSheet(); cs.replaceSync('html,body{overscroll-behavior-x:none!important}*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'); d.adoptedStyleSheets = [...d.adoptedStyleSheets, cs]; } catch(e) { return; }
  const N = 8, POLA = 'div,section,main,aside,nav,article,ul,ol,dialog,form,textarea,pre,table,tbody,fieldset,details,header,footer,body', M = new Map(), warstwy = new Map(); let klatka = 0, zegar = 0, ciag = null;
  const strona = () => d.scrollingElement || d.documentElement, dlugosc = (e, os) => os === 'x' ? [e.scrollWidth, e.clientWidth, e.scrollLeft] : [e.scrollHeight, e.clientHeight, e.scrollTop];
  function warstwa(e){   /* okna modalne blokują wszystko poza sobą, więc ich paski muszą być w środku okna */
