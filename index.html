@@ -12,7 +12,7 @@ var m = null; try { m = localStorage.getItem('dl_motyw'); } catch(e) {} if (m !=
  if (window.__dlPow) { window.__dlZastap = null; return; }          /* to już jest wersja z aktualizacji */
  if (location.protocol !== 'file:') return;
  var h = localStorage.getItem('dl_powloka'), v = localStorage.getItem('dl_powloka_wersja');
- if (!h || !v || !(v > '2026-12-23 23:12')) return;
+ if (!h || !v || !(v > '2026-12-24 13:59')) return;
  var n = +(localStorage.getItem('dl_powloka_proby') || 0);
  if (n >= 2) { ['dl_powloka', 'dl_powloka_wersja', 'dl_powloka_proby'].forEach(function(k){ localStorage.removeItem(k); }); return; }
  localStorage.setItem('dl_powloka_proby', String(n + 1));
@@ -1601,6 +1601,85 @@ $('#pg-nowe').addEventListener('click', () => { pgNowa(); pgPokaz(); });
 $('#pg-role').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b && b.dataset.pg !== PG_KTO) pgDokoncz().then(() => { PG_KTO = b.dataset.pg; pgPokaz(); }); });
 $('#pg-role').addEventListener('change', e => { if (e.target.id === 'pg-dzial') { const v = e.target.value; pgDokoncz().then(() => { PG_DZ = v; pgPokaz(); }); } });
 
+/* ---------- wspólny pasek przesuwania (pasek.js) ---------- */
+/* Wspólny pasek przesuwania całego Centrum (decyzja właściciela 2026-12-24): zamiast systemowych pasków – kreseczki.
+   Poziomo: w prawym górnym rogu przesuwanego pola. Pionowo: przy prawej krawędzi. Można kliknąć albo przeciągnąć; kółko, gładzik i klawiatura działają jak zwykle.
+   Centrum wstawia tę funkcję do każdego otwieranego narzędzia (pokaz), więc nowe narzędzia mają ją od razu. Własny wskaźnik: atrybut data-pasek="wlasny". */
+function dlPasek(w){
+ const d = w.document; if (!d || w.dlPasekJest) return; w.dlPasekJest = true;
+ if (!w.matchMedia('(hover: hover) and (pointer: fine)').matches) return;   /* telefon: przesuwanie palcem, pasków i tak nie widać */
+ try { const cs = new w.CSSStyleSheet(); cs.replaceSync('*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}'); d.adoptedStyleSheets = [...d.adoptedStyleSheets, cs]; } catch(e) { return; }
+ const N = 8, POLA = 'div,section,main,aside,nav,article,ul,ol,dialog,form,textarea,pre,table,tbody,fieldset,details,header,footer,body', M = new Map(), warstwy = new Map(); let klatka = 0, zegar = 0, ciag = null;
+ const strona = () => d.scrollingElement || d.documentElement, dlugosc = (e, os) => os === 'x' ? [e.scrollWidth, e.clientWidth, e.scrollLeft] : [e.scrollHeight, e.clientHeight, e.scrollTop];
+ function warstwa(e){   /* okna modalne blokują wszystko poza sobą, więc ich paski muszą być w środku okna */
+  let k = e.closest('dialog'); while (k && !k.matches(':modal')) k = k.parentElement && k.parentElement.closest('dialog'); k = k || d.documentElement;
+  let h = warstwy.get(k); if (!h) { h = d.createElement('dl-pasek'); h.setAttribute('aria-hidden', 'true'); h.style.cssText = 'all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000'; h.attachShadow({mode: 'open'}); const st = new w.CSSStyleSheet(); st.replaceSync('@media print{div{display:none!important}}div{position:fixed;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:none;cursor:pointer;opacity:.82;transition:opacity .2s}div:hover,div.c{opacity:1}div.y{flex-direction:column}i{display:block;border-radius:4px;background:var(--o);overflow:hidden;flex:none}b{display:block;border-radius:inherit;background:var(--n)}div:hover b,div.c b{background:var(--h)}'); h.shadowRoot.adoptedStyleSheets = [st]; warstwy.set(k, h); }
+  if (h.parentNode !== k) k.appendChild(h); return h;
+ }
+ const jasnosc = t => { const c = (t.match(/[\d.]+/g) || []).map(Number); return c.length < 3 || (c.length > 3 && c[3] < .5) ? -1 : c[0] * .3 + c[1] * .59 + c[2] * .11; };
+ function kolory(e, el, r, x){   /* jasne kreski na ciemnym tle i odwrotnie: decyduje tło pod paskiem, a gdy go nie da się odczytać – kolor tekstu */
+  const px = x ? r.right - 40 : r.right - 8, py = x ? Math.max(1, r.top - 12) : (r.top + r.bottom) / 2; let z = d.elementsFromPoint(px, py).find(q => q.tagName !== 'DL-PASEK') || e, jasny = null;
+  for (let q = z; q && jasny === null; q = q.parentElement) { const c = w.getComputedStyle(q), b = jasnosc(c.backgroundColor); if (b >= 0) jasny = b < 128; else if (/gradient/.test(c.backgroundImage)) { const g = (c.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(jasnosc).filter(v => v >= 0); if (g.length) jasny = g[g.length - 1] < 128; } }
+  if (jasny === null) jasny = jasnosc(w.getComputedStyle(z).color) > 140;
+  el.style.setProperty('--n', jasny ? '#fff' : '#3A3A3D'); el.style.setProperty('--o', jasny ? 'rgba(255,255,255,.28)' : 'rgba(29,29,32,.2)'); el.style.setProperty('--h', jasny ? '#FCEA0D' : '#1D1D20'); }
+ function idz(p, ev, gladko){
+  const r = p.el.getBoundingClientRect(), [c, k] = dlugosc(p.e, p.os), kc = Math.max(k / c, 1 / N), t = p.os === 'x' ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height, f = Math.min(1, Math.max(0, (t - kc / 2) / (1 - kc)));
+  p.e.scrollTo({[p.os === 'x' ? 'left' : 'top']: f * (c - k), behavior: gladko ? 'smooth' : 'instant'});
+ }
+ function nowy(e, os){
+  const el = d.createElement('div'), p = {e, os, el}; el.className = os; el.innerHTML = '<i><b></b></i>'.repeat(N);
+  el.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); ciag = {p, x: ev.clientX, y: ev.clientY, r: false}; el.classList.add('c'); try { el.setPointerCapture(ev.pointerId); } catch(_) {} });
+  el.addEventListener('pointermove', ev => { if (!ciag || ciag.p !== p) return; if (!ciag.r && Math.abs(ev.clientX - ciag.x) + Math.abs(ev.clientY - ciag.y) < 4) return; ciag.r = true; idz(p, ev, false); });
+  const kon = ev => { if (!ciag || ciag.p !== p) return; if (!ciag.r && ev.type === 'pointerup') idz(p, ev, true); ciag = null; el.classList.remove('c'); };
+  el.addEventListener('pointerup', kon); el.addEventListener('pointercancel', kon); el.addEventListener('click', ev => ev.stopPropagation());
+  el.addEventListener('wheel', ev => { p.e.scrollBy(ev.deltaX, ev.deltaY); }, {passive: true}); return p;
+ }
+ function widac(e, r){   /* czy pole nie jest zasłonięte (otwarte okno, narzędzie na wierzchu) */
+  const s = e === strona(), x = Math.min(r.right, w.innerWidth) - 10, y = (Math.max(r.top, 0) + Math.min(r.bottom, w.innerHeight)) / 2, l = d.elementsFromPoint(x, y).find(z => z.tagName !== 'DL-PASEK');
+  if (!l) return s; if (!s) return e.contains(l); for (let z = l; z && z !== d.body && z !== d.documentElement; z = z.parentElement) if (w.getComputedStyle(z).position === 'fixed') return false; return true;
+ }
+ function rysuj(){
+  klatka = 0; const W = w.innerWidth, H = w.innerHeight;
+  for (const [e, ps] of M) {
+   if (!e.isConnected) { ps.forEach(p => p.el.remove()); M.delete(e); continue; }
+   const s = e === strona(), q = s ? {left: 0, top: 0, right: W, bottom: H} : e.getBoundingClientRect(), r = {left: Math.max(q.left, 0), right: Math.min(q.right, W), top: Math.max(q.top, 0), bottom: Math.min(q.bottom, H)}, ok = r.right - r.left > 90 && r.bottom - r.top > 44 && widac(e, r);
+   for (const p of ps) {
+    const [c, k, poz] = dlugosc(e, p.os), x = p.os === 'x', jest = ok && c - k > 8 && (x || r.bottom - r.top > 90);
+    if (!jest) { if (ciag && ciag.p === p) continue; p.el.remove(); p.kol = 0; continue; }
+    const h = warstwa(e); if (p.el.parentNode !== h.shadowRoot) h.shadowRoot.appendChild(p.el); if (!p.kol || w.performance.now() - p.kol > 1500) { kolory(e, p.el, r, x); p.kol = w.performance.now() || 1; }
+    const kc = Math.max(k / c, 1 / N), od = (c > k ? Math.min(1, Math.max(0, poz / (c - k))) : 0) * (1 - kc) * N, d_ = od + kc * N, dl = x ? Math.max(8, Math.min(26, (r.right - r.left - 24) / N - 5)) : Math.max(5, Math.min(26, (r.bottom - r.top - 28) / N - 5)), gr = x ? 7 : 5, st = p.el.style;
+    if (x) { const nad = r.top >= 26 && !s; st.left = 'auto'; st.right = W - r.right + 14 + 'px'; st.top = (nad ? r.top - 20 : r.top + 2) + 'px'; st.bottom = 'auto'; st.padding = '6px 4px'; }
+    else { st.left = r.right - 15 + 'px'; st.top = (r.top + r.bottom) / 2 + 'px'; st.transform = 'translateY(-50%)'; st.padding = '4px 5px'; }
+    [...p.el.children].forEach((i, n) => { i.style.width = (x ? dl : gr) + 'px'; i.style.height = (x ? gr : dl) + 'px'; const a = Math.max(0, Math.min(1, od - n)), b = Math.max(0, Math.min(1, d_ - n)), f = i.firstChild.style; if (x) { f.height = '100%'; f.width = (b - a) * 100 + '%'; f.marginLeft = a * 100 + '%'; } else { f.width = '100%'; f.height = (b - a) * dl + 'px'; f.marginTop = a * dl + 'px'; } });
+   }
+  }
+ }
+ const odrysuj = () => { if (!klatka) klatka = w.requestAnimationFrame(rysuj); };
+ function szukaj(){
+  zegar = 0; const s = strona(), l = [s], html = w.getComputedStyle(d.documentElement);
+  for (const e of d.querySelectorAll(POLA)) if (e.clientHeight && (e.scrollHeight > e.clientHeight + 8 || e.scrollWidth > e.clientWidth + 8) && !(e === d.body && html.overflowX === 'visible' && html.overflowY === 'visible')) l.push(e);
+  const jest = new Set(); for (const e of l) {
+   const c = w.getComputedStyle(e), os = []; if (e.dataset && e.dataset.pasek === 'wlasny') continue; const st = e === s;
+   for (const [o, v] of [['x', c.overflowX], ['y', c.overflowY]]) if (st ? v !== 'hidden' && v !== 'clip' && !(o === 'x' && /hidden|clip/.test(w.getComputedStyle(d.body).overflowX)) && !(o === 'y' && /hidden|clip/.test(w.getComputedStyle(d.body).overflowY)) : /auto|scroll/.test(v)) os.push(o);
+   if (!os.length) continue; jest.add(e); const ps = M.get(e) || []; for (const o of os) if (!ps.some(p => p.os === o)) ps.push(nowy(e, o)); M.set(e, ps.filter(p => os.includes(p.os) || (p.el.remove(), false)));
+  }
+  for (const [e, ps] of M) if (!jest.has(e) && !(ciag && ciag.p.e === e)) { ps.forEach(p => p.el.remove()); M.delete(e); }
+  for (const f of d.querySelectorAll('iframe')) { const daj = () => { try { if (f.contentDocument && f.contentDocument.body) dlPasek(f.contentWindow); } catch(_) {} }; daj(); if (!f.dlPasekL) { f.dlPasekL = true; f.addEventListener('load', daj); } }   /* ramki w narzędziu; odcięte (inne pochodzenie) pomijamy */
+  odrysuj();
+ }
+ const planuj = () => { if (!zegar) zegar = w.setTimeout(szukaj, 120); };
+ d.addEventListener('scroll', odrysuj, {capture: true, passive: true}); w.addEventListener('resize', planuj); d.addEventListener('input', planuj, true); d.addEventListener('transitionend', odrysuj, true); d.addEventListener('toggle', planuj, true);
+ new w.MutationObserver(l => { if (l.some(m => m.target.tagName !== 'DL-PASEK' && ![...m.addedNodes, ...m.removedNodes].some(n => n.tagName === 'DL-PASEK'))) planuj(); }).observe(d.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style']});
+ w.setInterval(() => { if (!d.hidden && M.size) odrysuj(); }, 700); planuj(); w.addEventListener('load', planuj);
+}
+
+dlPasek(window);
+/* każde otwierane narzędzie dostaje ten sam pasek. Wyjątek: narzędzia z własną blokadą skryptów (Anonimizator) – ich zabezpieczeń nie ruszamy */
+function zPaskiem(b){
+ const pocz = typeof b === 'string' ? b.slice(0, 4000) : new TextDecoder().decode((b instanceof Uint8Array ? b : new Uint8Array(b)).subarray(0, 4000));
+ return pocz.includes('Content-Security-Policy') ? [b] : [b, '\n<script>(' + dlPasek + ')(window);document.currentScript.remove()</' + 'script>'];
+}
+
 /* ---------- otwieranie narzędzi ---------- */
 function otworz(n){
  if (!n) return;
@@ -1626,7 +1705,7 @@ async function pokaz(n){
  try {
   const b = await bajty(n);
   if (BLOBURL) URL.revokeObjectURL(BLOBURL);
-  BLOBURL = URL.createObjectURL(new Blob([b], {type: 'text/html;charset=utf-8'}));
+  BLOBURL = URL.createObjectURL(new Blob(zPaskiem(b), {type: 'text/html;charset=utf-8'}));
   r.onload = () => rola(); r.src = BLOBURL; lad.hidden = true;
   if (!n.chronione && n.id !== 'obieg-zadan' && n.id !== ZLEC_ID) { const a = $('#n-osobne'); a.href = BLOBURL; a.hidden = false; }
  } catch(e) { lad.textContent = 'Tego narzędzia nie ma jeszcze na tym komputerze. Połącz się z internetem i spróbuj ponownie.'; }
@@ -2040,7 +2119,7 @@ $('#k-form').addEventListener('submit', async e => {
 /* ================= KONTO PRACOWNIKA (Firebase: to samo co Ewidencja) =================
    Rejestracja sama w aplikacji (e-mail + hasło), szybkie wejście PIN-em (działa bez internetu),
    lista kont dla administratora w bazie: uzytkownicy/{uid}; prywatny kalendarz: uzytkownicy/{uid}/wpisy/{id}. */
-const WERSJA_APP = '2026-12-23 23:12';
+const WERSJA_APP = '2026-12-24 13:59';
 const URZ = WWW ? 'telefon / przeglądarka' : 'komputer';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FB.projekt + '/databases/(default)/documents';
